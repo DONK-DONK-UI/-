@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">
+  <defs>
+    <linearGradient id="bg02" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#241d14"/>
+      <stop offset="100%" stop-color="#120e08"/>
+    </linearGradient>
+    <radialGradient id="glow02" cx="50%" cy="34%" r="62%">
+      <stop offset="0%" stop-color="#d1a443" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#d1a443" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="300" height="400" fill="url(#bg02)"/>
+  <rect width="300" height="400" fill="url(#glow02)"/>
+
+      <g opacity="0.5" fill="none" stroke="#d1a443">
+      <circle cx="150" cy="215" r="26" stroke-width="0.9" opacity="0.5"/>
+      <circle cx="150" cy="215" r="42" stroke-width="0.8" opacity="0.36"/>
+      <circle cx="150" cy="215" r="58" stroke-width="0.7" opacity="0.24"/>
+      <circle cx="150" cy="215" r="74" stroke-width="0.6" opacity="0.15"/>
+      <circle cx="150" cy="215" r="90" stroke-width="0.5" opacity="0.09"/>
+    </g>
+
+  <path d="M40 356 H260" stroke="#d1a443" stroke-width="0.6" opacity="0.28"/>
+  <circle cx="150" cy="356" r="2" fill="#d1a443" opacity="0.5"/>
+  <text x="150" y="330" text-anchor="middle" font-family="Songti SC, STSong, serif"
+        font-size="13" fill="#d1a443" opacity="0.62" letter-spacing="4">木质</text>
+</svg>

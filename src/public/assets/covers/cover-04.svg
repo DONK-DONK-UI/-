@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">
+  <defs>
+    <linearGradient id="bg04" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#141d26"/>
+      <stop offset="100%" stop-color="#080d12"/>
+    </linearGradient>
+    <radialGradient id="glow04" cx="50%" cy="34%" r="62%">
+      <stop offset="0%" stop-color="#7ab8e0" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#7ab8e0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="300" height="400" fill="url(#bg04)"/>
+  <rect width="300" height="400" fill="url(#glow04)"/>
+
+      <g opacity="0.5" fill="none" stroke="#7ab8e0">
+      <path d="M0 200 Q37 182 75 200 T150 200 T225 200 T300 200" stroke-width="0.9" opacity="0.5"/>
+      <path d="M0 224 Q37 206 75 224 T150 224 T225 224 T300 224" stroke-width="0.8" opacity="0.36"/>
+      <path d="M0 248 Q37 230 75 248 T150 248 T225 248 T300 248" stroke-width="0.7" opacity="0.24"/>
+      <path d="M0 272 Q37 254 75 272 T150 272 T225 272 T300 272" stroke-width="0.6" opacity="0.14"/>
+    </g>
+
+  <path d="M40 356 H260" stroke="#7ab8e0" stroke-width="0.6" opacity="0.28"/>
+  <circle cx="150" cy="356" r="2" fill="#7ab8e0" opacity="0.5"/>
+  <text x="150" y="330" text-anchor="middle" font-family="Songti SC, STSong, serif"
+        font-size="13" fill="#7ab8e0" opacity="0.62" letter-spacing="4">海盐</text>
+</svg>

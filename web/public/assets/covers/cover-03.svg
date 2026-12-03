@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">
+  <defs>
+    <linearGradient id="bg03" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#16241a"/>
+      <stop offset="100%" stop-color="#0a120c"/>
+    </linearGradient>
+    <radialGradient id="glow03" cx="50%" cy="34%" r="62%">
+      <stop offset="0%" stop-color="#8fae7a" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#8fae7a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="300" height="400" fill="url(#bg03)"/>
+  <rect width="300" height="400" fill="url(#glow03)"/>
+
+      <g opacity="0.5" fill="none" stroke="#8fae7a">
+      <path d="M150 150 C150 150 108 196 108 232 C108 258 126 274 150 274 C174 274 192 258 192 232 C192 196 150 150 150 150 Z" stroke-width="0.9" opacity="0.5"/>
+      <path d="M150 168 L150 274" stroke-width="0.8" opacity="0.4"/>
+      <path d="M150 200 L126 214 M150 224 L174 238 M150 248 L128 260" stroke-width="0.7" opacity="0.3"/>
+    </g>
+
+  <path d="M40 356 H260" stroke="#8fae7a" stroke-width="0.6" opacity="0.28"/>
+  <circle cx="150" cy="356" r="2" fill="#8fae7a" opacity="0.5"/>
+  <text x="150" y="330" text-anchor="middle" font-family="Songti SC, STSong, serif"
+        font-size="13" fill="#8fae7a" opacity="0.62" letter-spacing="4">青苔</text>
+</svg>

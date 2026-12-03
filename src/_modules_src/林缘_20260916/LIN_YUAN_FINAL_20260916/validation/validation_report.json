@@ -1,0 +1,54 @@
+{
+  "status": "PASS",
+  "errors": [],
+  "warnings": [],
+  "counts": {
+    "catalog": 473,
+    "formula_research": 369,
+    "active_sensory": 402,
+    "functional": 61,
+    "context": 18,
+    "material_specific_public_monograph": 95,
+    "supplier_name_only_low_confidence": 30,
+    "supplier_name_only_formula_candidates": 0,
+    "v4_public_odor_or_aroma": 21,
+    "v4_public_composition_inference": 33
+  },
+  "sample_match_top5": [
+    {
+      "supplier_material_id": "LY-0067",
+      "supplier_catalog_name": "Tt A Ba 2",
+      "canonical_identity_status": "VERIFIED",
+      "research_evidence_tier": "DIRECT_SUPPLIER_OR_PACKAGED_ODOR",
+      "retrieval_score": 0.87
+    },
+    {
+      "supplier_material_id": "LY-0063",
+      "supplier_catalog_name": "丙 位 王 内 栈",
+      "canonical_identity_status": "VERIFIED",
+      "research_evidence_tier": "DIRECT_SUPPLIER_OR_PACKAGED_ODOR",
+      "retrieval_score": 0.86
+    },
+    {
+      "supplier_material_id": "LY-0171",
+      "supplier_catalog_name": "FA EY",
+      "canonical_identity_status": "VERIFIED",
+      "research_evidence_tier": "DIRECT_SUPPLIER_OR_PACKAGED_ODOR",
+      "retrieval_score": 0.83
+    },
+    {
+      "supplier_material_id": "LY-0243",
+      "supplier_catalog_name": "ALT",
+      "canonical_identity_status": "VERIFIED",
+      "research_evidence_tier": "DIRECT_SUPPLIER_OR_PACKAGED_ODOR",
+      "retrieval_score": 0.74
+    },
+    {
+      "supplier_material_id": "LY-0032",
+      "supplier_catalog_name": "开 司 米 酮",
+      "canonical_identity_status": "VERIFIED",
+      "research_evidence_tier": "MATERIAL_SPECIFIC_PUBLIC_MONOGRAPH",
+      "retrieval_score": 0.5434
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+/* ══════════════════════════════════════════════════════════════════
+   品牌标识
+   ══════════════════════════════════════════════════════════════════
+
+   颜色由 --logo-ink 这个变量决定，默认深咖（适配浅色主题）。
+
+   为什么要有这个变量
+   ------------------
+   改成暖白主题后，页面里的 logo 还是白标，白 logo 压在白底上
+   等于没有 logo —— 实测 /app/login 和 /app/me 就是这样。
+   现在统一走变量：浅色主题深色标，深色主题白色标，不用各处判断。
+
+   深色页面（旧品牌页）只要在自己的作用域里把 --logo-ink 设成白色即可。
+   ══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* 默认按浅色主题来 —— App 是主入口 */
+  --logo-ink: #241F1A;
+}
+
+/* 深色主题作用域下自动转白 */
+.dark-surface,
+body.sf-dark {
+  --logo-ink: #F7F3EC;
+}
+
+/* 旧品牌页（--atelier-* 那套）是深色的，它们的作用域里转白 */
+.atelier-shell,
+.brand-shell {
+  --logo-ink: #F7F3EC;
+}
+
+/* ── 图标 + 文字的横向组合 ───────────────────────────────────── */
+.logo-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.logo-lockup__text {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--sf-ink-1, #241F1A);
+  white-space: nowrap;
+}
+
+/* ── 顶栏里的 logo ───────────────────────────────────────────── */
+.app-bar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  /* 图标不可点选，避免长按弹出保存图片 */
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+/* 带 logo 时标题左对齐，和图标连成一串 */
+.app-bar__brand .app-bar__title {
+  margin: 0;
+  text-align: left;
+}
+
+/* soon / feature-off 页的顶栏（市集、做成香水占位） */
+.soon__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

@@ -1,0 +1,389 @@
+/**
+ * 作品页 —— 一件气味作品的完整结果。
+ *
+ * 客户要求（顺序照演示站）
+ * ------------------------
+ *   ① 作品名称（下面写「属于你的气味作品」）
+ *   ② 气味描述（诗意表达，页面重点）
+ *   ③ 气味画像（描述最终作品的气味特点，陌生词可点开解释）
+ *   ④ 为什么是这个气味
+ *        SUNSHINE 从你的内容里读到了 / 感受的来源 / 这些感受如何成为气味
+ *        可展开「查看这件作品的创作素材」
+ *   ⑤ 保存与下一步（真实保存成功才显示「已保存」）
+ *   ⑥ 作品档案（底部，默认折叠）
+ *
+ * 两个概念要分清（客户特别强调）
+ * ----------------------------
+ *   创作感受：从**用户内容**里读出来的东西 —— 在 ④ 里
+ *   气味画像：**最终这件作品**闻起来的特点 —— 在 ③ 里
+ * 所以 ③ 只放画像词，④ 只放感受标签，不来回串。
+ *
+ * 展示的感受一定与后台筛料用的一致：interpretation.feelings 就是
+ * profile.high 的展开，服务端从模型那里拿不到改写它的机会。
+ */
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import {
+  ArrowRight, CheckCircle2, ChevronDown, CircleHelp,
+  ImageIcon, Loader2, Package,
+} from 'lucide-react';
+
+import { AppShell, AppLoading } from '../components/AppShell';
+import { useAuth } from '../lib/auth';
+import { displayCover } from '../lib/cover-style';
+import { glossOf, GROUP_GLOSS } from '../lib/feeling-glossary';
+
+interface FeelingGroup {
+  label: string;
+  high: string[];
+  low: string[];
+  intensity?: number;
+}
+
+interface Interpretation {
+  feelings: string[];
+  quote: string;
+  source: string;
+  translation: string;
+  generatedBy: 'model' | 'template';
+}
+
+export interface Work {
+  id: string;
+  name: string;
+  tagline: string;
+  description: string;
+  cover: string;
+  certificateId: string;
+  fingerprint: string;
+  feelingProfile: FeelingGroup[];
+  interpretation: Interpretation | null;
+  sourceText: string | null;
+  listingId?: string | null;
+  createdAt: string;
+  isOwner?: boolean;
+}
+
+function fmtDate(iso: string): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}`;
+}
+
+export function AssetPage() {
+  const navigate = useNavigate();
+  const { assetId } = useParams();
+  const { loading: authLoading } = useAuth();
+  const [work, setWork] = useState<Work | null>(null);
+  const [error, setError] = useState('');
+  const [covers, setCovers] = useState<string[]>([]);
+  const [pickingCover, setPickingCover] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!assetId) return;
+    if (authLoading) return;
+    fetch(`/api/app/assets/${encodeURIComponent(assetId)}`, { cache: 'no-store' })
+      .then(async (r) => {
+        const d = await r.json();
+        if (r.status === 401) { navigate('/app/login'); return; }
+        if (!r.ok) throw new Error(d.error || '作品不存在');
+        setWork(d.asset as Work);
+      })
+      .catch((e) => setError(e instanceof Error ? e.message : '读取失败'));
+    fetch('/api/app/config', { cache: 'no-store' })
+      .then((r) => r.json()).then((d) => setCovers(d.presetCovers ?? []))
+      .catch(() => setCovers([]));
+  }, [assetId, authLoading, navigate]);
+
+  const changeCover = async (cover: string) => {
+    if (!work) return;
+    setBusy(true); setError('');
+    try {
+      const r = await fetch(`/api/app/assets/${work.id}/cover`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cover }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || '更换失败');
+      setWork(d.asset as Work);
+      setPickingCover(false);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '更换失败');
+    } finally { setBusy(false); }
+  };
+
+  const uploadCover = (file: File) => {
+    if (file.size > 600 * 1024) { setError('图片请控制在 600KB 以内'); return; }
+    const reader = new FileReader();
+    reader.onload = () => void changeCover(String(reader.result ?? ''));
+    reader.readAsDataURL(file);
+  };
+
+  if (error && !work) {
+    return (
+      <AppShell title="作品" back>
+        <div className="app-empty">
+          <h2>这件作品没打开</h2>
+          <p>{error}</p>
+          <button type="button" className="app-btn app-btn--primary" onClick={() => navigate('/app/me')}>
+            回我的作品
+          </button>
+        </div>
+      </AppShell>
+    );
+  }
+  if (!work) return <AppShell title="作品" back><AppLoading label="打开作品" /></AppShell>;
+
+  return (
+    <AppShell title="作品档案" back>
+      {/* ── 封面 ── */}
+      <section className="asset-cover">
+        <img src={displayCover(work.cover)} alt="" />
+        <div className="asset-cover__shade" />
+        <span className="asset-cover__brand" aria-hidden="true">SUNSHINE<small>DIGITAL SCENT / PERSONAL EDITION</small></span>
+        <div className="work-title">
+          <h1>{work.name}</h1>
+          <p className="work-title__belong">属于你的气味作品</p>
+        </div>
+      </section>
+      <div className="work-edition">
+        <span>PERSONAL SCENT ARCHIVE</span>
+        <span>{fmtDate(work.createdAt)}</span>
+      </div>
+
+      {/* ── ② 气味描述 ── */}
+      {(work.tagline || work.description) && (
+        <section className="work-desc">
+          {work.tagline && <p className="work-desc__poem">{work.tagline}</p>}
+          {work.description && <p className="work-desc__story">{work.description}</p>}
+        </section>
+      )}
+
+      {/* ── ③ 气味画像 ── */}
+      <Portrait groups={work.feelingProfile} />
+
+      {/* ── ④ 为什么是这个气味 ── */}
+      <WhyThis
+        interpretation={work.interpretation}
+        sourceText={work.sourceText}
+        groups={work.feelingProfile}
+      />
+
+      {/* ── ⑤ 保存与下一步 ── */}
+      <section className="work-next">
+        {/*
+          「已保存」只在真的拿到了服务端作品数据时显示。
+          走到这里说明资产确实存在（能读到才渲染得出来），
+          所以这就是「真实保存成功」；读失败时上面已经走了错误分支。
+        */}
+        <p className="work-next__saved">
+          <CheckCircle2 size={15} /> 已保存到「我的作品」
+        </p>
+        <button
+          type="button"
+          className="app-btn app-btn--primary app-btn--block"
+          onClick={() => navigate('/app/me')}
+        >
+          查看我的作品 <ArrowRight size={16} />
+        </button>
+        <button type="button" className="app-btn app-btn--ghost app-btn--block work-next__soon" disabled>
+          <Package size={15} /> 实体制作 · 规划中
+        </button>
+      </section>
+
+      {/* 持有者才有的封面维护入口 */}
+      {work.isOwner && (
+        <section className="work-owner">
+          <button
+            type="button"
+            className="app-btn app-btn--ghost app-btn--block"
+            onClick={() => setPickingCover((v) => !v)}
+          >
+            <ImageIcon size={15} /> 更换封面
+          </button>
+          {pickingCover && (
+            <div className="cover-picker">
+              <div className="cover-picker__grid">
+                {covers.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    className={work.cover === c ? 'is-active' : ''}
+                    onClick={() => void changeCover(c)}
+                    disabled={busy}
+                  >
+                    <img src={displayCover(c)} alt="" />
+                  </button>
+                ))}
+              </div>
+              <label className="app-btn app-btn--ghost app-btn--block" style={{ marginTop: 10 }}>
+                <input
+                  type="file" accept="image/*" style={{ display: 'none' }}
+                  onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadCover(f); }}
+                />
+                {busy ? <Loader2 size={15} className="spin" /> : <ImageIcon size={15} />} 自己上传
+              </label>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* ── ⑥ 作品档案 ── */}
+      <details className="work-archive">
+        <summary>
+          <span>作品档案</span>
+          <span className="work-archive__code">
+            {work.certificateId || '—'} <ChevronDown size={15} />
+          </span>
+        </summary>
+        <dl>
+          <dt>作品编号</dt><dd className="font-mono">{work.certificateId || '—'}</dd>
+          <dt>创作日期</dt><dd>{fmtDate(work.createdAt)}</dd>
+          <dt>作品类型</dt><dd>数字气味作品</dd>
+          <dt>作品指纹</dt><dd className="font-mono">{work.fingerprint || '—'}</dd>
+        </dl>
+        <p>作品指纹用于记录识别，不作为版权或所有权证明。</p>
+      </details>
+
+      {error && <p className="app-error">{error}</p>}
+    </AppShell>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// ③ 气味画像
+// ---------------------------------------------------------------------------
+
+function Portrait({ groups }: { groups: FeelingGroup[] }) {
+  /** 点开哪一个词的解释。 */
+  const [open, setOpen] = useState<string | null>(null);
+  /** 整块说明。 */
+  const [howOpen, setHowOpen] = useState(false);
+
+  // 画像 = 这件作品最终的气味特点，所以只取 high；low 是「收得很轻」，
+  // 混进来看不出轻重，改在下面单独一行说明。
+  const quality = groups.flatMap((g) => g.high);
+  const subdued = groups.flatMap((g) => g.low);
+
+  if (!quality.length && !subdued.length) return null;
+
+  return (
+    <section className="work-block">
+      <h2 className="work-block__title">气味画像</h2>
+
+      {quality.length > 0 && (
+        <div className="portrait">
+          {quality.map((w) => (
+            <button
+              key={w}
+              type="button"
+              className={`portrait__item ${open === w ? 'is-open' : ''}`}
+              onClick={() => setOpen(open === w ? null : w)}
+              aria-expanded={open === w}
+            >
+              <strong>{w}</strong>
+              <span>{open === w ? glossOf(w) : '点开看解释'}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {subdued.length > 0 && (
+        <p className="portrait__subdued">
+          这几个方向收得很轻：<em>{subdued.join('、')}</em>
+        </p>
+      )}
+
+      <button
+        type="button"
+        className="work-explain"
+        onClick={() => setHowOpen((v) => !v)}
+        aria-expanded={howOpen}
+      >
+        <CircleHelp size={14} /> 气味画像怎么看？
+      </button>
+      {howOpen && (
+        <p className="work-explain__text">
+          这一块说的是<strong>这件作品闻起来</strong>的特点，不是你的性格，也不是你写的内容。
+          {groups.length > 0 && (
+            <>
+              {' '}它按 {groups.map((g) => g.label).join('、')}几个方向来看，
+              {groups.map((g) => `${g.label}看的是${GROUP_GLOSS[g.label] ?? '相关的气味特点'}`).join('；')}。
+            </>
+          )}
+          {' '}越靠前越突出；只出现一个词的方向，说明那一项不是它的重点。
+        </p>
+      )}
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// ④ 为什么是这个气味
+// ---------------------------------------------------------------------------
+
+function WhyThis({
+  interpretation, sourceText, groups,
+}: {
+  interpretation: Interpretation | null;
+  sourceText: string | null;
+  groups: FeelingGroup[];
+}) {
+  const [materialOpen, setMaterialOpen] = useState(false);
+
+  // 服务端没给出解读时，用画像里的 high 顶上 —— 保证这一块不空着，
+  // 而且用的还是同一份「筛料时真正用到的结果」。
+  const feelings = interpretation?.feelings?.length
+    ? interpretation.feelings
+    : groups.flatMap((g) => g.high);
+
+  // 没有任何依据时不硬编内容，直接不显示这一块
+  if (!feelings.length && !sourceText) return null;
+
+  return (
+    <section className="work-block" id="why">
+      <h2 className="work-block__title">为什么是这个气味</h2>
+
+      <p className="why__label">SUNSHINE 从你的内容里读到了</p>
+      <ul className="why__tags" aria-label="从你的创作素材里解读出的感受">
+        {feelings.map((f) => <li key={f}>{f}</li>)}
+      </ul>
+
+      {interpretation?.quote && (
+        <blockquote className="why__quote">“{interpretation.quote}”</blockquote>
+      )}
+      {interpretation?.source && (
+        <p className="why__reason">{interpretation.source}</p>
+      )}
+
+      {interpretation?.translation && (
+        <div className="why__translation">
+          <h3>这些感受，如何成为气味</h3>
+          <p>{interpretation.translation}</p>
+        </div>
+      )}
+
+      {sourceText && (
+        <>
+          <button
+            type="button"
+            className="work-explain"
+            onClick={() => setMaterialOpen((v) => !v)}
+            aria-expanded={materialOpen}
+          >
+            <ChevronDown size={14} className={materialOpen ? 'is-open' : ''} />
+            查看这件作品的创作素材
+          </button>
+          {materialOpen && (
+            <blockquote className="why__material">{sourceText}</blockquote>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+export { fmtDate };

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">
+  <defs>
+    <linearGradient id="bg01" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#1a231c"/>
+      <stop offset="100%" stop-color="#0d1109"/>
+    </linearGradient>
+    <radialGradient id="glow01" cx="50%" cy="34%" r="62%">
+      <stop offset="0%" stop-color="#c8932a" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#c8932a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="300" height="400" fill="url(#bg01)"/>
+  <rect width="300" height="400" fill="url(#glow01)"/>
+
+      <g opacity="0.5">
+      <path d="M0 210 Q75 190 150 210 T300 210" stroke="#c8932a" stroke-width="0.8" fill="none" opacity="0.45"/>
+      <path d="M0 235 Q75 215 150 235 T300 235" stroke="#c8932a" stroke-width="0.8" fill="none" opacity="0.32"/>
+      <path d="M0 260 Q75 240 150 260 T300 260" stroke="#c8932a" stroke-width="0.8" fill="none" opacity="0.2"/>
+      <path d="M0 285 Q75 265 150 285 T300 285" stroke="#c8932a" stroke-width="0.8" fill="none" opacity="0.12"/>
+    </g>
+
+  <path d="M40 356 H260" stroke="#c8932a" stroke-width="0.6" opacity="0.28"/>
+  <circle cx="150" cy="356" r="2" fill="#c8932a" opacity="0.5"/>
+  <text x="150" y="330" text-anchor="middle" font-family="Songti SC, STSong, serif"
+        font-size="13" fill="#c8932a" opacity="0.62" letter-spacing="4">晨雾</text>
+</svg>

@@ -1,0 +1,31 @@
+﻿# 环境变量与敏感凭据（严禁提交）
+.env
+.env.*
+!.env.example
+*.bak
+*.bak-*
+*.key
+*.pem
+*账号*.md
+*密码*
+
+# 数据库与本地运行数据
+data/
+local/data/
+*.sqlite
+*.sqlite-*
+*.db
+
+# 依赖与构建产物
+node_modules/
+dist/
+*.tsbuildinfo
+.npm-cache/
+__pycache__/
+*.pyc
+
+# 系统与编辑器文件
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

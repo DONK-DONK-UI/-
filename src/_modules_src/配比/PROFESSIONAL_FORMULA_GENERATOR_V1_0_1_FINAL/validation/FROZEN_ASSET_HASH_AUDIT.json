@@ -1,0 +1,31 @@
+{
+  "audit_version": "1.0.1",
+  "assets": [
+    {
+      "asset": "KE",
+      "source_archive_sha256": "b07740dcdfc38367f2da861ea4c740fa2d7b9a977818acea6b5bd6482b726573",
+      "modified": false
+    },
+    {
+      "asset": "HANDOFF",
+      "source_archive_sha256": "f92ba586c889dae093b46263f1517581e50f9c2ea33db6823fec978c9915321a",
+      "modified": false
+    },
+    {
+      "asset": "FORMULA_ARCHITECTURE",
+      "source_archive_sha256": "f5a5a0da844632a00a34b7d696f2a7007cf738dab876c6613135c884f28c607c",
+      "modified": false
+    },
+    {
+      "asset": "LIN_YUAN",
+      "source_archive_sha256": "b64859ac971393ddbef038d85795fa0ba8b3e950a5563e0bc1e695458b575ae6",
+      "modified": false
+    },
+    {
+      "asset": "SUPPLIER_PIPELINE",
+      "source_archive_sha256": "c4cfc1eff200f01340983f026dbc7b51532f9c0961a7fa143a3dfbcbfc7d9ef5",
+      "modified": false
+    }
+  ],
+  "all_frozen_assets_modified": false
+}

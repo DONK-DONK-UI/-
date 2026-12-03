@@ -1,0 +1,241 @@
+{
+  "schema_version": "1.0.0",
+  "status": "RESEARCH_GRADE_EXACT_IDENTITY_ONLY",
+  "supplier": "LIN_YUAN",
+  "authority_status": "NOT_PRODUCTION_AUTHORITY",
+  "match_policy": "VERIFIED_IDENTITY_EXACT_NAME",
+  "records": [
+    {
+      "supplier_material_id": "LY-0011",
+      "canonical_material_id": "CANONICAL:CITRAL",
+      "knowledge_identity_name": "Citral",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0013",
+      "canonical_material_id": "CANONICAL:HYDROXYCITRONELLAL",
+      "knowledge_identity_name": "Hydroxycitronellal",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0019",
+      "canonical_material_id": "CANONICAL:GAMMA_UNDECALACTONE",
+      "knowledge_identity_name": "Gamma-undecalactone",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0032",
+      "canonical_material_id": "CANONICAL:CASHMERAN",
+      "knowledge_identity_name": "(+-)-Cashmeran",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0061",
+      "canonical_material_id": "CANONICAL:GAMMA_DECALACTONE",
+      "knowledge_identity_name": "Gamma-Decalactone",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0077",
+      "canonical_material_id": "CANONICAL:ALLYL_HEPTANOATE",
+      "knowledge_identity_name": "Allyl Heptanoate",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0078",
+      "canonical_material_id": "CANONICAL:LINALOOL",
+      "knowledge_identity_name": "Linalool, (+)-",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0082",
+      "canonical_material_id": "CANONICAL:LINALOOL",
+      "knowledge_identity_name": "(-)-Linalool",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0083",
+      "canonical_material_id": "CANONICAL:METHYL_ANTHRANILATE",
+      "knowledge_identity_name": "Methyl Anthranilate",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0094",
+      "canonical_material_id": "CANONICAL:NEROLIDOL",
+      "knowledge_identity_name": "Nerolidol",
+      "knowledge_identity_status": "CANONICAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0101",
+      "canonical_material_id": "CANONICAL:BENZYL_ACETATE",
+      "knowledge_identity_name": "Benzyl acetate",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0106",
+      "canonical_material_id": "CANONICAL:NEROL",
+      "knowledge_identity_name": "Nerol",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0107",
+      "canonical_material_id": "CANONICAL:LINALYL_ACETATE",
+      "knowledge_identity_name": "Linalyl Acetate",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0108",
+      "canonical_material_id": "CANONICAL:LINALOOL",
+      "knowledge_identity_name": "Linalool",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0117",
+      "canonical_material_id": "CANONICAL:GERANYL_ACETATE",
+      "knowledge_identity_name": "Geranyl Acetate",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0126",
+      "canonical_material_id": "CANONICAL:NEROLIDOL",
+      "knowledge_identity_name": "Nerolidol",
+      "knowledge_identity_status": "CANONICAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0128",
+      "canonical_material_id": "CANONICAL:CITRONELLOL",
+      "knowledge_identity_name": "Citronellol",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0130",
+      "canonical_material_id": "CANONICAL:GERANIOL",
+      "knowledge_identity_name": "Geraniol",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0131",
+      "canonical_material_id": "CANONICAL:CINNAMYL_ACETATE",
+      "knowledge_identity_name": "Cinnamyl Acetate",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0133",
+      "canonical_material_id": "CANONICAL:METHYL_SALICYLATE",
+      "knowledge_identity_name": "Methyl Salicylate",
+      "knowledge_identity_status": "CANONICAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0139",
+      "canonical_material_id": "CANONICAL:BENZYL_SALICYLATE",
+      "knowledge_identity_name": "Benzyl Salicylate",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0143",
+      "canonical_material_id": "CANONICAL:CIS_3_HEXENYL_ACETATE",
+      "knowledge_identity_name": "cis-3-HEXENYL ACETATE",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0154",
+      "canonical_material_id": "CANONICAL:BENZYL_ALCOHOL",
+      "knowledge_identity_name": "Benzyl Alcohol",
+      "knowledge_identity_status": "CANONICAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0164",
+      "canonical_material_id": "CANONICAL:LIMONENE",
+      "knowledge_identity_name": "Limonene, (-)-",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0165",
+      "canonical_material_id": "CANONICAL:THYMOL",
+      "knowledge_identity_name": "Thymol",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0167",
+      "canonical_material_id": "CANONICAL:EUGENOL",
+      "knowledge_identity_name": "Eugenol",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0171",
+      "canonical_material_id": "CANONICAL:MALTOL",
+      "knowledge_identity_name": "Maltol",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0174",
+      "canonical_material_id": "CANONICAL:BETA_PINENE",
+      "knowledge_identity_name": "Beta-Pinene",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    },
+    {
+      "supplier_material_id": "LY-0222",
+      "canonical_material_id": "CANONICAL:INDOLE",
+      "knowledge_identity_name": "Indole",
+      "knowledge_identity_status": "PROVISIONAL",
+      "bridge_status": "RESEARCH_GRADE_EXACT_IDENTITY",
+      "match_basis": "VERIFIED_IDENTITY_EXACT_NAME"
+    }
+  ]
+}

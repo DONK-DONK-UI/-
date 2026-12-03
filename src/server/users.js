@@ -1,0 +1,349 @@
+/**
+ * 账号系统。
+ *
+ * 设计要点
+ * --------
+ * - 密码用 scrypt + 每用户随机 salt 哈希，从不存明文，也不可逆。
+ * - 注册只要用户名 + 密码；邮箱可选绑定，且只允许 QQ / 163 / Gmail。
+ * - 会话用 httpOnly cookie 承载签名令牌，与 admin-auth 保持同一套做法。
+ * - 用户与订单共享 SQLite，旧 JSON 只用于首次导入。
+ */
+import crypto from "crypto";
+import path from "path";
+import { fileURLToPath } from "url";
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const USER_FILE = process.env.USER_FILE?.trim()
+    || path.join(__dirname, "..", "data", "users.json");
+export const SESSION_COOKIE = "sunshine_session";
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 天
+const SCRYPT_KEYLEN = 64;
+/** 允许的邮箱域名（后续接邮件系统时直接复用这份白名单）。 */
+export const ALLOWED_EMAIL_DOMAINS = ["qq.com", "163.com", "gmail.com"];
+import { PersistentMap, transaction } from './storage.js';
+const users = new PersistentMap('users', USER_FILE, normalize);
+// ---------------------------------------------------------------------------
+// 工具
+// ---------------------------------------------------------------------------
+function clean(value, max = 120) {
+    return typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0, max) : "";
+}
+function now() {
+    return new Date().toISOString();
+}
+/**
+ * scrypt 哈希。scrypt 是内存硬算法，比 md5/sha1 抗 GPU 爆破强得多，
+ * 且是 Node 内置模块，无需引入依赖。
+ */
+export function hashPassword(password, salt) {
+    return crypto.scryptSync(password, salt, SCRYPT_KEYLEN).toString("base64url");
+}
+/** 定长比较，避免时序侧信道。 */
+export function verifyPassword(password, user) {
+    try {
+        const salt = Buffer.from(user.passwordSalt, "base64url");
+        const expected = Buffer.from(user.passwordHash, "base64url");
+        const actual = crypto.scryptSync(password, salt, SCRYPT_KEYLEN);
+        return crypto.timingSafeEqual(expected, actual);
+    }
+    catch {
+        return false;
+    }
+}
+/** 用户名规则：3–20 位，字母数字下划线，必须以字母开头。 */
+export function validateUsername(raw) {
+    const value = clean(raw, 40);
+    if (!value)
+        return { ok: false, error: "用户名还没填" };
+    if (value.length < 3)
+        return { ok: false, error: "用户名太短了，至少 3 位" };
+    if (value.length > 20)
+        return { ok: false, error: "用户名太长了，最多 20 位" };
+    if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(value)) {
+        return { ok: false, error: "字母开头，只能用字母、数字、下划线" };
+    }
+    return { ok: true, value };
+}
+export function validatePassword(raw) {
+    const value = typeof raw === "string" ? raw : "";
+    if (value.length < 6)
+        return { ok: false, error: "密码太短，至少 6 位" };
+    if (value.length > 64)
+        return { ok: false, error: "密码太长了，最多 64 位" };
+    return { ok: true };
+}
+/**
+ * 从邮箱推出一个展示名。
+ *
+ * 邮箱现在是登录凭据，但界面上（订单列表、市集卖家）需要一个短名字，
+ * 直接显示完整邮箱会把用户的邮箱暴露给其他人。所以取 @ 前面那一段。
+ *
+ * 注意：这里**不再套用 validateUsername 的「字母开头」规则** ——
+ * 邮箱前缀经常是纯数字（1762723119@qq.com），套老规则会直接注册失败。
+ * 展示名不承担登录职责，宽松一点没关系。
+ */
+export function deriveUsername(email, taken) {
+    let base = email.split("@")[0]
+        .replace(/[^A-Za-z0-9_\u4e00-\u9fa5-]/g, "")
+        .slice(0, 20);
+    if (base.length < 2)
+        base = `user${base}`;
+    if (taken(base)) {
+        for (let i = 2; i < 1000; i += 1) {
+            const cand = `${base.slice(0, 17)}_${i}`;
+            if (!taken(cand))
+                return cand;
+        }
+    }
+    return base;
+}
+/**
+ * 邮箱校验：格式正确 + 域名在白名单内。
+ * 现在只校验，不发送；后续接邮件服务时在这里加验证码环节。
+ */
+export function validateEmail(raw) {
+    const value = clean(raw, 120).toLowerCase();
+    if (!value)
+        return { ok: false, error: "邮箱还没填" };
+    const m = /^([A-Za-z0-9._%+-]+)@([A-Za-z0-9.-]+\.[A-Za-z]{2,})$/.exec(value);
+    if (!m)
+        return { ok: false, error: "邮箱格式不对" };
+    const domain = m[2].toLowerCase();
+    if (!ALLOWED_EMAIL_DOMAINS.includes(domain)) {
+        return { ok: false, error: `目前仅支持 ${ALLOWED_EMAIL_DOMAINS.join(" / ")} 邮箱` };
+    }
+    return { ok: true, value };
+}
+function uniqueUid() {
+    let uid = "";
+    do {
+        uid = `SP-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+    } while (Array.from(users.values()).some((u) => u.uid === uid));
+    return uid;
+}
+// ---------------------------------------------------------------------------
+// 持久化
+// ---------------------------------------------------------------------------
+function normalize(value) {
+    if (!value || typeof value !== "object")
+        return null;
+    const raw = value;
+    const id = clean(raw.id, 64);
+    const username = clean(raw.username, 40);
+    const salt = clean(raw.passwordSalt, 128);
+    const hash = clean(raw.passwordHash, 200);
+    if (!id || !username || !salt || !hash)
+        return null;
+    if (!Number.isSafeInteger(raw.balanceCents) || Number(raw.balanceCents) < 0)
+        throw new Error('INVALID_LEGACY_BALANCE');
+    return {
+        id,
+        uid: clean(raw.uid, 32) || `SP-${id.slice(-6).toUpperCase()}`,
+        username,
+        usernameKey: clean(raw.usernameKey, 40).toLowerCase() || username.toLowerCase(),
+        passwordSalt: salt,
+        passwordHash: hash,
+        email: clean(raw.email, 120) || undefined,
+        // 必须一起还原 —— 漏了它，重启后所有邮箱都变成「未验证」，
+        // 于是别人可以再绑同一个邮箱（findByEmail 只认已验证的）
+        emailVerifiedAt: clean(raw.emailVerifiedAt, 40) || undefined,
+        avatar: clean(raw.avatar, 200) || undefined,
+        address: raw.address && typeof raw.address === "object"
+            ? {
+                receiver: clean(raw.address.receiver, 40) || undefined,
+                phone: clean(raw.address.phone, 30) || undefined,
+                detail: clean(raw.address.detail, 240) || undefined,
+            }
+            : undefined,
+        balanceCents: Number.isFinite(Number(raw.balanceCents)) ? Number(raw.balanceCents) : 0,
+        createdAt: typeof raw.createdAt === "string" ? raw.createdAt : now(),
+        updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : now(),
+    };
+}
+export function registerUser(input) {
+    const mail = validateEmail(input.email);
+    if (!mail.ok)
+        return { ok: false, error: mail.error };
+    const pass = validatePassword(input.password);
+    if (!pass.ok)
+        return { ok: false, error: pass.error };
+    if (input.password !== input.passwordConfirmation) {
+        return { ok: false, error: "两次密码不一样" };
+    }
+    const email = mail.value;
+    // 邮箱是唯一的登录标识 —— 已被占用就直接拒
+    if (Array.from(users.values()).some((u) => u.email?.toLowerCase() === email)) {
+        return { ok: false, error: "这个邮箱已经注册过了，直接登录吧" };
+    }
+    // 展示名：优先用用户填的，否则从邮箱推
+    const taken = (name) => Array.from(users.values()).some((u) => u.usernameKey === name.toLowerCase());
+    let username;
+    if (typeof input.username === "string" && input.username.trim()) {
+        const n = validateUsername(input.username);
+        if (!n.ok)
+            return { ok: false, error: n.error };
+        if (taken(n.value))
+            return { ok: false, error: "这个名字有人用了，换一个" };
+        username = n.value;
+    }
+    else {
+        username = deriveUsername(email, taken);
+    }
+    const salt = crypto.randomBytes(16);
+    const ts = now();
+    const user = {
+        id: `u_${crypto.randomUUID().replace(/-/g, "")}`,
+        uid: uniqueUid(),
+        username,
+        usernameKey: username.toLowerCase(),
+        email,
+        // 注册时验证码已校验通过，直接标记为已验证
+        emailVerifiedAt: ts,
+        passwordSalt: salt.toString("base64url"),
+        passwordHash: hashPassword(String(input.password), salt),
+        balanceCents: 0,
+        createdAt: ts,
+        updatedAt: ts,
+    };
+    users.set(user.id, user);
+    return { ok: true, user };
+}
+export function findByUsername(raw) {
+    const key = clean(raw, 40).toLowerCase();
+    if (!key)
+        return undefined;
+    return Array.from(users.values()).find((u) => u.usernameKey === key);
+}
+/**
+ * 按邮箱查用户。邮箱是登录凭据，大小写不敏感。
+ *
+ * 只认已验证的邮箱（emailVerifiedAt 有值）—— 两条理由：
+ *   1. 登录：未验证的邮箱不该能登进来
+ *   2. 占用判断：否则有人随便填个别人的邮箱就把对方锁死了
+ *
+ * 注册流程里验证码校验通过后才建号，建号时即写入 emailVerifiedAt，
+ * 所以新注册的账号天然满足这个条件。
+ */
+export function findByEmail(raw) {
+    const key = clean(raw, 120).toLowerCase();
+    if (!key)
+        return undefined;
+    return Array.from(users.values()).find((u) => u.email?.toLowerCase() === key && Boolean(u.emailVerifiedAt));
+}
+export function findById(id) {
+    return users.get(id);
+}
+export function getByUid(uid) {
+    return Array.from(users.values()).find((u) => u.uid === uid);
+}
+export function updateUser(id, patch) {
+    return transaction(() => {
+        const user = users.get(id);
+        if (!user)
+            return undefined;
+        Object.assign(user, patch, { updatedAt: now() });
+        users.set(id, user);
+        return user;
+    });
+}
+export function adjustBalance(id, deltaCents) {
+    return transaction(() => {
+        if (!Number.isSafeInteger(deltaCents))
+            throw new Error('INVALID_BALANCE_DELTA');
+        const user = users.get(id);
+        if (!user)
+            return undefined;
+        const next = user.balanceCents + deltaCents;
+        if (!Number.isSafeInteger(next) || next < 0)
+            throw new Error('INVALID_BALANCE');
+        user.balanceCents = next;
+        user.updatedAt = now();
+        users.set(id, user);
+        return user;
+    });
+}
+/**
+ * 扣款。余额不足时不做任何改动并返回 null —— 避免出现负数余额。
+ * 调用方必须先检查返回值，再继续后续动作。
+ */
+export function adjustBalanceIfSufficient(id, deltaCents) {
+    return transaction(() => {
+        if (!Number.isSafeInteger(deltaCents))
+            throw new Error('INVALID_BALANCE_DELTA');
+        const user = users.get(id);
+        if (!user)
+            return null;
+        if (user.balanceCents + deltaCents < 0)
+            return null;
+        if (!Number.isSafeInteger(user.balanceCents + deltaCents))
+            throw new Error('INVALID_BALANCE');
+        user.balanceCents += deltaCents;
+        user.updatedAt = now();
+        users.set(id, user);
+        return user;
+    });
+}
+export function listUsers() {
+    return Array.from(users.values()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+export function userCount() {
+    return users.size;
+}
+// ---------------------------------------------------------------------------
+// 会话
+// ---------------------------------------------------------------------------
+let runtimeSecret = "";
+function sessionSecret() {
+    const fromEnv = process.env.USER_SESSION_SECRET?.trim() || process.env.ADMIN_SESSION_SECRET?.trim();
+    if (fromEnv)
+        return fromEnv;
+    if (process.env.NODE_ENV === 'production')
+        throw new Error('USER_SESSION_SECRET_REQUIRED');
+    if (!runtimeSecret)
+        runtimeSecret = crypto.randomBytes(32).toString("hex");
+    return runtimeSecret;
+}
+function sign(payload) {
+    return crypto.createHmac("sha256", sessionSecret()).update(payload).digest("base64url");
+}
+export function issueSession(res, userId, secure) {
+    const expires = Date.now() + SESSION_TTL_MS;
+    const payload = `${userId}.${expires}`;
+    const token = `${payload}.${sign(payload)}`;
+    res.cookie(SESSION_COOKIE, token, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure,
+        maxAge: SESSION_TTL_MS,
+        path: "/",
+    });
+}
+export function clearSession(res) {
+    res.clearCookie(SESSION_COOKIE, { path: "/" });
+}
+export function readSession(cookieHeader) {
+    if (!cookieHeader)
+        return null;
+    const match = cookieHeader.split(";").map((s) => s.trim())
+        .find((s) => s.startsWith(`${SESSION_COOKIE}=`));
+    if (!match)
+        return null;
+    let token;
+    try {
+        token = decodeURIComponent(match.slice(SESSION_COOKIE.length + 1));
+    }
+    catch {
+        return null;
+    }
+    const parts = token.split(".");
+    if (parts.length !== 3)
+        return null;
+    const [userId, expires, sig] = parts;
+    if (!userId || !expires || !sig)
+        return null;
+    if (sign(`${userId}.${expires}`) !== sig)
+        return null;
+    if (!Number.isFinite(Number(expires)) || Number(expires) < Date.now())
+        return null;
+    return users.has(userId) ? userId : null;
+}

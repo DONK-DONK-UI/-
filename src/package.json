@@ -1,0 +1,84 @@
+{
+  "name": "data-to-scent-agent",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Data-to-Scent Formula Agent 数据调香智能体 — Web + Electron 客户端",
+  "main": "electron/main.cjs",
+  "engines": { "node": ">=22.23.0 <25" },
+  "scripts": {
+    "dev": "concurrently -k \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "tsx watch server/index.ts",
+    "dev:client": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "server": "tsx server/index.ts",
+    "start": "node server/index.js",
+    "worker": "node server/creation/worker.js",
+    "electron:dev": "concurrently -k \"npm:dev:server\" \"npm:dev:client\" \"wait-on http://localhost:5173 && electron .\"",
+    "electron:build": "npm run build && electron-builder",
+    "electron:pack": "npm run build && electron-builder --dir",
+    "build:backend": "tsc -p tsconfig.backend.json",
+    "check:backend": "tsc -p tsconfig.backend.json --noEmit",
+    "test:backend": "node tests/run.mjs",
+    "preflight": "python ops/preflight.py"
+  },
+  "build": {
+    "appId": "com.datatoscent.agent",
+    "productName": "Data-to-Scent",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "server/**",
+      "prompts/**",
+      "electron/**",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "dependencies": {
+    "@tdesign-react/aigc": "^0.1.0-alpha.1",
+    "@tdesign-react/chat": "^1.0.2",
+    "@tencent-ai/agent-sdk": "^0.3.43",
+    "alipay-sdk": "^4.14.0",
+    "better-sqlite3": "^13.0.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.18.2",
+    "express-async-errors": "^3.1.1",
+    "lucide-react": "^0.563.0",
+    "nodemailer": "^6.10.1",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^7.13.0",
+    "tdesign-icons-react": "^0.5.0",
+    "tdesign-react": "^1.12.0",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.10.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^18.2.43",
+    "@types/react-dom": "^18.2.17",
+    "@types/uuid": "^9.0.7",
+    "@vitejs/plugin-react": "^4.2.1",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^8.2.2",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "less": "^4.3.0",
+    "postcss": "^8.5.0",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.6.2",
+    "typescript": "^5.3.2",
+    "vite": "^5.0.10",
+    "wait-on": "^8.0.1"
+  }
+}

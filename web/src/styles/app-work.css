@@ -1,0 +1,406 @@
+/* ══════════════════════════════════════════════════════════════════
+   作品页 · 暖白主题
+   名称 / 气味描述 / 气味画像 / 为什么是这个气味 / 保存 / 作品档案
+
+   客户指定的顺序就是这个，所以文件里的顺序与页面上的一致，
+   改的时候不容易串位。
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── ① 作品名称 ───────────────────────────────────────────────── */
+.work-title {
+  position: relative;
+  z-index: 1;
+  margin-top: -34px;
+  padding: 0 2px 4px;
+}
+.work-title h1 {
+  margin: 0;
+  font-family: var(--sf-serif);
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.06em;
+  color: var(--sf-ink-1);
+  overflow-wrap: anywhere;
+}
+/* 「属于你的气味作品」—— 客户要求写在名称下面 */
+.work-title__belong {
+  margin: 6px 0 0;
+  color: var(--sf-ink-3);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+/* ── ② 气味描述 ───────────────────────────────────────────────── */
+.work-desc { padding: 22px 2px 24px; }
+/* 诗意那句是整页的重点，字号明显大于正文 */
+.work-desc__poem {
+  margin: 0 0 16px;
+  font-family: var(--sf-serif);
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.95;
+  letter-spacing: 0.02em;
+  color: var(--sf-ink-1);
+}
+.work-desc__story {
+  margin: 0;
+  max-width: 34em;
+  color: var(--sf-ink-2);
+  font-size: 13.5px;
+  line-height: 1.95;
+}
+
+/* ── 分区（③④ 共用） ────────────────────────────────────────── */
+.work-block {
+  padding: 22px 2px;
+  border-top: 1px solid var(--sf-line);
+}
+.work-block__title {
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--sf-ink-1);
+}
+
+/* ── ③ 气味画像 ───────────────────────────────────────────────── */
+.portrait {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 18px;
+}
+/* 每一项都能点开看解释 —— 客户要求「陌生词可以点开解释」 */
+.portrait__item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 2px 0 2px 12px;
+  border: 0;
+  border-left: 2px solid var(--sf-nude);
+  color: inherit;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.portrait__item.is-open { border-left-color: var(--sf-gold); }
+.portrait__item strong {
+  font-family: var(--sf-serif);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--sf-ink-1);
+}
+.portrait__item span {
+  color: var(--sf-ink-4);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.portrait__item.is-open span { color: var(--sf-gold-text); }
+
+.portrait__subdued {
+  margin: 16px 0 0;
+  color: var(--sf-ink-3);
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+.portrait__subdued em { color: var(--sf-ink-2); font-style: normal; }
+
+/* 可展开的小按钮（气味画像怎么看 / 查看创作素材） */
+.work-explain {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  margin-top: 16px;
+  padding: 0;
+  border: 0;
+  color: var(--sf-ink-3);
+  background: none;
+  font-family: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  text-decoration-color: var(--sf-line-2);
+  text-underline-offset: 4px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.work-explain svg { transition: transform 180ms ease; }
+.work-explain svg.is-open { transform: rotate(180deg); }
+.work-explain__text {
+  margin: 8px 0 0;
+  color: var(--sf-ink-2);
+  font-size: 12.5px;
+  line-height: 1.95;
+}
+.work-explain__text strong { color: var(--sf-ink-1); font-weight: 600; }
+
+/* ── ④ 为什么是这个气味 ──────────────────────────────────────── */
+.why__label {
+  margin: 0 0 10px;
+  color: var(--sf-ink-3);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.8;
+}
+/* 感受标签：这是「后台筛料时真正用到的那批维度」，不是模型另写的 */
+.why__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+.why__tags li {
+  padding: 5px 13px;
+  border-radius: 999px;
+  color: #6A5738;
+  background: #EBE3D6;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.why__quote {
+  margin: 0 0 12px;
+  padding: 3px 0 3px 12px;
+  border-left: 2px solid var(--sf-nude);
+  color: var(--sf-ink-3);
+  font-size: 13px;
+  line-height: 1.9;
+}
+.why__reason {
+  margin: 0;
+  color: var(--sf-ink-2);
+  font-size: 13px;
+  line-height: 1.95;
+}
+.why__translation {
+  margin-top: 18px;
+  padding-top: 17px;
+  border-top: 1px solid var(--sf-line);
+}
+.why__translation h3 {
+  margin: 0 0 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sf-ink-1);
+}
+.why__translation p {
+  margin: 0;
+  color: var(--sf-ink-2);
+  font-size: 13px;
+  line-height: 1.95;
+}
+/* 创作素材：用户自己写的东西，原样给回，不加工 */
+.why__material {
+  margin: 8px 0 0;
+  padding: 12px 13px;
+  border: 1px solid var(--sf-line);
+  border-radius: 11px;
+  color: var(--sf-ink-2);
+  background: var(--sf-card);
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ── ⑤ 保存与下一步 ───────────────────────────────────────────── */
+.work-next { padding: 22px 2px 6px; text-align: center; }
+.work-next__saved {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 14px;
+  color: var(--sf-ink-3);
+  font-size: 12px;
+}
+.work-next__saved svg { color: var(--sf-gold); }
+.work-next__soon { margin-top: 10px; color: var(--sf-ink-4); }
+
+/* 持有者的封面维护 */
+.work-owner { padding: 14px 2px 0; }
+
+/* ── ⑥ 作品档案 ───────────────────────────────────────────────── */
+.work-archive {
+  margin-top: 18px;
+  padding: 14px 2px 6px;
+  border-top: 1px solid var(--sf-line);
+  color: var(--sf-ink-3);
+  font-size: 12px;
+}
+.work-archive > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 34px;
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.work-archive > summary::-webkit-details-marker { display: none; }
+.work-archive__code {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.work-archive__code svg { transition: transform 180ms ease; }
+.work-archive[open] .work-archive__code svg { transform: rotate(180deg); }
+.work-archive dl {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 9px 12px;
+  margin: 14px 0 0;
+  font-size: 11.5px;
+}
+.work-archive dt,
+.work-archive dd { margin: 0; overflow-wrap: anywhere; }
+.work-archive dd { color: var(--sf-ink-2); }
+.work-archive p {
+  margin: 14px 0 0;
+  color: var(--sf-ink-4);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* ── 作品卡（我的 / 作品示例共用） ────────────────────────────── */
+.work-list { display: grid; gap: 14px; margin-bottom: 16px; }
+.work-card {
+  display: block;
+  width: 100%;
+  padding: 20px 18px;
+  border: 1px solid var(--sf-line);
+  border-radius: 14px;
+  color: inherit;
+  background: var(--sf-card);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 150ms ease;
+}
+.work-card:active { border-color: var(--sf-gold); }
+.work-card h3 {
+  margin: 0 0 8px;
+  font-family: var(--sf-serif);
+  font-size: 27px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.work-card p {
+  margin: 0;
+  color: var(--sf-ink-2);
+  font-size: 13px;
+  line-height: 1.9;
+}
+.work-card footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 9px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sf-line);
+  color: var(--sf-ink-4);
+  font-size: 11px;
+}
+
+/*
+  作品卡（我的页用的那一版）—— 信息更全。
+  顶部一行是「类型 + 打开作品」，下面依次是名称、描述、感受标签、日期与编号。
+*/
+.work-card--rich { padding: 18px 18px 16px; }
+.work-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.work-card__top > em {
+  color: var(--sf-ink-4);
+  font-size: 10.5px;
+  font-style: normal;
+  letter-spacing: 0.06em;
+}
+.work-card__more { color: var(--sf-ink-3); font-size: 11.5px; }
+.work-card--rich h3 { margin-bottom: 10px; }
+.work-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 13px;
+}
+.work-card__tags em {
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: #6A5738;
+  background: #EBE3D6;
+  font-size: 11.5px;
+  font-style: normal;
+  line-height: 1.7;
+}
+.work-card--rich footer {
+  margin-top: 14px;
+  padding-top: 11px;
+  font-size: 10.5px;
+}
+/* 编号很长，允许在任意位置断开，免得把卡片撑宽 */
+.work-card--rich footer > span:last-child {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.03em;
+  overflow-wrap: anywhere;
+}
+
+/* ── 作品示例页 ───────────────────────────────────────────────── */
+.sample-lead {
+  margin: 0 0 18px;
+  color: var(--sf-ink-2);
+  font-size: 13px;
+  line-height: 1.9;
+}
+.sample-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 14px;
+}
+.sample-steps li { display: flex; gap: 12px; }
+.sample-steps__no {
+  flex: 0 0 auto;
+  width: 24px; height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--sf-gold-text);
+  background: rgba(198, 161, 91, 0.14);
+  font-size: 12px;
+  font-weight: 600;
+}
+.sample-steps strong { font-size: 13.5px; font-weight: 600; }
+.sample-steps p {
+  margin: 4px 0 0;
+  color: var(--sf-ink-2);
+  font-size: 12.5px;
+  line-height: 1.85;
+}
+
+/* ── 窄屏 ─────────────────────────────────────────────────────── */
+@media (max-width: 360px) {
+  .work-title h1 { font-size: 33px; letter-spacing: 0.04em; }
+  .work-desc__poem { font-size: 19px; }
+  .portrait { gap: 12px 14px; }
+  .portrait__item strong { font-size: 15px; }
+  .work-card h3 { font-size: 24px; }
+}

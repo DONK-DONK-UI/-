@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "passed": 200,
+  "failed": 0,
+  "semantic_tests": 100,
+  "determinism_replay_tests": 100,
+  "schema": "PASS",
+  "dose_semantics": "PASS",
+  "ratio_non_hallucination": "PASS",
+  "joint_hard_feasibility": "PASS",
+  "architecture_consumption": "PASS",
+  "hierarchy": "PASS",
+  "external_dependency": false
+}

@@ -1,0 +1,1904 @@
+/* SUNSHINE V2 / 高端手机小程序视觉与交互升级
+   Presentation-only: does not override APIs, payment, auth, or existing data models.
+   Scope restricted to the original /app/make page through the make-v12 marker.
+*/
+:root {
+  --v12-paper: #F4F6F3;
+  --v12-ivory: #FFFFFF;
+  --v12-text: #18362B;
+  --v12-sub: #66706A;
+  --v12-line: rgba(24, 54, 43, 0.08);
+  --v12-faint: #ECF0EC;
+  --v12-key: #18362B;
+  --v12-gold: #C8A45D;
+  --v12-gold-deep: #A88240;
+}
+
+.app-shell:has(.make-v12-hero) {
+  background: linear-gradient(180deg, #F2F4F1 0%, #F6F7F4 52%, #F3F5F2 100%);
+}
+.app-shell:has(.make-v12-hero) .app-main {
+  padding: 10px var(--sf-gutter, 16px) calc(var(--sf-cta-h) + var(--sf-tab-h) + env(safe-area-inset-bottom, 0px) + 56px);
+}
+.app-shell:has(.make-v12-hero) .app-bar {
+  background: rgba(243, 245, 242, 0.86);
+  border-bottom: 1px solid rgba(24, 54, 43, 0.07);
+}
+
+/* ── 1. 深林绿丝绒 Hero 卡片（6 套氛围多层 opacity 700ms 丝滑过渡） ── */
+.make-v2-hero-card {
+  position: relative;
+  overflow: clip;
+  border-radius: 16px;
+  padding: 16px 16px 13px;
+  margin: 0 0 12px;
+  background: #132A21;
+  border: 1px solid rgba(200, 164, 93, 0.34);
+  box-shadow: 0 12px 30px rgba(19, 42, 33, 0.22), inset 0 1px 0 rgba(255, 250, 238, 0.08);
+  transition: border-color 700ms ease, box-shadow 700ms ease;
+}
+.make-v2-hero-card__layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 700ms ease;
+  will-change: opacity;
+}
+.make-v2-hero-card__glow {
+  position: absolute;
+  top: -54px;
+  right: -46px;
+  width: 310px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(216, 179, 106, 0.36) 0%, rgba(216, 179, 106, 0) 74%);
+  pointer-events: none;
+  z-index: 0;
+  transition: all 700ms ease;
+}
+.make-v2-hero-card .make-v12-hero__ornament {
+  position: absolute;
+  top: -8px;
+  right: -12px;
+  width: 192px;
+  height: 132px;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+.make-v2-hero-card .make-v12-hero__ornament * {
+  transition: stroke 700ms ease, fill 700ms ease, opacity 700ms ease;
+}
+.make-v2-hero__ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aura-ripple 950ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes aura-ripple {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(1.62);
+    opacity: 0;
+  }
+}
+.make-v2-hero__star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: galaxy-twinkle 2.8s ease-in-out infinite;
+}
+.make-v2-hero__star--2 {
+  animation-delay: 0.7s;
+  animation-duration: 3.2s;
+}
+.make-v2-hero__star--3 {
+  animation-delay: 1.4s;
+  animation-duration: 2.5s;
+}
+.make-v2-hero__star--4 {
+  animation-delay: 2.0s;
+  animation-duration: 3.6s;
+}
+@keyframes galaxy-twinkle {
+  0%, 100% {
+    opacity: 0.32;
+    transform: scale(0.82);
+  }
+  50% {
+    opacity: 0.96;
+    transform: scale(1.14);
+  }
+}
+.make-v2-hero-card__top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.make-v2-hero-card__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(250, 247, 240, 0.92);
+  font-size: 10.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+  transition: all 700ms ease;
+}
+.make-v2-hero-card__dot {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 8px currentColor;
+  animation: aura-dot-pulse 2.6s ease-in-out infinite;
+  transition: background 700ms ease, color 700ms ease;
+}
+@keyframes aura-dot-pulse {
+  0%, 100% {
+    box-shadow: 0 0 5px currentColor;
+    opacity: 0.88;
+  }
+  50% {
+    box-shadow: 0 0 12px currentColor;
+    opacity: 1;
+  }
+}
+.make-v2-hero-card .make-v12-eyebrow {
+  position: relative;
+  z-index: 1;
+  display: block;
+  color: #DFBE7B;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  line-height: 1.5;
+  transition: color 700ms ease;
+}
+.make-v2-hero-card h1 {
+  position: relative;
+  z-index: 1;
+  font-family: var(--sf-serif);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  color: #FAF7F0;
+  margin: 6px 0 4px;
+}
+.make-v2-hero-card h1 em {
+  color: #E6C783;
+  font-style: normal;
+  font-weight: 500;
+  transition: color 700ms ease;
+}
+.make-v2-hero-card p {
+  position: relative;
+  z-index: 1;
+  color: rgba(250, 247, 240, 0.74);
+  font-size: 11.5px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* 内嵌在 Hero 底部的磨砂胶囊模式切换轨 */
+.make-v2-hero-card__modes {
+  position: relative;
+  z-index: 1;
+  margin-top: 12px;
+}
+.make-v2-hero-card .mode-switch {
+  margin: 0;
+  padding: 3px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.make-v2-hero-card .mode-switch__thumb {
+  top: 3px;
+  left: 3px;
+  bottom: 3px;
+  width: calc((100% - 6px) / 2);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #FFFDF8 0%, #F5EEDB 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.20);
+}
+.make-v2-hero-card .mode-switch__item {
+  min-height: 34px;
+  padding: 6px 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(250, 247, 240, 0.80);
+  gap: 5px;
+}
+.make-v2-hero-card .mode-switch__item.is-on {
+  color: #142E24;
+  font-weight: 600;
+}
+.make-v2-hero-card .mode-switch__item.is-on svg {
+  color: #142E24;
+}
+
+.app-shell:has(.make-v12-hero) .mode-hint {
+  color: #6B655B;
+  font-size: 11.5px;
+  margin: 0 0 10px;
+  padding: 0 2px;
+}
+
+/* ── 纤细一行草稿恢复轻提示条（带 × 关闭） ──────────────────── */
+.make-draft-hint {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px;
+  padding: 7px 10px 7px 11px;
+  color: #5C5242;
+  background: #FBF7EE;
+  border: 1px solid rgba(200, 164, 93, 0.36);
+  border-left: 2.5px solid #C8A45D;
+  border-radius: 10px;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.make-draft-hint__icon {
+  flex: 0 0 auto;
+  color: #C8A45D;
+}
+.make-draft-hint__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.make-draft-hint__close {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  color: #8C8272;
+  background: transparent;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+.make-draft-hint__close:hover {
+  background: rgba(200, 164, 93, 0.15);
+  color: #18362B;
+}
+
+/* ── 2. 纯白「数据转配方」核心创作台 ──────────────────────────── */
+.make-v12-composer {
+  background: #FFFFFF;
+  border: 1px solid #E7E0D0;
+  border-radius: 16px;
+  padding: 14px 14px 11px;
+  box-shadow: 0 8px 28px rgba(20, 46, 36, 0.06);
+  overflow: hidden;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+.make-v12-composer:focus-within {
+  border-color: rgba(200, 164, 93, 0.72);
+  box-shadow: 0 10px 30px rgba(20, 46, 36, 0.08), 0 0 0 3px rgba(200, 164, 93, 0.14);
+}
+.app-shell:has(.make-v12-hero) .make-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 0 9px;
+}
+.app-shell:has(.make-v12-hero) .make-head h2 {
+  font-weight: 600;
+  font-size: 14.5px;
+  margin: 0;
+  line-height: 1.4;
+  color: #18362B;
+}
+.app-shell:has(.make-v12-hero) .make-head .make-link {
+  margin: 0;
+  color: #A88240;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.app-shell:has(.make-v12-hero) .make-head .make-link:hover {
+  color: #18362B;
+}
+
+/* 单行可横向滑动灵感胶囊（绝不折行挤占首屏） */
+.make-inspirations {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  margin: 0 0 9px;
+  padding: 1px 0 2px;
+  -webkit-overflow-scrolling: touch;
+}
+.make-inspiration-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 3px 10px;
+  border: 1px solid #E7E0D0;
+  border-radius: 999px;
+  background: #FAF8F3;
+  color: #3D5248;
+  font-size: 11.5px;
+  font-family: inherit;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease, background 160ms ease, transform 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.make-inspiration-pill:hover,
+.make-inspiration-pill.is-active {
+  border-color: #C8A45D;
+  color: #18362B;
+  background: #FBF5E8;
+}
+.make-inspiration-pill:active {
+  transform: scale(0.96);
+  background: #F2E8D2;
+}
+
+.app-shell:has(.make-v12-hero) .make-input {
+  position: static;
+}
+.app-shell:has(.make-v12-hero) .make-input:before {
+  display: none;
+}
+.app-shell:has(.make-v12-hero) .make-input textarea {
+  display: block;
+  height: 88px;
+  min-height: 84px;
+  max-height: 220px;
+  padding: 2px 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 14.5px;
+  line-height: 1.65;
+  resize: none;
+  color: #182923;
+}
+.app-shell:has(.make-v12-hero) .make-input textarea:focus {
+  border: 0;
+  box-shadow: none;
+  outline: none;
+}
+.app-shell:has(.make-v12-hero) .make-input textarea::placeholder {
+  color: #9C968A;
+}
+.make-v12-composer__meta {
+  border-bottom: 1px solid #F0EBE0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0 9px;
+  gap: 8px;
+  min-height: 28px;
+}
+.make-v12-composer__meta .make-link--fill {
+  margin: 0;
+  padding: 2px 0;
+  color: #A88240;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.make-v12-composer__meta .make-link--fill:hover {
+  color: #18362B;
+}
+.app-shell:has(.make-v12-hero) .make-v12-composer__meta .make-input__count {
+  position: static;
+  color: #90897D;
+  font-size: 11px;
+}
+.app-shell:has(.make-v12-hero) .make-lead--nudge {
+  margin: 8px 0 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #FBF7EE;
+  border: 1px solid rgba(200, 164, 93, 0.32);
+  color: #876A32;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+/* 双联「气味线索」微质感上传卡片（高度紧凑约 58px，不拉长页面） */
+.make-v12-attachment-area {
+  padding-top: 11px;
+}
+.make-v12-attachment-area .make-uploads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.make-v12-attachment-area .make-upload.make-upload-card {
+  min-height: 58px;
+  padding: 9px 10px;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  border-radius: 12px;
+  text-align: left;
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease, background 200ms ease;
+}
+.make-v12-attachment-area .make-upload.make-upload-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(24, 54, 43, 0.08);
+}
+.make-v12-attachment-area .make-upload.make-upload-card:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.make-v12-attachment-area .make-upload.make-upload-card:focus-visible {
+  outline: 2px solid #C8A45D;
+  outline-offset: 2px;
+}
+
+/* 左卡：上传照片（视觉主推） */
+.make-v12-attachment-area .make-upload-card--photo {
+  background: linear-gradient(135deg, #F3F6F3 0%, #FAF6EC 100%);
+  border: 1px solid #D5DDD6;
+}
+.make-v12-attachment-area .make-upload-card--photo:hover:not(:disabled) {
+  border-color: rgba(24, 54, 43, 0.6);
+  background: linear-gradient(135deg, #EDF3EE 0%, #F8F2E4 100%);
+}
+.make-upload-card__icon {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.make-upload-card--photo .make-upload-card__icon {
+  background: #18362B;
+  color: #E6C783;
+  box-shadow: 0 3px 8px rgba(24, 54, 43, 0.18);
+}
+
+/* 右卡：添加文件（精致伴随） */
+.make-v12-attachment-area .make-upload-card--file {
+  background: linear-gradient(135deg, #FAF6EE 0%, #F3ECDC 100%);
+  border: 1px solid #E3D7BE;
+}
+.make-v12-attachment-area .make-upload-card--file:hover:not(:disabled) {
+  border-color: #B89352;
+  background: linear-gradient(135deg, #F8F2E4 0%, #EFE5D0 100%);
+}
+.make-upload-card--file .make-upload-card__icon {
+  background: #EFE4CC;
+  color: #8A6728;
+}
+
+.make-upload-card__copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.make-upload-card__copy strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #18362B;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.make-upload-card__copy small {
+  width: auto;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 400;
+  color: #797469;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.make-upload-card__badge {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(24, 54, 43, 0.07);
+  color: #5D645E;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+.make-upload-card__badge.is-filled {
+  background: #18362B;
+  color: #FAF7F0;
+}
+.make-upload-card--file .make-upload-card__badge {
+  background: rgba(138, 103, 40, 0.10);
+  color: #8A6728;
+}
+.make-upload-card--file .make-upload-card__badge.is-filled {
+  background: #8A6728;
+  color: #FAF7F0;
+}
+@media (max-width: 390px) {
+  .make-v12-attachment-area .make-upload.make-upload-card {
+    padding: 8px 8px;
+    gap: 7px;
+  }
+  .make-upload-card__icon {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+  }
+  .make-upload-card__copy strong {
+    font-size: 12px;
+  }
+  .make-upload-card__copy small {
+    font-size: 9.5px;
+  }
+}
+.make-v12-attachment-area .file-list {
+  margin: 0 0 10px;
+  gap: 6px;
+}
+.make-v12-attachment-area .file-list li {
+  padding: 7px 9px;
+  background: #FAF8F2;
+  border-color: #E7E0D0;
+  border-radius: 10px;
+}
+.make-v12-attachment-area .file-list__thumb {
+  width: 36px;
+  height: 36px;
+}
+.make-upload-help {
+  margin-top: 7px;
+  color: #898377;
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+.make-upload-help summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 0;
+  color: #847D71;
+}
+.make-upload-help summary::after {
+  content: '查看';
+  color: #A88240;
+  margin-left: 10px;
+}
+.make-upload-help[open] summary::after {
+  content: '收起';
+}
+.make-upload-help summary::-webkit-details-marker {
+  display: none;
+}
+.make-upload-help p {
+  margin: 6px 0 2px;
+  line-height: 1.7;
+}
+
+/* ── 线索折叠区（首屏下方，精致收敛） ─────────────────────────── */
+.app-shell:has(.make-v12-hero) .clue-block--v12 {
+  margin: 14px 0 0;
+  padding: 0 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid #E7E0D0;
+  border-radius: 14px;
+}
+.make-v12-clue-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #EFE9DC;
+  gap: 8px;
+  min-height: 58px;
+}
+.make-v12-expand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  border: 0;
+  color: #18362B;
+  background: transparent;
+  min-height: 54px;
+  padding: 4px 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+.make-v12-expand__copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.make-v12-expand__copy strong {
+  font-weight: 600;
+  color: #18362B;
+  font-size: 13px;
+}
+.make-v12-expand__copy small {
+  font-size: 10.5px;
+  color: #857E72;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.make-v12-chevron {
+  color: #9A9386;
+  transition: transform 0.2s;
+  flex: none;
+}
+.make-v12-chevron.is-open {
+  transform: rotate(180deg);
+}
+.make-v12-now-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #18362B;
+  background: #FFFFFF;
+  border: 1px solid #DDD6C7;
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  min-height: 32px;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+.make-v12-now-btn:hover:not(:disabled) {
+  border-color: #C8A45D;
+  background: #FBF8F1;
+}
+.make-v12-now-btn svg {
+  color: #C8A45D;
+}
+.make-v12-now-btn:disabled {
+  opacity: 0.55;
+}
+.make-v12-details-panel {
+  padding: 10px 0 14px;
+  border-bottom: 1px solid #EFE9DC;
+}
+.make-v12-details-panel p,
+.make-v12-more-content > p {
+  color: #847E73;
+  font-size: 11px;
+  line-height: 1.65;
+  margin: 2px 0 10px;
+}
+.app-shell:has(.make-v12-hero) .clue-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.app-shell:has(.make-v12-hero) .clue-chip {
+  justify-content: flex-start;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #E7E0D0;
+  font-size: 12px;
+  color: #364B42;
+  background: #FFFFFF;
+  white-space: normal;
+}
+.app-shell:has(.make-v12-hero) .clue-chip.is-on {
+  border-color: #C8A45D;
+  background: #FBF7EE;
+  color: #18362B;
+}
+.app-shell:has(.make-v12-hero) .clue-more {
+  border: none;
+  border-radius: 0;
+  min-height: 50px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+.app-shell:has(.make-v12-hero) .clue-more > summary {
+  min-height: 52px;
+  padding: 8px 0;
+  font-size: 12.5px;
+  color: #18362B;
+}
+.app-shell:has(.make-v12-hero) .clue-more small {
+  font-size: 10.5px;
+  color: #888276;
+  line-height: 1.5;
+  margin-top: 2px;
+}
+.make-v12-more-content {
+  padding: 4px 0 14px;
+}
+.make-v12-group-label {
+  color: #9A8B70;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  margin: 12px 0 7px;
+}
+.app-shell:has(.make-v12-hero) .clue-row--deep {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.app-shell:has(.make-v12-hero) .clue-row--deep .clue-chip {
+  min-height: 38px;
+  padding: 6px 10px;
+}
+
+/* ── 3. 主动式单卡「投料式」核心调香台（告别机械叠三张白卡） ───── */
+.active-composer {
+  background: #FFFFFF;
+  border: 1px solid #E7E0D0;
+  border-radius: 16px;
+  padding: 15px 15px 13px;
+  box-shadow: 0 8px 28px rgba(20, 46, 36, 0.06);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+.active-composer:focus-within {
+  border-color: rgba(200, 164, 93, 0.72);
+  box-shadow: 0 10px 30px rgba(20, 46, 36, 0.08), 0 0 0 3px rgba(200, 164, 93, 0.14);
+}
+.active-composer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.active-composer__head h2 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #18362B;
+}
+.active-composer__head .make-link {
+  margin: 0;
+  color: #A88240;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.active-composer__input textarea {
+  display: block;
+  width: 100%;
+  height: 96px;
+  min-height: 88px;
+  padding: 2px 0 6px;
+  border: 0;
+  background: transparent;
+  color: #182923;
+  font-size: 14.5px;
+  font-family: inherit;
+  line-height: 1.7;
+  resize: none;
+  outline: none;
+}
+.active-composer__input textarea::placeholder {
+  color: #9C968A;
+}
+.active-composer__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0 10px;
+  border-bottom: 1px solid #F0EBE0;
+}
+.active-composer__tip {
+  font-size: 11px;
+  color: #918A7D;
+}
+.active-composer__count {
+  font-size: 11px;
+  color: #90897D;
+  font-variant-numeric: tabular-nums;
+}
+
+.active-dims {
+  padding-top: 11px;
+}
+/* 双联微质感维度卡片（与被动式上传照片/文件双联卡视觉完全统一） */
+.active-dim-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.active-dim-card {
+  min-height: 56px;
+  padding: 8px 10px;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  border-radius: 12px;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease, background 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.active-dim-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(24, 54, 43, 0.08);
+}
+.active-dim-card:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.active-dim-card--occasion {
+  background: linear-gradient(135deg, #F3F6F3 0%, #FAF6EC 100%);
+  border: 1px solid #D5DDD6;
+}
+.active-dim-card--occasion:hover:not(:disabled),
+.active-dim-card--occasion.is-open {
+  border-color: rgba(24, 54, 43, 0.6);
+  background: linear-gradient(135deg, #ECF2ED 0%, #F7F1E2 100%);
+}
+.active-dim-card--env {
+  background: linear-gradient(135deg, #FAF6EE 0%, #F3ECDC 100%);
+  border: 1px solid #E3D7BE;
+}
+.active-dim-card--env:hover:not(:disabled),
+.active-dim-card--env.is-open {
+  border-color: #B89352;
+  background: linear-gradient(135deg, #F8F2E4 0%, #EEE4CE 100%);
+}
+.active-dim-card__icon {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.active-dim-card--occasion .active-dim-card__icon {
+  background: #18362B;
+  color: #E6C783;
+  box-shadow: 0 3px 8px rgba(24, 54, 43, 0.16);
+}
+.active-dim-card--env .active-dim-card__icon {
+  background: #EFE4CC;
+  color: #8A6728;
+}
+.active-dim-card__copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.active-dim-card__copy strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #18362B;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.active-dim-card__copy small {
+  font-size: 10px;
+  color: #797469;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.active-dim-card__copy small.is-selected {
+  color: #18362B;
+  font-weight: 500;
+}
+.active-dim-card__chevron {
+  flex: 0 0 auto;
+  color: #8F887A;
+  transition: transform 200ms ease, color 200ms ease;
+}
+.active-dim-card__chevron.is-open {
+  transform: rotate(180deg);
+  color: #18362B;
+}
+.active-dim-group__title {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #8C8272;
+  letter-spacing: 0.04em;
+  margin: 0 0 7px;
+}
+.active-dim-panel__chips + .active-dim-group__title {
+  margin-top: 10px;
+}
+@media (max-width: 390px) {
+  .active-dim-card {
+    padding: 8px 8px;
+    gap: 7px;
+  }
+  .active-dim-card__icon {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+  }
+  .active-dim-card__copy strong {
+    font-size: 12px;
+  }
+  .active-dim-card__copy small {
+    font-size: 9.5px;
+  }
+}
+
+.active-selected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.active-selected__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px 3px 9px;
+  border-radius: 999px;
+  background: #FBF5E8;
+  border: 1px solid rgba(200, 164, 93, 0.48);
+  color: #18362B;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.active-selected__tag--env {
+  background: #EDF4F0;
+  border-color: rgba(24, 54, 43, 0.22);
+}
+.active-selected__tag > svg {
+  color: #A88240;
+}
+.active-selected__tag--env > svg {
+  color: #2A5644;
+}
+.active-selected__tag button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #847B6D;
+  cursor: pointer;
+}
+.active-selected__tag button:hover {
+  background: rgba(24, 54, 43, 0.10);
+  color: #18362B;
+}
+
+.active-dim-panel {
+  margin-top: 10px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: #FAF8F3;
+  border: 1px solid #EAE3D5;
+  animation: sf-hint-in 200ms ease;
+}
+.active-dim-panel__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 9px;
+}
+.active-dim-panel__chips button {
+  min-height: 31px;
+  padding: 4px 11px;
+  border: 1px solid #E3DCCD;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #46544D;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+.active-dim-panel__chips button.is-on {
+  border-color: #C8A45D;
+  background: #FBF5E8;
+  color: #18362B;
+  font-weight: 600;
+}
+.active-dim-panel input {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 11px;
+  border: 1px solid #E3DCCD;
+  border-radius: 9px;
+  background: #FFFFFF;
+  color: #18362B;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+.active-dim-panel input:focus {
+  border-color: #C8A45D;
+  box-shadow: 0 0 0 2px rgba(200, 164, 93, 0.16);
+}
+
+/* ── 4. 横向滑动「精选气味灵感橱窗」（杂志感迷你标本卡） ──────── */
+.make-showcase {
+  margin-top: 16px;
+}
+.make-showcase__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 9px;
+  padding: 0 2px;
+}
+.make-showcase__head h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #18362B;
+  letter-spacing: 0.02em;
+}
+.make-showcase__head .make-link {
+  margin: 0;
+  color: #A88240;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.make-showcase__rail {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.make-specimen {
+  flex: 0 0 206px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 13px 13px 14px;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.make-specimen:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(19, 42, 33, 0.18);
+}
+.make-specimen:active {
+  transform: scale(0.98);
+}
+.make-specimen--forest {
+  background: linear-gradient(145deg, #173327 0%, #24493A 100%);
+  color: #FAF7F0;
+}
+.make-specimen--mist {
+  background: linear-gradient(145deg, #173136 0%, #264B52 100%);
+  color: #F2FAFA;
+}
+.make-specimen--amber {
+  background: linear-gradient(145deg, #2D261D 0%, #443627 100%);
+  color: #FDF7EC;
+}
+.make-specimen__code {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #E6C783;
+  margin-bottom: 5px;
+}
+.make-specimen strong {
+  font-family: var(--sf-serif);
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  margin-bottom: 7px;
+}
+.make-specimen__notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.make-specimen__notes span {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 252, 244, 0.92);
+  font-size: 10px;
+}
+.make-specimen p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: rgba(250, 247, 240, 0.74);
+}
+
+@media (min-width: 640px) {
+  .make-v2-hero-card {
+    padding: 20px 22px 16px;
+  }
+  .make-v2-hero-card h1 {
+    font-size: 25px;
+  }
+  .make-showcase__rail {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow-x: visible;
+  }
+  .make-specimen {
+    flex: initial;
+  }
+}
+
+/* ── 5. 个人气味 IP / 企业气味 IP 极简双联卡 ──────────────────── */
+.make-ip-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  margin-top: 14px;
+}
+.make-ip-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 13px 13px 14px;
+  border-radius: 15px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 140ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.make-ip-card:active {
+  transform: scale(0.98);
+}
+.make-ip-card__top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.make-ip-card__eyebrow {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.make-ip-card__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 4px;
+}
+.make-ip-card__title strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.make-ip-card p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+/* 左卡：个人气味 IP（暖宣纸微金质感） */
+.make-ip-card--personal {
+  background: linear-gradient(145deg, #FFFDF8 0%, #F4ECDC 100%);
+  border: 1px solid rgba(200, 164, 93, 0.38);
+  color: #18362B;
+  box-shadow: 0 6px 18px rgba(184, 147, 82, 0.10);
+}
+.make-ip-card--personal .make-ip-card__eyebrow,
+.make-ip-card--personal .make-ip-card__arrow,
+.make-ip-card--personal .make-ip-card__title svg {
+  color: #A88240;
+}
+.make-ip-card--personal p {
+  color: #6B6458;
+}
+.make-ip-card--personal:hover {
+  border-color: #C8A45D;
+  box-shadow: 0 8px 22px rgba(184, 147, 82, 0.16);
+}
+
+/* 右卡：企业气味 IP（浅墨绿/深林绿轻奢质感） */
+.make-ip-card--brand {
+  background: linear-gradient(145deg, #163328 0%, #214839 100%);
+  border: 1px solid rgba(200, 164, 93, 0.34);
+  color: #FAF7F0;
+  box-shadow: 0 8px 20px rgba(19, 42, 33, 0.18);
+}
+.make-ip-card--brand .make-ip-card__eyebrow,
+.make-ip-card--brand .make-ip-card__arrow,
+.make-ip-card--brand .make-ip-card__title svg {
+  color: #E6C783;
+}
+.make-ip-card--brand p {
+  color: rgba(250, 247, 240, 0.76);
+}
+.make-ip-card--brand:hover {
+  border-color: rgba(230, 199, 131, 0.6);
+  box-shadow: 0 10px 24px rgba(19, 42, 33, 0.24);
+}
+
+/* ── 企业气味 IP 轻量抽屉弹窗 ────────────────────────────────── */
+.make-brand-sheet {
+  padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+}
+.make-brand-sheet__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.make-brand-sheet__eyebrow {
+  display: block;
+  color: #A88240;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  margin-bottom: 4px;
+}
+.make-brand-sheet__head h2 {
+  margin: 0;
+  font-family: var(--sf-serif);
+  font-size: 22px;
+  font-weight: 500;
+  color: #18362B;
+}
+.make-brand-sheet__desc {
+  margin: 0 0 14px;
+  color: #545A52;
+  font-size: 13px;
+  line-height: 1.75;
+}
+.make-brand-sheet__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+.make-brand-sheet__tags span {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid #E7E0D0;
+  color: #18362B;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.make-brand-sheet__box {
+  padding: 12px 13px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid #E7E0D0;
+  margin-bottom: 16px;
+}
+.make-brand-sheet__box strong {
+  display: block;
+  font-size: 12px;
+  color: #A88240;
+  margin-bottom: 4px;
+}
+.make-brand-sheet__box p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #4E544C;
+}
+.make-brand-sheet__actions {
+  margin-top: 6px;
+}
+
+/* ── 底部说明入口与工作态 ─────────────────────────────────────── */
+.app-shell:has(.make-v12-hero) .make-links {
+  margin-top: 16px;
+  padding: 6px 0 2px;
+  gap: 6px 14px;
+}
+.app-shell:has(.make-v12-hero) .make-links button {
+  font-size: 11.5px;
+  color: #777166;
+}
+.app-shell:has(.make-v12-hero) .make-links button:hover {
+  color: #18362B;
+}
+.app-shell:has(.make-v12-hero) .make-info {
+  border: 1px solid #E7E0D0;
+  background: #FFFFFF;
+}
+.app-shell:has(.make-v12-hero) .make-notice {
+  border-left-color: #C8A45D;
+  background: #FBF7EE;
+}
+.app-shell:has(.make-v12-hero) .app-cta__hint {
+  color: #7D766A;
+  font-size: 10.5px;
+  line-height: 1.4;
+  margin-bottom: 6px;
+}
+.app-shell:has(.make-v12-hero) .active-form {
+  gap: 12px;
+}
+.app-shell:has(.make-v12-hero) .active-field {
+  background: #FFFFFF;
+  border: 1px solid #E7E0D0;
+  border-radius: 15px;
+  padding: 13px;
+  box-shadow: 0 6px 20px rgba(20, 46, 36, 0.04);
+}
+.app-shell:has(.make-v12-hero) .active-field__label {
+  color: #18362B;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.app-shell:has(.make-v12-hero) .active-field textarea,
+.app-shell:has(.make-v12-hero) .active-field input {
+  background: #FAF8F2;
+  border: 1px solid #E7E0D0;
+  border-radius: 10px;
+  box-shadow: none;
+}
+.app-shell:has(.make-v12-hero) .active-chips button.is-on {
+  background: #FBF7EE;
+  border-color: #C8A45D;
+  color: #18362B;
+}
+
+@media (max-width: 360px) {
+  .app-shell:has(.make-v12-hero) .app-main {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .make-v2-hero-card h1 {
+    font-size: 19px;
+  }
+  .make-v12-now-btn {
+    padding: 6px 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .make-v12-chevron,
+  .make-v12-attachment-area .make-upload,
+  .make-inspiration-pill,
+  .make-ip-card {
+    transition: none;
+  }
+}
+
+/* V13 共用设备管理：仅在 ?shared=1 的门店平板显示，不影响个人手机布局 */
+.shared-session-end{position:fixed;top:calc(75px + env(safe-area-inset-top));right:max(10px,calc((100vw - 430px)/2));z-index:65;border:1px solid #c9c9c1;background:#fffdf8;color:#54594e;padding:8px 12px;border-radius:20px;font-size:12px;box-shadow:0 3px 18px #00000012}
+.shared-session-lock{position:fixed;inset:0;z-index:9999;background:#f0eee9;display:grid;place-items:center;padding:24px}
+.shared-session-lock__panel{width:min(100%,400px);padding:32px 24px;border-radius:16px;background:#fffefa;color:#333;text-align:center}
+.shared-session-lock__panel h2{font-size:21px;margin:0 0 14px}.shared-session-lock__panel p{font-size:14px;line-height:1.85;margin:0 0 22px}
+
+/* ══════════════════════════════════════════════════════════════════
+   Phase 4 · 气味市集 · 灵感展厅（深林绿 + 暖金 + 暖宣纸白体系）
+   ══════════════════════════════════════════════════════════════════ */
+.market-page {
+  padding-bottom: 56px;
+}
+
+/* 1. 顶部深林绿杂志感展厅头图（紧凑高度 ~135px） */
+.market-hero {
+  position: relative;
+  overflow: clip;
+  min-height: 132px;
+  padding: 16px 18px 17px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #132A21 0%, #1B3B2E 52%, #142E24 100%);
+  border: 1px solid rgba(200, 164, 93, 0.32);
+  box-shadow: 0 12px 28px rgba(19, 42, 33, 0.20), inset 0 1px 0 rgba(255, 250, 238, 0.08);
+}
+.market-hero__glow {
+  position: absolute;
+  top: -40px;
+  right: -36px;
+  width: 240px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(216, 179, 106, 0.34) 0%, rgba(216, 179, 106, 0) 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+.market-hero__ornament {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  width: 180px;
+  height: 124px;
+  pointer-events: none;
+  z-index: 0;
+}
+.market-hero__top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.market-hero__eyebrow {
+  color: #DFBE7B;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+.market-hero__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: rgba(250, 247, 240, 0.88);
+  font-size: 10px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.market-hero h1 {
+  position: relative;
+  z-index: 1;
+  margin: 10px 0 5px;
+  font-family: var(--sf-serif);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  color: #FAF7F0;
+}
+.market-hero h1 em {
+  color: #E6C783;
+  font-style: normal;
+}
+.market-hero p {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: rgba(250, 247, 240, 0.76);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+/* 2. 横向香调筛选条 */
+.market-filters {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 0 14px;
+  padding: 2px 0;
+  -webkit-overflow-scrolling: touch;
+}
+.market-filter-pill {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 5px 13px;
+  border: 1px solid #E2D9C8;
+  border-radius: 999px;
+  background: #FAF7F0;
+  color: #4A554E;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.market-filter-pill:hover {
+  border-color: #C8A45D;
+  color: #18362B;
+}
+.market-filter-pill.is-active {
+  background: #18362B;
+  border-color: #18362B;
+  color: #F4E4BE;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(24, 54, 43, 0.16);
+}
+
+/* 3. 双列杂志风「气味作品画廊」 */
+.market-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.market-card-v4 {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 1px solid #E7E0D0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #FFFFFF;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(20, 46, 36, 0.05);
+  transition: transform 180ms ease, box-shadow 200ms ease, border-color 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.market-card-v4:hover {
+  transform: translateY(-2px);
+  border-color: rgba(200, 164, 93, 0.72);
+  box-shadow: 0 12px 26px rgba(20, 46, 36, 0.10);
+}
+.market-card-v4:active {
+  transform: scale(0.985);
+}
+.market-card-v4__cover {
+  position: relative;
+  width: 100%;
+  height: 112px;
+  padding: 11px 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.market-card-v4__cover::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(255, 250, 238, 0.16);
+  border-radius: 10px;
+  pointer-events: none;
+}
+.market-card-v4__cover-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.market-card-v4__code {
+  color: #E6C783;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+.market-card-v4__tag {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 252, 244, 0.92);
+  font-size: 9.5px;
+  line-height: 1.4;
+}
+.market-card__svg {
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+  width: 116px;
+  height: 84px;
+  pointer-events: none;
+  z-index: 0;
+}
+.market-card-v4__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 12px 13px;
+  background: #FFFFFF;
+}
+.market-card-v4__body h2 {
+  margin: 0 0 4px;
+  font-family: var(--sf-serif);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #18362B;
+}
+.market-card-v4__notes {
+  display: block;
+  margin-bottom: 6px;
+  color: #A88240;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.market-card-v4__body p {
+  margin: 0;
+  color: #6E685E;
+  font-size: 11px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 4. 底部专题：「经典香材风味志」 */
+.market-ingredients {
+  margin-top: 22px;
+}
+.market-ingredients__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 0 2px;
+}
+.market-ingredients__head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #18362B;
+}
+.market-ingredients__head span {
+  font-size: 11px;
+  color: #847D71;
+}
+.market-ingredients__rail {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.market-ingredient-card {
+  flex: 0 0 156px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px 12px 13px;
+  border-radius: 14px;
+  border: 1px solid #E7E0D0;
+  background: linear-gradient(155deg, #FFFFFF 0%, #FAF6EC 100%);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(20, 46, 36, 0.04);
+  transition: transform 160ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.market-ingredient-card:hover {
+  transform: translateY(-2px);
+  border-color: #C8A45D;
+  box-shadow: 0 8px 20px rgba(20, 46, 36, 0.08);
+}
+.market-ingredient-card:active {
+  transform: scale(0.98);
+}
+.market-ingredient-card__top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+.market-ingredient-card__icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #18362B;
+  color: #E6C783;
+}
+.market-ingredient-card__cat {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(200, 164, 93, 0.14);
+  color: #8A6728;
+  font-size: 9.5px;
+  font-weight: 600;
+}
+.market-ingredient-card strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: #18362B;
+  line-height: 1.25;
+}
+.market-ingredient-card__en {
+  display: block;
+  margin: 1px 0 6px;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 10.5px;
+  color: #9A8B70;
+}
+.market-ingredient-card p {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: #6B655B;
+}
+
+/* ── 气味档案详情抽屉弹窗 ────────────────────────────────────── */
+.market-detail-sheet {
+  padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+}
+.market-detail__cover {
+  position: relative;
+  overflow: hidden;
+  min-height: 132px;
+  padding: 16px 16px 15px;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.market-detail__close {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(0, 0, 0, 0.22);
+  color: #FAF7F0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.market-detail__cover-meta {
+  position: relative;
+  z-index: 1;
+}
+.market-detail__cover-meta span {
+  display: block;
+  color: #E6C783;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  margin-bottom: 4px;
+}
+.market-detail__cover-meta h2 {
+  margin: 0 0 4px;
+  font-family: var(--sf-serif);
+  font-size: 24px;
+  font-weight: 500;
+  color: #FAF7F0;
+}
+.market-detail__cover-meta small {
+  color: rgba(250, 247, 240, 0.84);
+  font-size: 11.5px;
+}
+.market-detail__story {
+  margin: 0;
+  color: #4E544C;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.market-detail__divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+}
+.market-detail__divider span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(200, 164, 93, 0.12), rgba(200, 164, 93, 0.55), rgba(200, 164, 93, 0.12));
+}
+.market-detail__divider i {
+  font-style: normal;
+  color: #C8A45D;
+  font-size: 11px;
+}
+.market-detail__pyramid {
+  display: grid;
+  gap: 9px;
+  padding: 12px 13px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid #E7E0D0;
+}
+.market-detail__tier {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.market-detail__tier + .market-detail__tier {
+  padding-top: 8px;
+  border-top: 1px dashed #ECE5D7;
+}
+.market-detail__tier span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #A88240;
+}
+.market-detail__tier strong {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #18362B;
+}
+.market-detail__moods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 13px 0 16px;
+}
+.market-detail__moods span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #FBF6EA;
+  border: 1px solid rgba(200, 164, 93, 0.36);
+  color: #18362B;
+  font-size: 11px;
+  font-weight: 500;
+}
+.market-detail__moods svg {
+  color: #C8A45D;
+}
+.market-detail__actions {
+  margin-top: 4px;
+}
+
+@media (min-width: 640px) {
+  .market-hero {
+    padding: 20px 22px 21px;
+  }
+  .market-hero h1 {
+    font-size: 25px;
+  }
+  .market-card-v4__cover {
+    height: 126px;
+  }
+}

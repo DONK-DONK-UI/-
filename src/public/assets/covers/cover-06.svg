@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">
+  <defs>
+    <linearGradient id="bg06" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#1c1c1a"/>
+      <stop offset="100%" stop-color="#0c0c0a"/>
+    </linearGradient>
+    <radialGradient id="glow06" cx="50%" cy="34%" r="62%">
+      <stop offset="0%" stop-color="#c9c3ad" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#c9c3ad" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="300" height="400" fill="url(#bg06)"/>
+  <rect width="300" height="400" fill="url(#glow06)"/>
+
+      <g opacity="0.42" stroke="#c9c3ad" stroke-width="0.7" fill="none">
+      <rect x="96" y="168" width="108" height="108" opacity="0.42"/>
+      <path d="M96 204 H204 M96 240 H204 M132 168 V276 M168 168 V276" opacity="0.26"/>
+      <path d="M96 276 L204 168" opacity="0.2"/>
+    </g>
+
+  <path d="M40 356 H260" stroke="#c9c3ad" stroke-width="0.6" opacity="0.28"/>
+  <circle cx="150" cy="356" r="2" fill="#c9c3ad" opacity="0.5"/>
+  <text x="150" y="330" text-anchor="middle" font-family="Songti SC, STSong, serif"
+        font-size="13" fill="#c9c3ad" opacity="0.62" letter-spacing="4">静室</text>
+</svg>

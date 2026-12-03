@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "errors": [],
+  "warnings": [],
+  "counts": {
+    "catalog": 473,
+    "formula_research": 369,
+    "feeling_match_eligible": 402,
+    "functional": 61,
+    "context": 18,
+    "review_only": 25,
+    "name_only_formula": 0,
+    "v4_material_specific_public": 54
+  },
+  "evidence_tiers": {
+    "DIRECT_SUPPLIER_OR_PACKAGED_ODOR": 167,
+    "EXACT_PUBLIC_IDENTITY_PLUS_PROFESSIONAL_INFERENCE": 64,
+    "MATERIAL_SPECIFIC_PUBLIC_MONOGRAPH": 95,
+    "SUPPLIER_SKU_NAME_PROFESSIONAL_INFERENCE": 30,
+    "FUNCTIONAL_CONTEXT_ONLY": 61,
+    "MATERIAL_SPECIFIC_PUBLIC_ODOR_OR_AROMA": 21,
+    "IDENTITY_CONFLICT": 2,
+    "MATERIAL_SPECIFIC_COMPOSITION_PLUS_PROFESSIONAL_INFERENCE": 33
+  }
+}

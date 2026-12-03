@@ -1,0 +1,174 @@
+/* ══════════════════════════════════════════════════════════════════
+   模式切换 + 主动式表单
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── 开关：屏幕正上方，灰底 + 白色滑块 ──────────────────────── */
+.mode-switch {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0;
+  margin: 0 0 12px;
+  padding: 4px;
+  border-radius: 12px;
+  /* 灰底 —— 客户指定的「白色灰底」里的灰底 */
+  background: #ECE7DE;
+  border: 1px solid var(--sf-line);
+}
+
+/* 滑块：白色，跟着选中项平移 */
+.mode-switch__thumb {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  bottom: 4px;
+  border-radius: 9px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(36, 31, 26, 0.1);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.mode-switch__item {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--sf-ink-3);
+  background: transparent;
+  font-size: 13.5px;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.mode-switch__item.is-on {
+  color: var(--sf-ink-1);
+  font-weight: 600;
+}
+
+/* 模式说明：切换后显示，一行小字 */
+.mode-hint {
+  margin: 0 0 18px;
+  color: var(--sf-ink-3);
+  font-size: 12.5px;
+  line-height: 1.6;
+  animation: sf-hint-in 240ms ease;
+}
+@keyframes sf-hint-in {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ── 切换动画：整块平移淡入 ──────────────────────────────────── */
+.mode-pane { will-change: transform, opacity; }
+.mode-pane--right { animation: sf-pane-right 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+.mode-pane--left { animation: sf-pane-left 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes sf-pane-right {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes sf-pane-left {
+  from { opacity: 0; transform: translateX(-18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* ── 主动式：三个输入框 ──────────────────────────────────────── */
+.active-form { display: grid; gap: 16px; }
+
+.active-field { display: block; position: relative; }
+.active-field__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  color: var(--sf-ink-2);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.active-field__label svg { color: var(--sf-gold-text); }
+
+.active-field textarea,
+.active-field input {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid var(--sf-line-2);
+  border-radius: 12px;
+  color: var(--sf-ink-1);
+  background: var(--sf-card);
+  /* 16px 底线：iOS 上小于 16px 会触发自动放大 */
+  font-size: 16px;
+  font-family: inherit;
+  line-height: 1.7;
+  box-shadow: var(--sf-shadow-sm);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.active-field textarea {
+  height: 108px;
+  padding-bottom: 28px;
+  resize: none;
+}
+.active-field textarea:focus,
+.active-field input:focus {
+  outline: none;
+  border-color: var(--sf-gold);
+  box-shadow: 0 0 0 3px rgba(198, 161, 91, 0.18);
+}
+.active-field textarea::placeholder,
+.active-field input::placeholder { color: var(--sf-ink-4); }
+
+.active-field__count {
+  position: absolute;
+  right: 13px;
+  /* 108px 文本域 + label 高度 ≈ 定位到底部 */
+  bottom: 10px;
+  color: var(--sf-ink-4);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* 快捷词：与线索胶囊同款，但更小，避免抢主输入 */
+.active-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 9px;
+}
+.active-chips button {
+  min-height: 36px;
+  padding: 7px 13px;
+  border: 1px solid var(--sf-line-2);
+  border-radius: 999px;
+  color: var(--sf-ink-3);
+  background: var(--sf-card);
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.active-chips button:active { background: var(--sf-card-2); }
+/* 选中态与线索一致：金色描边 + 金文字 + 淡底 */
+.active-chips button.is-on {
+  border: 1.5px solid var(--sf-gold);
+  color: var(--sf-gold-text);
+  background: rgba(198, 161, 91, 0.08);
+  font-weight: 600;
+}
+
+@media (max-width: 360px) {
+  .mode-switch__item { font-size: 12.5px; gap: 4px; }
+  .active-chips button { padding: 6px 11px; font-size: 12.5px; }
+}

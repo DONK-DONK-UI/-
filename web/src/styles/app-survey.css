@@ -1,0 +1,405 @@
+/* ══════════════════════════════════════════════════════════════════
+   调查问卷 + 悬浮球
+   暖白主题，依赖 app-theme.css 的 --sf-* 令牌
+   ══════════════════════════════════════════════════════════════════ */
+
+.sv {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 18px calc(20px + env(safe-area-inset-bottom, 0px));
+  background: var(--sf-bg);
+  /* 桌面端与 .app-shell 一样收窄居中。
+     不收的话问卷会横铺满 1440px，与 App 其它页面的 560px 版式不一致
+     （实测确认过这个差异）。 */
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* ── 顶栏与进度 ───────────────────────────────────────────────── */
+.sv__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.sv__bar > span {
+  flex: 1 1 auto;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--sf-ink-2);
+}
+.sv__bar > em {
+  color: var(--sf-ink-4);
+  font-size: 12px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+/* 题号前挂一个品牌标，和 App 顶栏一致 */
+.sv__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+/* 开场页的大标 */
+.sv__intro-mark {
+  display: inline-flex;
+  margin-bottom: 16px;
+  color: var(--logo-ink, #241F1A);
+}
+.sv__back {
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: var(--sf-ink-2);
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sv__back:active { background: var(--sf-card-2); }
+
+.sv__progress {
+  height: 3px;
+  margin-bottom: 22px;
+  border-radius: 2px;
+  background: var(--sf-line);
+  overflow: hidden;
+}
+.sv__progress > i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--sf-gold);
+  transition: width 320ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── 题目 ─────────────────────────────────────────────────────── */
+.sv__q { flex: 1 1 auto; display: flex; flex-direction: column; }
+.sv__q h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+.sv__hint {
+  margin: 0 0 18px;
+  color: var(--sf-ink-3);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ── 选项 ─────────────────────────────────────────────────────── */
+.sv__opts { display: grid; gap: 9px; }
+.sv__opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  min-height: 52px;
+  padding: 13px 14px;
+  border: 1px solid var(--sf-line-2);
+  border-radius: 13px;
+  color: var(--sf-ink-1);
+  background: var(--sf-card);
+  text-align: left;
+  font-size: 14.5px;
+  font-family: inherit;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.sv__opt:active { background: var(--sf-card-2); }
+/* 选中：金描边 + 淡金底，与全站选中语义一致 */
+.sv__opt.is-on {
+  border: 1.5px solid var(--sf-gold);
+  background: rgba(198, 161, 91, 0.08);
+}
+
+.sv__dot, .sv__box {
+  flex: 0 0 auto;
+  width: 20px; height: 20px;
+  margin-top: 1px;
+  display: grid; place-items: center;
+  border: 1.5px solid var(--sf-line-2);
+  color: #fff;
+  background: var(--sf-card);
+}
+.sv__dot { border-radius: 50%; }
+.sv__box { border-radius: 6px; }
+.sv__opt.is-on .sv__dot,
+.sv__opt.is-on .sv__box {
+  border-color: var(--sf-gold);
+  background: var(--sf-gold);
+}
+.sv__opt-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+
+/* ── 开放题 ───────────────────────────────────────────────────── */
+.sv__open { position: relative; }
+.sv__open textarea {
+  width: 100%;
+  min-height: 132px;
+  padding: 14px;
+  border: 1px solid var(--sf-line-2);
+  border-radius: 13px;
+  color: var(--sf-ink-1);
+  background: var(--sf-card);
+  font-size: 15px;
+  font-family: inherit;
+  line-height: 1.65;
+  resize: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.sv__open textarea:focus {
+  outline: none;
+  border-color: var(--sf-gold);
+  box-shadow: 0 0 0 3px rgba(198, 161, 91, 0.16);
+}
+.sv__count {
+  position: absolute;
+  right: 12px; bottom: 10px;
+  color: var(--sf-ink-4);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sv__other {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--sf-gold);
+  border-radius: 13px;
+  color: var(--sf-ink-1);
+  background: rgba(198, 161, 91, 0.06);
+  font-size: 14.5px;
+  font-family: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.sv__other:focus { outline: none; box-shadow: 0 0 0 3px rgba(198, 161, 91, 0.16); }
+
+/* ── 矩阵题 ───────────────────────────────────────────────────── */
+.sv__matrix { display: grid; gap: 16px; }
+.sv__mrow > p {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.sv__mscale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.sv__mbtn {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 9px 3px;
+  border: 1px solid var(--sf-line-2);
+  border-radius: 10px;
+  color: var(--sf-ink-3);
+  background: var(--sf-card);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.sv__mbtn.is-on {
+  border: 1.5px solid var(--sf-gold);
+  color: var(--sf-gold-text);
+  background: rgba(198, 161, 91, 0.1);
+}
+.sv__mnum { font-size: 14px; font-weight: 700; }
+.sv__mlabel {
+  font-size: 10px;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* ── 错误与按钮 ───────────────────────────────────────────────── */
+.sv__err {
+  margin: 14px 0 0;
+  padding: 10px 13px;
+  border-left: 3px solid var(--sf-wine);
+  border-radius: 0 10px 10px 0;
+  color: var(--sf-wine);
+  background: rgba(158, 61, 61, 0.07);
+  font-size: 13px;
+}
+.sv__next { margin-top: auto; margin-bottom: 0; padding-top: 18px; }
+
+/* ── 开场 ─────────────────────────────────────────────────────── */
+.sv__intro {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: 40px;
+}
+.sv__tag {
+  align-self: flex-start;
+  padding: 5px 11px;
+  border: 1px solid var(--sf-gold);
+  border-radius: 999px;
+  color: var(--sf-gold-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+.sv__intro h1 {
+  margin: 20px 0 14px;
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+}
+.sv__lede {
+  margin: 0;
+  color: var(--sf-ink-2);
+  font-size: 14.5px;
+  line-height: 1.85;
+}
+.sv__chain {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 22px 0 0;
+  color: var(--sf-gold-text);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.sv__time {
+  margin: 14px 0 0;
+  color: var(--sf-ink-4);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+/* ── 完成 / 已答过 ────────────────────────────────────────────── */
+.sv__done {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-bottom: 40px;
+}
+.sv__done-icon {
+  width: 64px; height: 64px;
+  display: grid; place-items: center;
+  border: 1px solid var(--sf-line-2);
+  border-radius: 50%;
+  color: var(--sf-ink-3);
+  background: var(--sf-card);
+}
+.sv__done-icon--ok {
+  border-color: var(--sf-gold);
+  color: var(--sf-gold-text);
+  background: rgba(198, 161, 91, 0.09);
+}
+.sv__done h1 { margin: 20px 0 10px; font-size: 23px; font-weight: 600; }
+.sv__done-note {
+  max-width: 26ch;
+  margin: 6px 0 0;
+  color: var(--sf-ink-3);
+  font-size: 14px;
+  line-height: 1.75;
+}
+.sv__done .app-btn { margin-top: 28px; }
+.sv__done > p { margin: 0; color: var(--sf-ink-4); font-size: 13px; }
+
+.sv__loading {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--sf-ink-3);
+  font-size: 14px;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   问卷入口（顶栏右侧）
+   以前是右下角的悬浮球，会盖住滚动内容（实测压住「心情」线索按钮），
+   现在放进顶栏 —— 有自己的位置，永远不压输入 / 上传 / 生成 / 付款。
+   ══════════════════════════════════════════════════════════════════ */
+
+.sv-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 6px 11px;
+  border: 1px solid var(--sf-gold);
+  border-radius: 999px;
+  color: var(--sf-gold-text);
+  background: var(--sf-card);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sv-entry:active { background: rgba(198, 161, 91, 0.12); }
+
+/* 360 以下顶栏挤，收成图标 —— aria-label 仍然念得出全称 */
+@media (max-width: 360px) {
+  .sv-entry { padding: 7px; }
+  .sv-entry > span { display: none; }
+}
+
+/* ── 问卷最后一页的抖音二维码 ─────────────────────────────────── */
+/*
+   图片本身是 1125×1680 的竖版成品海报（含抖音 logo、二维码、
+   账号名和底部操作示意），所以整张显示，不裁切、不叠加文字。
+   宽度收到 300px：再宽会让完成页得滚动才能看到「去调一支香」。
+*/
+.sv__douyin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 26px 0 0;
+}
+.sv__douyin img {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  border-radius: 14px;
+  /* 图是灰色的，加一道细边让它在暖白底上有个边界 */
+  border: 1px solid var(--sf-line-2);
+  box-shadow: 0 2px 12px rgba(36, 31, 26, 0.08);
+  display: block;
+}
+.sv__douyin-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 9px 20px;
+  border: 1px solid var(--sf-gold);
+  border-radius: 999px;
+  color: var(--sf-gold-text);
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sv__douyin-save:active { background: rgba(198, 161, 91, 0.1); }
+
+/* 完成页原本是垂直居中；加了二维码后内容变高，改成从上往下排，
+   避免小屏上顶部被切掉。 */
+.sv__done:has(.sv__douyin) {
+  justify-content: flex-start;
+  padding-top: 28px;
+}

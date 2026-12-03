@@ -1,0 +1,296 @@
+/* ══════════════════════════════════════════════════════════════════
+   登录 / 注册 / 我的
+   ══════════════════════════════════════════════════════════════════ */
+
+/* —— 登录注册页 —— */
+.auth-page {
+  min-height: 100svh;
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + 56px) 22px calc(28px + env(safe-area-inset-bottom, 0px));
+  background: var(--sf-warm);
+  color: var(--sf-ink-1);
+}
+.auth-page__head { text-align: center; margin-bottom: 30px; }
+.auth-page__mark {
+  display: inline-grid;
+  place-items: center;
+  width: 62px; height: 62px;
+  margin-bottom: 18px;
+  border: 1px solid var(--sf-gold);
+  border-radius: 50%;
+}
+.auth-page__mark img { width: 30px; height: 30px; }
+.auth-page__head h1 {
+  margin: 0 0 8px;
+  font-family: var(--sf-serif);
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.auth-page__head p { margin: 0; color: var(--sf-ink-2); font-size: 13.5px; }
+
+/* 登录/注册切换 */
+.auth-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 24px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--sf-card-2);
+}
+.auth-switch button {
+  min-height: 42px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--sf-ink-2);
+  background: transparent;
+  font-size: 14.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.auth-switch button.is-active {
+  color: #17160f;
+  background: var(--sf-gold-text);
+}
+
+.auth-form { display: block; }
+.auth-form .app-field > span { display: flex; align-items: center; gap: 6px; }
+.auth-form .app-btn { margin-top: 8px; }
+.auth-page__foot {
+  margin: auto 0 0;
+  padding-top: 26px;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  text-align: center;
+  color: var(--sf-ink-3);
+  font-size: 12.5px;
+}
+
+/* 行内可点链接（引导去注册），做成真正的按钮而不是纯文字 */
+.auth-inline-link {
+  margin-left: 4px;
+  padding: 2px 0;
+  border: 0;
+  color: var(--sf-gold-text);
+  background: transparent;
+  font-size: inherit;
+  font-family: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* —— 我的 —— */
+.me-identity {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 6px 0 20px;
+}
+.me-identity__body { min-width: 0; }
+.me-identity__body h1 {
+  margin: 0 0 5px;
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+.me-identity__body p {
+  margin: 0;
+  color: var(--sf-ink-3);
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+}
+
+.me-balance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 12px;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--sf-line);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(198, 161, 91, 0.14), var(--sf-card-2) 62%);
+}
+.me-balance > div > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sf-ink-2);
+  font-size: 12.5px;
+}
+.me-balance > div > strong {
+  display: block;
+  margin-top: 7px;
+  font-family: var(--sf-serif);
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--sf-gold-text);
+}
+.me-balance__btn { min-height: 42px; padding: 10px 18px; font-size: 14px; }
+
+.me-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 34px 20px;
+  text-align: center;
+  color: var(--sf-ink-3);
+}
+.me-empty p { margin: 0; font-size: 13.5px; }
+
+.me-assets { display: grid; gap: 10px; }
+.me-asset {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px;
+  border: 1px solid var(--sf-line);
+  border-radius: 14px;
+  color: inherit;
+  background: var(--sf-card);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.me-asset:active { background: rgba(43, 33, 24, 0.05); }
+.me-asset__cover {
+  flex: 0 0 auto;
+  width: 54px; height: 54px;
+  display: grid; place-items: center;
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.92);
+  overflow: hidden;
+}
+.me-asset__cover img { width: 100%; height: 100%; object-fit: cover; }
+.me-asset__body { flex: 1 1 auto; min-width: 0; }
+.me-asset__body strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.me-asset__body small {
+  display: block;
+  margin-top: 4px;
+  color: var(--sf-ink-3);
+  font-size: 12.5px;
+  line-height: 1.5;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.me-asset__body em { margin-top: 7px; }
+
+/* —— 底部弹层（编辑邮箱 / 地址）——
+   注意：.sheet 与 .sheet__handle 的基础样式在 app.css，
+   这里只保留本文件特有的补充，避免两处定义打架。
+   之前这里残留了暗色主题的 .sheet { background: #16170f }，
+   因为本文件在 app.css 之后加载，把浅色定义整个盖掉了。 */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(36, 31, 26, 0.42);
+  animation: sheet-fade 180ms ease;
+}
+@keyframes sheet-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* 加载指示用的小旋转 */
+.spin { animation: app-spin 0.9s linear infinite; }
+@keyframes app-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .spin { animation: none; }
+  .sheet, .sheet-backdrop { animation: none; }
+}
+
+/* ── 注册：验证码一行 ─────────────────────────────────────────── */
+/* 输入框与「获取验证码」并排，按钮固定宽度不与输入框争空间 */
+.auth-code {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 10px;
+}
+.auth-code .app-field { margin: 0; }
+.auth-code__btn {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--sf-gold);
+  border-radius: 12px;
+  color: var(--sf-gold-text);
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.auth-code__btn:active { background: rgba(198, 161, 91, 0.1); }
+.auth-code__btn:disabled {
+  border-color: var(--sf-line-2);
+  color: var(--sf-ink-4);
+  background: var(--sf-card-2);
+  cursor: default;
+}
+
+/* 可选标记：弱化，不抢注意力 */
+.auth-optional {
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: var(--sf-ink-4);
+  background: var(--sf-card-2);
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 400;
+}
+
+/* 邮件服务不可用的提示 */
+.auth-note {
+  margin: 0 0 4px;
+  padding: 11px 13px;
+  border-left: 3px solid var(--sf-wine);
+  border-radius: 0 10px 10px 0;
+  color: var(--sf-wine);
+  background: rgba(158, 61, 61, 0.07);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+/* 页脚说明 */
+.auth-foot {
+  margin: 20px 0 0;
+  color: var(--sf-ink-4);
+  font-size: 12px;
+  line-height: 1.65;
+  text-align: center;
+}
+
+.auth-return-create {
+  display: block;
+  margin: 16px auto 0;
+  border: 0;
+  background: transparent;
+  color: #68665f;
+  padding: 12px 16px;
+  min-height: 44px;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

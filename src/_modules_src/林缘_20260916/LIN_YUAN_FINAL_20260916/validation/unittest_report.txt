@@ -1,0 +1,15 @@
+test_ambiguous_birch_is_not_guessed (validation.test_lin_yuan_standalone.LinYuanStandaloneTests.test_ambiguous_birch_is_not_guessed) ... ok
+test_conflicts_block_formula (validation.test_lin_yuan_standalone.LinYuanStandaloneTests.test_conflicts_block_formula) ... ok
+test_counts (validation.test_lin_yuan_standalone.LinYuanStandaloneTests.test_counts) ... ok
+test_functional_not_active (validation.test_lin_yuan_standalone.LinYuanStandaloneTests.test_functional_not_active) ... ok
+test_match_is_research_only (validation.test_lin_yuan_standalone.LinYuanStandaloneTests.test_match_is_research_only) ... ok
+test_no_supplier_name_only_material_enters_formula (validation.test_lin_yuan_standalone.LinYuanStandaloneTests.test_no_supplier_name_only_material_enters_formula) ... ok
+test_safflower_is_functional_not_active (validation.test_lin_yuan_standalone.LinYuanStandaloneTests.test_safflower_is_functional_not_active) ... ok
+test_sichuan_pepper_semantic_correction (validation.test_lin_yuan_standalone.LinYuanStandaloneTests.test_sichuan_pepper_semantic_correction) ... ok
+test_unknown_is_not_low (validation.test_lin_yuan_standalone.LinYuanStandaloneTests.test_unknown_is_not_low) ... ok
+test_unresolved_supplier_sku_can_be_research_candidate_without_becoming_verified (validation.test_lin_yuan_standalone.LinYuanStandaloneTests.test_unresolved_supplier_sku_can_be_research_candidate_without_becoming_verified) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.074s
+
+OK

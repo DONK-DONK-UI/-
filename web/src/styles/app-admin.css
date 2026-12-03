@@ -1,0 +1,351 @@
+/* ══════════════════════════════════════════════════════════════════
+   客服后台 · App 订单处理
+   沿用暖白主题令牌（app-theme.css）
+   手机优先 —— 客服很可能就在手机上处理
+   ══════════════════════════════════════════════════════════════════ */
+
+body.adm-light {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--sf-warm);
+  color: var(--sf-ink-1);
+  font-family: var(--sf-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+/* ── 登录 ─────────────────────────────────────────────────────── */
+.adm-login {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--sf-warm);
+}
+.adm-login__box {
+  width: min(360px, 100%);
+  padding: 28px 24px;
+  border: 1px solid var(--sf-line);
+  border-radius: 18px;
+  background: var(--sf-card);
+  box-shadow: var(--sf-shadow);
+  text-align: center;
+}
+.adm-login__icon { color: var(--sf-gold-text); }
+.adm-login__box h1 {
+  margin: 12px 0 6px;
+  font-family: var(--sf-serif);
+  font-size: 24px;
+  font-weight: 500;
+}
+.adm-login__box > p {
+  margin: 0 0 20px;
+  color: var(--sf-ink-3);
+  font-size: 13px;
+}
+.adm-login__box form { display: grid; gap: 11px; }
+.adm-login__box input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--sf-line-2);
+  border-radius: 12px;
+  color: var(--sf-ink-1);
+  background: var(--sf-field);
+  font-size: 16px;
+  font-family: inherit;
+  text-align: center;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.adm-login__box input:focus {
+  outline: none;
+  border-color: var(--sf-gold);
+  box-shadow: 0 0 0 3px rgba(198, 161, 91, 0.18);
+}
+
+/* ── 按钮 ─────────────────────────────────────────────────────── */
+.adm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 11px 18px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font-size: 14.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.adm-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.adm-btn--primary {
+  color: #F7F3EC;
+  background: linear-gradient(135deg, #2B2118 0%, #3A2E23 100%);
+}
+.adm-btn--ghost {
+  color: var(--sf-ink-2);
+  background: var(--sf-card);
+  border-color: var(--sf-line-2);
+}
+
+/* ── 主体 ─────────────────────────────────────────────────────── */
+.adm {
+  min-height: 100svh;
+  max-width: 720px;
+  margin: 0 auto;
+  background: var(--sf-warm);
+}
+.adm-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 12px;
+  background: rgba(247, 243, 236, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--sf-line);
+}
+.adm-bar h1 { margin: 0; font-size: 18px; font-weight: 600; }
+.adm-bar > div:first-child > span {
+  display: block;
+  margin-top: 2px;
+  color: var(--sf-wine);
+  font-size: 12px;
+  font-weight: 600;
+}
+.adm-bar__actions { display: flex; gap: 6px; }
+.adm-bar__actions button {
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border: 1px solid var(--sf-line-2);
+  border-radius: 10px;
+  color: var(--sf-ink-2);
+  background: var(--sf-card);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.adm-bar__actions button:active { background: var(--sf-card-2); }
+
+.adm-body { padding: 16px 16px calc(32px + env(safe-area-inset-bottom, 0px)); }
+
+/* ── 统计 ─────────────────────────────────────────────────────── */
+.adm-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.adm-stats > div {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 14px 8px;
+  border: 1px solid var(--sf-line);
+  border-radius: 14px;
+  background: var(--sf-card);
+}
+.adm-stats svg { color: var(--sf-gold-text); }
+.adm-stats strong {
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.adm-stats span { color: var(--sf-ink-3); font-size: 11.5px; }
+
+/* ── 筛选 ─────────────────────────────────────────────────────── */
+.adm-filters {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 14px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.adm-filters::-webkit-scrollbar { display: none; }
+.adm-filters button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid var(--sf-line-2);
+  border-radius: 999px;
+  color: var(--sf-ink-3);
+  background: var(--sf-card);
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.adm-filters button.is-on {
+  border-color: var(--sf-gold);
+  color: #1A1715;
+  background: var(--sf-gold);
+  font-weight: 600;
+}
+.adm-filters em {
+  font-style: normal;
+  font-size: 11.5px;
+  opacity: 0.75;
+}
+
+/* ── 提示 ─────────────────────────────────────────────────────── */
+.adm-notice {
+  margin: 0 0 12px;
+  padding: 10px 13px;
+  border-left: 3px solid #3F6B36;
+  border-radius: 0 10px 10px 0;
+  color: #3F6B36;
+  background: rgba(63, 107, 54, 0.09);
+  font-size: 13px;
+}
+.adm-error {
+  margin: 0 0 12px;
+  padding: 10px 13px;
+  border-left: 3px solid var(--sf-wine);
+  border-radius: 0 10px 10px 0;
+  color: var(--sf-wine);
+  background: rgba(158, 61, 61, 0.07);
+  font-size: 13px;
+}
+.adm-empty {
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--sf-ink-3);
+  font-size: 13.5px;
+}
+
+/* ── 订单卡 ───────────────────────────────────────────────────── */
+.adm-orders {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+.adm-order {
+  padding: 15px;
+  border: 1px solid var(--sf-line);
+  border-radius: 15px;
+  background: var(--sf-card);
+  box-shadow: var(--sf-shadow-sm);
+}
+/* 待确认的用金色描边标出来，扫一眼就知道要处理哪张 */
+.adm-order--pending {
+  border-color: var(--sf-gold);
+  box-shadow: 0 0 0 1px rgba(198, 161, 91, 0.25), var(--sf-shadow-sm);
+}
+
+.adm-order__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.adm-order__top strong {
+  flex: 1 1 auto;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adm-order__top em {
+  flex: 0 0 auto;
+  color: var(--sf-ink-4);
+  font-size: 11.5px;
+  font-style: normal;
+}
+.adm-tag {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.adm-tag--topup { color: #1A1715; background: rgba(198, 161, 91, 0.22); }
+.adm-tag--formula { color: var(--sf-gold-text); background: var(--sf-card-2); }
+
+.adm-order__amount {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.adm-status {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.adm-status--pending { color: var(--sf-gold-text); background: rgba(198, 161, 91, 0.16); }
+.adm-status--confirmed { color: #3F6B36; background: rgba(63, 107, 54, 0.1); }
+.adm-status--cancelled { color: var(--sf-ink-3); background: var(--sf-card-2); }
+
+.adm-order__user {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.adm-order__user small {
+  margin-left: 6px;
+  color: var(--sf-ink-4);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+/* 用户的原话 —— 客服核对用，最多 3 行 */
+.adm-order__src {
+  margin: 0 0 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  color: var(--sf-ink-2);
+  background: var(--sf-card-2);
+  font-size: 12.5px;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.adm-order__names,
+.adm-order__cert {
+  margin: 0 0 6px;
+  color: var(--sf-ink-3);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.adm-order__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sf-line);
+}
+.adm-order__actions .adm-btn { min-height: 42px; padding: 10px 20px; }
+.adm-order__done { color: var(--sf-ink-4); font-size: 12.5px; }
+
+@media (max-width: 380px) {
+  .adm-stats strong { font-size: 19px; }
+  .adm-order__amount { font-size: 21px; }
+}

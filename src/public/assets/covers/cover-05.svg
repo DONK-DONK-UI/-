@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">
+  <defs>
+    <linearGradient id="bg05" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#251a20"/>
+      <stop offset="100%" stop-color="#110b0e"/>
+    </linearGradient>
+    <radialGradient id="glow05" cx="50%" cy="34%" r="62%">
+      <stop offset="0%" stop-color="#c98a9b" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#c98a9b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="300" height="400" fill="url(#bg05)"/>
+  <rect width="300" height="400" fill="url(#glow05)"/>
+
+      <g opacity="0.5">
+      <circle cx="150" cy="268" r="52" fill="#c98a9b" opacity="0.14"/>
+      <circle cx="150" cy="268" r="52" fill="none" stroke="#c98a9b" stroke-width="0.9" opacity="0.42"/>
+      <path d="M0 268 L300 268" stroke="#c98a9b" stroke-width="0.8" opacity="0.3"/>
+      <g stroke="#c98a9b" stroke-width="0.7" opacity="0.26">
+        <path d="M150 190 L150 202"/>
+        <path d="M108 206 L116 215"/>
+        <path d="M192 206 L184 215"/>
+        <path d="M84 244 L97 248"/>
+        <path d="M216 244 L203 248"/>
+      </g>
+    </g>
+
+  <path d="M40 356 H260" stroke="#c98a9b" stroke-width="0.6" opacity="0.28"/>
+  <circle cx="150" cy="356" r="2" fill="#c98a9b" opacity="0.5"/>
+  <text x="150" y="330" text-anchor="middle" font-family="Songti SC, STSong, serif"
+        font-size="13" fill="#c98a9b" opacity="0.62" letter-spacing="4">暮色</text>
+</svg>

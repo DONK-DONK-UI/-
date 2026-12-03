@@ -1,0 +1,191 @@
+/* ══════════════════════════════════════════════════════════════════
+   心情 · 滑动变阻器
+   ══════════════════════════════════════════════════════════════════ */
+
+.mood-sliders { display: grid; gap: 12px; }
+
+/* 5 条轴 + 标题 + 预览 + 按钮，在 844px 高的机器上会超出一屏。
+   实测按钮被推到 y=950（首屏外），用户要滚动才能点到「加上」。
+   用紧凑排布把整块压进一屏：
+     - 轴间距收到 12px
+     - 去掉「影响…」那行的常驻占位（改为只在有值时显示）
+     - 预览行与归中按钮并排
+*/
+.mood-sliders__lede {
+  margin: 0 0 -2px;
+  color: var(--sf-ink-3);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ── 单条轴 ───────────────────────────────────────────────────── */
+.mood-axis { display: grid; gap: 4px; }
+
+.mood-axis__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.mood-axis__label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--sf-ink-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+.mood-axis__value { font-size: 13px; }
+.mood-axis__value em {
+  color: var(--sf-ink-4);
+  font-size: 12px;
+  font-style: normal;
+}
+.mood-axis__value strong {
+  color: var(--sf-gold-text);
+  font-weight: 600;
+}
+
+.mood-axis__row { display: block; }
+
+/* 两端词放轨道下方：字号提到 12.5px、颜色用 ink-3。
+   实测原 11.5px + ink-4 时对比只有 3.56，不达 WCAG AA。 */
+.mood-axis__ends {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 2px;
+}
+.mood-axis__ends > span {
+  color: var(--sf-ink-3);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.mood-axis__ends > span:last-child { text-align: right; }
+/* 偏向哪边，哪边的词加金色加粗 —— 不用盯滑块也知道往哪偏了 */
+.mood-axis__ends > span.is-active {
+  color: var(--sf-gold-text);
+  font-weight: 600;
+}
+.mood-axis__mid {
+  color: var(--sf-ink-4);
+  font-size: 10.5px;
+}
+
+/* ── 滑块本体 ─────────────────────────────────────────────────── */
+.mood-axis input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 30px;          /* 触摸区，实测 28 时偏薄 */
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  /* 竖向交给页面滚动，横向才拖滑块 */
+  touch-action: pan-y;
+}
+.mood-axis input[type='range']:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* 轨道：两端中性灰，只有 [中点, 滑块] 一段填金。
+   双向轴的原点在中点，不能按进度条从最左端填 —— 那会被读成「满格」。 */
+.mood-axis input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track, #E4DCD0);
+}
+.mood-axis input[type='range']::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track, #E4DCD0);
+}
+
+/* 滑块头：白色圆点 + 金色描边。直径 24px，手指按得住 */
+.mood-axis input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -9px;      /* (24 - 6) / 2 */
+  border: 2px solid var(--sf-gold);
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 4px rgba(36, 31, 26, 0.18);
+  transition: transform 120ms ease;
+}
+.mood-axis input[type='range']:active::-webkit-slider-thumb { transform: scale(1.12); }
+.mood-axis input[type='range']::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--sf-gold);
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 4px rgba(36, 31, 26, 0.18);
+}
+
+/* 聚焦可见性（键盘用户） */
+.mood-axis input[type='range']:focus-visible {
+  outline: 2px solid var(--sf-gold);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* ── 底部：归中 + 实时预览并排 ────────────────────────────────── */
+.mood-sliders__foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+.mood-reset {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid var(--sf-line-2);
+  border-radius: 999px;
+  color: var(--sf-ink-3);
+  background: var(--sf-card);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mood-reset:disabled { opacity: 0.4; cursor: default; }
+.mood-reset:active:not(:disabled) { background: var(--sf-card-2); }
+
+/* 实时预览：与归中按钮同一行，省掉一整行高度 */
+.mood-preview {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 0;
+  padding: 7px 11px;
+  border-left: 3px solid var(--sf-gold);
+  border-radius: 0 8px 8px 0;
+  background: var(--sf-card-2);
+}
+.mood-preview > span {
+  flex: 0 0 auto;
+  color: var(--sf-ink-4);
+  font-size: 11px;
+}
+.mood-preview > strong {
+  color: var(--sf-ink-1);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 360px) {
+  .mood-axis__end { font-size: 11px; }
+  .mood-axis__row { gap: 7px; }
+}

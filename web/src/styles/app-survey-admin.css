@@ -1,0 +1,207 @@
+/* ══════════════════════════════════════════════════════════════════
+   问卷回答 —— 管理端
+   复用 app-admin.css 的 --sf-* 令牌与登录卡样式
+   ══════════════════════════════════════════════════════════════════ */
+
+.sq {
+  min-height: 100vh;
+  padding: 0 16px calc(32px + env(safe-area-inset-bottom, 0px));
+  background: var(--sf-bg);
+}
+
+.sq__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.sq__bar h1 {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+.sq__back, .sq__icon {
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: var(--sf-ink-2);
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sq__back:active, .sq__icon:active { background: var(--sf-card-2); }
+.sq__icon:disabled { opacity: 0.5; }
+
+/* ── 概览 ─────────────────────────────────────────────────────── */
+.sq__stats {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 15px 16px;
+  border: 1px solid var(--sf-line);
+  border-radius: 14px;
+  background: var(--sf-card);
+  box-shadow: var(--sf-shadow-sm);
+}
+.sq__stat {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  color: var(--sf-gold-text);
+}
+.sq__stat strong {
+  color: var(--sf-ink-1);
+  font-size: 27px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sq__stat span { color: var(--sf-ink-3); font-size: 13px; }
+.sq__export {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 10px 15px;
+  border: 1px solid var(--sf-gold);
+  border-radius: 11px;
+  color: var(--sf-gold-text);
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.sq__export:active { background: rgba(198, 161, 91, 0.1); }
+
+/* ── 分布 ─────────────────────────────────────────────────────── */
+.sq__dists h2, .sq__list h2 {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--sf-ink-2);
+}
+.sq__dists { margin-bottom: 26px; }
+.sq__dist {
+  margin-bottom: 16px;
+  padding: 14px;
+  border: 1px solid var(--sf-line);
+  border-radius: 13px;
+  background: var(--sf-card);
+}
+.sq__dist-title {
+  margin: 0 0 11px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.sq__dist-row {
+  display: grid;
+  grid-template-columns: 1fr 74px 28px;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.sq__dist-label {
+  color: var(--sf-ink-2);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.sq__dist-bar {
+  height: 7px;
+  border-radius: 4px;
+  background: var(--sf-card-2);
+  overflow: hidden;
+}
+.sq__dist-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--sf-gold);
+}
+.sq__dist-n {
+  color: var(--sf-ink-4);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ── 回答列表 ─────────────────────────────────────────────────── */
+.sq__item {
+  margin-bottom: 9px;
+  border: 1px solid var(--sf-line);
+  border-radius: 13px;
+  background: var(--sf-card);
+  overflow: hidden;
+}
+.sq__item-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sq__item-head:active { background: var(--sf-card-2); }
+.sq__item-no {
+  color: var(--sf-gold-text);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sq__item-time { flex: 1 1 auto; color: var(--sf-ink-2); font-size: 13px; }
+.sq__item-ip { color: var(--sf-ink-4); font-size: 11.5px; }
+
+.sq__item-body {
+  margin: 0;
+  padding: 4px 14px 14px;
+  border-top: 1px solid var(--sf-line);
+}
+.sq__kv { margin-top: 12px; }
+.sq__kv dt {
+  color: var(--sf-ink-4);
+  font-size: 11.5px;
+  margin-bottom: 4px;
+}
+.sq__kv dd {
+  margin: 0;
+  color: var(--sf-ink-1);
+  font-size: 13.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sq__empty {
+  padding: 26px 0;
+  color: var(--sf-ink-3);
+  font-size: 13.5px;
+  text-align: center;
+}
+
+/* 后台顶部的问卷入口 */
+.adm-survey-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 1px solid var(--sf-gold);
+  border-radius: 999px;
+  color: var(--sf-gold-text);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.adm-survey-link:active { background: rgba(198, 161, 91, 0.1); }

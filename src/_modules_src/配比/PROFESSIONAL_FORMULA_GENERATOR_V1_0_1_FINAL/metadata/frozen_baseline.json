@@ -1,0 +1,13 @@
+{
+  "module": "PROFESSIONAL_FORMULA_GENERATOR_V1_0_1",
+  "version": "1.0.1",
+  "status": "FROZEN_V1",
+  "formula_basis": "CANONICAL_CONCENTRATE_W_W_100",
+  "frozen_asset_archive_hashes": {
+    "KE": "b07740dcdfc38367f2da861ea4c740fa2d7b9a977818acea6b5bd6482b726573",
+    "HANDOFF": "f92ba586c889dae093b46263f1517581e50f9c2ea33db6823fec978c9915321a",
+    "FORMULA_ARCHITECTURE": "f5a5a0da844632a00a34b7d696f2a7007cf738dab876c6613135c884f28c607c",
+    "LIN_YUAN": "b64859ac971393ddbef038d85795fa0ba8b3e950a5563e0bc1e695458b575ae6",
+    "SUPPLIER_PIPELINE": "c4cfc1eff200f01340983f026dbc7b51532f9c0961a7fa143a3dfbcbfc7d9ef5"
+  }
+}

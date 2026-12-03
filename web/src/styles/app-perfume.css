@@ -1,0 +1,347 @@
+/* ══════════════════════════════════════════════════════════════════
+   做成香水（客户端）+ 发货操作（后台）
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── 客户端：配方卡 ───────────────────────────────────────────── */
+.pf-asset {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--sf-line);
+  border-radius: 14px;
+  background: var(--sf-card);
+  box-shadow: var(--sf-shadow-sm);
+}
+.pf-asset__cover {
+  flex: 0 0 auto;
+  width: 54px; height: 54px;
+  display: grid; place-items: center;
+  border-radius: 11px;
+  overflow: hidden;
+  color: #F7F3EC;
+  background: linear-gradient(135deg, #3A2E23, #2B2118);
+}
+.pf-asset__cover img { width: 100%; height: 100%; object-fit: cover; }
+.pf-asset__body { flex: 1 1 auto; min-width: 0; }
+.pf-asset__body strong { display: block; font-size: 15.5px; font-weight: 600; }
+.pf-asset__body small {
+  display: block;
+  margin-top: 4px;
+  color: var(--sf-ink-3);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* ── 客户端：规格 ─────────────────────────────────────────────── */
+.pf-specs { display: grid; gap: 10px; }
+.pf-spec {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid var(--sf-line-2);
+  border-radius: 14px;
+  background: var(--sf-card);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 选中：金描边 + 淡金底，与全站选中语义一致 */
+.pf-spec.is-on {
+  border: 1.5px solid var(--sf-gold);
+  background: rgba(198, 161, 91, 0.08);
+}
+.pf-spec__top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--sf-gold-text);
+}
+.pf-spec__top strong {
+  flex: 1 1 auto;
+  color: var(--sf-ink-1);
+  font-size: 15px;
+  font-weight: 600;
+}
+.pf-spec__tick { color: var(--sf-gold-text); }
+.pf-spec__price {
+  color: var(--sf-gold-text);
+  font-size: 21px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pf-spec__meta { color: var(--sf-ink-3); font-size: 12px; }
+
+/* ── 客户端：说明 ─────────────────────────────────────────────── */
+.pf-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 18px;
+  padding: 13px 14px;
+  border-left: 3px solid var(--sf-gold);
+  border-radius: 0 12px 12px 0;
+  color: var(--sf-gold-text);
+  background: var(--sf-card-2);
+}
+.pf-note p {
+  margin: 0;
+  color: var(--sf-ink-2);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.pf-note p + p { margin-top: 3px; }
+
+/* 已在做的提示 */
+.pf-existing {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--sf-gold);
+  border-radius: 14px;
+  background: rgba(198, 161, 91, 0.08);
+}
+.pf-existing p {
+  margin: 0 0 11px;
+  color: var(--sf-ink-2);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.pf-existing strong { color: var(--sf-gold-text); }
+
+/* ── 客户端：订单页的发货进度 ─────────────────────────────────── */
+.order-ship {
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid var(--sf-line);
+  border-radius: 14px;
+  background: var(--sf-card);
+}
+.order-ship__steps {
+  display: flex;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+.order-ship__step {
+  flex: 1 1 0;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  position: relative;
+}
+/* 连接线：除第一个外，每步左侧画一条 */
+.order-ship__step::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--sf-line-2);
+}
+.order-ship__step:first-child::before { display: none; }
+.order-ship__step.is-done::before,
+.order-ship__step.is-now::before { background: var(--sf-gold); }
+
+.order-ship__dot {
+  position: relative;
+  z-index: 1;
+  width: 20px; height: 20px;
+  display: grid; place-items: center;
+  border: 2px solid var(--sf-line-2);
+  border-radius: 50%;
+  background: var(--sf-card);
+  color: var(--sf-gold-text);
+}
+.order-ship__step.is-done .order-ship__dot {
+  border-color: var(--sf-gold);
+  background: var(--sf-gold);
+  color: #fff;
+}
+.order-ship__step.is-now .order-ship__dot {
+  border-color: var(--sf-gold);
+  box-shadow: 0 0 0 4px rgba(198, 161, 91, 0.18);
+}
+.order-ship__label {
+  color: var(--sf-ink-4);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.order-ship__step.is-done .order-ship__label,
+.order-ship__step.is-now .order-ship__label {
+  color: var(--sf-ink-1);
+  font-weight: 600;
+}
+
+/* 快递单号 */
+.order-ship__track {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 14px;
+  padding: 12px 13px;
+  border-radius: 12px;
+  color: var(--sf-gold-text);
+  background: var(--sf-card-2);
+}
+.order-ship__track > div { flex: 1 1 auto; min-width: 0; }
+.order-ship__track span { display: block; color: var(--sf-ink-3); font-size: 11.5px; }
+.order-ship__track strong {
+  display: block;
+  margin-top: 3px;
+  color: var(--sf-ink-1);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+.order-ship__track > button {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid var(--sf-gold);
+  border-radius: 9px;
+  color: var(--sf-gold-text);
+  background: transparent;
+  font-size: 12.5px;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.order-ship__note {
+  margin: 11px 0 0;
+  color: var(--sf-ink-3);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+/* 收货信息 */
+.order-addr { margin-top: 14px; }
+.order-addr__label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 8px;
+  color: var(--sf-ink-3);
+  font-size: 11.5px;
+}
+.order-addr p { margin: 0; font-size: 13.5px; line-height: 1.6; }
+.order-addr__detail { margin-top: 3px !important; color: var(--sf-ink-2); }
+
+/* ── 后台：发货操作 ───────────────────────────────────────────── */
+.adm-ship {
+  margin: 10px 0 0;
+  padding: 12px;
+  border: 1px dashed var(--sf-line-2);
+  border-radius: 12px;
+  background: var(--sf-card-2);
+}
+.adm-ship__addr { margin-bottom: 10px; }
+.adm-ship__label { color: var(--sf-ink-4); font-size: 11px; }
+.adm-ship__who { margin: 3px 0 0; font-size: 13.5px; font-weight: 600; }
+.adm-ship__detail {
+  margin: 3px 0 0;
+  color: var(--sf-ink-2);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.adm-ship__spec { margin: 0 0 10px; color: var(--sf-ink-3); font-size: 12px; }
+
+.adm-ship__flow {
+  display: grid;
+  gap: 9px;
+  padding-top: 10px;
+  border-top: 1px solid var(--sf-line);
+}
+.adm-ship__stage { color: var(--sf-ink-3); font-size: 12.5px; }
+.adm-ship__stage strong { color: var(--sf-gold-text); }
+.adm-ship__row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.adm-ship__row input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--sf-line-2);
+  border-radius: 10px;
+  color: var(--sf-ink-1);
+  background: var(--sf-card);
+  font-size: 14px;
+  font-family: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.adm-ship__row input:focus {
+  outline: none;
+  border-color: var(--sf-gold);
+  box-shadow: 0 0 0 3px rgba(198, 161, 91, 0.16);
+}
+.adm-ship__tracking { margin: 0; font-size: 13px; }
+.adm-ship__tracking code {
+  margin-left: 5px;
+  color: var(--sf-gold-text);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+.adm-ship .adm-btn { min-height: 42px; }
+
+@media (max-width: 360px) {
+  .adm-ship__row { grid-template-columns: 1fr; }
+  .order-ship__label { font-size: 11px; }
+}
+
+/* ── 支付宝支付按钮 ───────────────────────────────────────────── */
+/* 与主按钮同宽同高，但用支付宝蓝描边做区分 —— 金色留给品牌动作 */
+.order-pay__alipay {
+  margin-bottom: 4px;
+}
+.order-pay__alipay:disabled { opacity: 0.6; }
+
+/* ══════════════════════════════════════════════════════════════════
+   等支付结果
+   客户付完跳回来的那几秒，页面必须明确说「在处理」，
+   否则停在「待付款」上会让人以为钱白付了。
+   ══════════════════════════════════════════════════════════════════ */
+
+.order-waiting-pay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 26px 20px;
+  border: 1px solid var(--sf-gold);
+  border-radius: 14px;
+  background: rgba(198, 161, 91, 0.07);
+  text-align: center;
+  color: var(--sf-gold-text);
+}
+.order-waiting-pay__main {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--sf-ink-1);
+}
+.order-waiting-pay__sub {
+  margin: 0;
+  max-width: 26ch;
+  color: var(--sf-ink-3);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.order-waiting-pay__note {
+  margin: 4px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--sf-line);
+  max-width: 30ch;
+  color: var(--sf-ink-4);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+/* 等太久时的手动出口：重新查询 / 去订单列表 */
+.order-waiting-pay__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+}

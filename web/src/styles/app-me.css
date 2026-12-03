@@ -1,0 +1,462 @@
+/* ══════════════════════════════════════════════════════════════════
+   我的 —— 我的作品 / 我的订单 / 账户与资料
+   暖白主题，依赖 app-theme.css 的 --sf-* 令牌
+   （作品卡与作品页的样式在 app-work.css）
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── 抬头 ─────────────────────────────────────────────────────── */
+.me-hero { padding: 2px 0 16px; }
+.me-hero__eyebrow {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--sf-ink-4);
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+}
+.me-hero h1 {
+  margin: 0;
+  font-family: var(--sf-serif);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  color: var(--sf-ink-1);
+}
+
+/* ── 三个大标签：下划线式，与订单那排灰底胶囊区分开 ───────────── */
+.me-tabbar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--sf-line);
+}
+.me-tabbar button {
+  position: relative;
+  min-height: 44px;
+  padding: 4px 2px 12px;
+  border: 0;
+  color: var(--sf-ink-3);
+  background: none;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.me-tabbar button.is-on { color: var(--sf-ink-1); font-weight: 600; }
+.me-tabbar button.is-on::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 2px;
+  background: var(--sf-ink-1);
+}
+
+/* 面板：切换标签时只显示一块，不再上下堆叠 */
+.me-panel { padding-top: 2px; }
+
+/* 「N 件作品」这类小计 */
+.me-count {
+  margin: 0 0 14px;
+  color: var(--sf-ink-4);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+}
+
+/* ── 账户页头 ─────────────────────────────────────────────────── */
+.me-account {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 2px 2px 18px;
+}
+.me-account__avatar {
+  flex: 0 0 auto;
+  width: 46px; height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--sf-gold-text);
+  background: rgba(198, 161, 91, 0.14);
+  font-family: var(--sf-serif);
+  font-size: 20px;
+  font-weight: 500;
+}
+.me-account__body { min-width: 0; }
+.me-account__body strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.me-account__body small { color: var(--sf-ink-4); font-size: 12px; letter-spacing: 0.04em; }
+
+/* 退出登录：靠底部、克制，不做成红色大按钮 */
+.me-logout { margin-top: 26px; color: var(--sf-ink-2); }
+
+/* ── 「账户与资料」折叠条（历史样式，保留） ───────────────────── */
+.app-rows-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  margin-bottom: 4px;
+  padding: 8px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--sf-line);
+  color: var(--sf-ink-1);
+  background: none;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.app-rows-toggle svg { color: var(--sf-ink-3); transition: transform 180ms ease; }
+.app-rows-toggle svg.is-open { transform: rotate(180deg); }
+
+/* ── 身份卡 ───────────────────────────────────────────────────── */
+.me-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 0 20px;
+}
+.me-identity__body { min-width: 0; flex: 1 1 auto; }
+.me-identity__body h1 {
+  margin: 0 0 5px;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+.me-identity__body p {
+  margin: 0;
+  color: var(--sf-ink-3);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+}
+.me-identity__out {
+  flex: 0 0 auto;
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border: 1px solid var(--sf-line);
+  border-radius: 50%;
+  color: var(--sf-ink-3);
+  background: var(--sf-card);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.me-identity__out:active { background: var(--sf-card-2); }
+
+.me-notice {
+  margin: 0 0 14px;
+  padding: 10px 13px;
+  border-left: 3px solid #3F6B36;
+  border-radius: 0 10px 10px 0;
+  color: #3F6B36;
+  background: rgba(63, 107, 54, 0.09);
+  font-size: 13px;
+}
+
+/* ── 订单分档 Tab ─────────────────────────────────────────────── */
+.me-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin-bottom: 12px;
+  padding: 3px;
+  border-radius: 11px;
+  background: #ECE7DE;
+  border: 1px solid var(--sf-line);
+}
+.me-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 38px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--sf-ink-3);
+  background: transparent;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.me-tabs button.is-on {
+  color: var(--sf-ink-1);
+  background: var(--sf-card);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(36, 31, 26, 0.1);
+}
+.me-tabs em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--sf-gold-text);
+  font-weight: 700;
+}
+
+/* ── 订单卡 ───────────────────────────────────────────────────── */
+.me-orders {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+.me-order {
+  border: 1px solid var(--sf-line);
+  border-radius: 14px;
+  background: var(--sf-card);
+  box-shadow: var(--sf-shadow-sm);
+  overflow: hidden;
+}
+/* 待付款描金边，一眼看到要处理的 */
+.me-order--unpaid { border-color: var(--sf-gold); }
+
+.me-order__main {
+  display: block;
+  padding: 13px 14px;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.me-order__main:active { background: var(--sf-card-2); }
+
+.me-order__top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 9px;
+}
+/* 状态徽章放在卡片里 —— 之前只有顶部 Tab 标识状态，
+   用户滚到卡片时得回头看 Tab 才知道是哪一档。 */
+.me-order__badge {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.me-order__badge--unpaid { color: #8A5A1F; background: rgba(198, 130, 40, 0.14); }
+.me-order__badge--review { color: var(--sf-wine); background: rgba(158, 61, 61, 0.1); }
+.me-order__badge--done { color: #3F6B36; background: rgba(63, 107, 54, 0.1); }
+.me-order__badge--cancelled { color: var(--sf-ink-3); background: var(--sf-card-2); }
+
+.me-order__top strong {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.me-order__top em {
+  flex: 0 0 auto;
+  color: var(--sf-ink-4);
+  font-size: 11.5px;
+  font-style: normal;
+}
+
+.me-order__mid {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.me-order__amount {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.me-order__status {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.me-order__status--unpaid { color: var(--sf-gold-text); background: rgba(198, 161, 91, 0.16); }
+.me-order__status--review { color: var(--sf-wine); background: rgba(158, 61, 61, 0.09); }
+.me-order__status--done { color: #3F6B36; background: rgba(63, 107, 54, 0.1); }
+.me-order__status--cancelled { color: var(--sf-ink-3); background: var(--sf-card-2); }
+
+.me-order__src {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--sf-ink-3);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.me-order__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  padding: 11px 14px;
+  border-top: 1px solid var(--sf-line);
+  background: var(--sf-card-2);
+}
+.me-order__btn {
+  min-height: 40px;
+  padding: 9px 16px;
+  font-size: 13.5px;
+}
+.me-order__stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: auto;
+  color: var(--sf-gold);
+}
+.me-order__stars em {
+  margin-left: 6px;
+  color: var(--sf-ink-4);
+  font-size: 11.5px;
+  font-style: normal;
+}
+
+/* ── 配方卡（含「制作成香水」）────────────────────────────────── */
+.me-assets { display: grid; gap: 10px; }
+.me-asset {
+  /* 卡片本身用纵向排列 —— 之前它是 flex 行，导致
+     「制作成香水」被当成第三个 flex 子项，挤成 50px 宽的竖排文字。
+     实测确认过：按钮 50×66，文字换了 3 行。 */
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--sf-line);
+  border-radius: 14px;
+  background: var(--sf-card);
+  box-shadow: var(--sf-shadow-sm);
+  overflow: hidden;
+}
+.me-asset__link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.me-asset__link:active { background: var(--sf-card-2); }
+.me-asset__cover {
+  flex: 0 0 auto;
+  width: 52px; height: 52px;
+  display: grid; place-items: center;
+  border-radius: 11px;
+  overflow: hidden;
+  color: #F7F3EC;
+  background: linear-gradient(135deg, #3A2E23, #2B2118);
+}
+.me-asset__cover img { width: 100%; height: 100%; object-fit: cover; }
+.me-asset__body { flex: 1 1 auto; min-width: 0; }
+.me-asset__body strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.me-asset__body small {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 3px;
+  color: var(--sf-ink-3);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.me-asset__body em { margin-top: 5px; }
+
+/* 制作成香水：主推动作，做成通栏金色描边按钮。
+   实测原来 50px 宽、文字竖排 3 行，像装饰纹理不像按钮。 */
+.me-asset__make {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 46px;
+  border-top: 1px solid var(--sf-line);
+  color: var(--sf-gold-text);
+  background: rgba(198, 161, 91, 0.08);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.me-asset__make:active { background: rgba(198, 161, 91, 0.16); }
+/* 加一个箭头，明确是可点的动作 */
+.me-asset__make::after { content: '→'; font-size: 13px; opacity: 0.8; }
+
+/* ── 空态 ─────────────────────────────────────────────────────── */
+/* 订单空态原来 182px，把「我的配方」顶到首屏外。
+   收紧到一半，让主推的配方区能在首屏看到。 */
+.me-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 20px;
+  text-align: center;
+  color: var(--sf-gold-text);
+}
+.me-empty p { margin: 0; color: var(--sf-ink-3); font-size: 13px; }
+
+/* ── 评价星 ───────────────────────────────────────────────────── */
+.review-stars {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 0;
+}
+.review-stars button {
+  width: 46px; height: 46px;
+  display: grid; place-items: center;
+  border: 0;
+  border-radius: 12px;
+  color: var(--sf-line-2);
+  background: transparent;
+  cursor: pointer;
+  transition: transform 120ms ease, color 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.review-stars button.is-on { color: var(--sf-gold); }
+.review-stars button:active { transform: scale(1.16); }
+
+@media (max-width: 360px) {
+  .me-tabs button { font-size: 12.5px; }
+  .me-order__amount { font-size: 18px; }
+}
+
+/* 验证码「重新发送」入口 —— 做成弱化文字，不与主按钮争注意力 */
+.sheet__resend {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 10px;
+  border: 0;
+  color: var(--sf-gold-text);
+  background: transparent;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sheet__resend:disabled { color: var(--sf-ink-4); cursor: default; }

@@ -1,0 +1,106 @@
+/* ══════════════════════════════════════════════════════════════════
+   配方明细 —— 客服下料用
+   这是整个后台唯一展示配方的区域，只在管理端出现。
+   ══════════════════════════════════════════════════════════════════ */
+
+.adm-formula {
+  margin: 10px 0 0;
+  border: 1px dashed var(--sf-line-2);
+  border-radius: 12px;
+  background: var(--sf-card-2);
+  overflow: hidden;
+}
+.adm-formula__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  color: var(--sf-gold-text);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.adm-formula__toggle:active { background: rgba(198, 161, 91, 0.1); }
+
+.adm-formula__state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 14px;
+  color: var(--sf-ink-3);
+  font-size: 12.5px;
+}
+.adm-formula__state--err { color: var(--sf-wine); }
+
+.adm-formula__body {
+  padding: 0 12px 12px;
+  border-top: 1px solid var(--sf-line);
+}
+.adm-formula__list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 7px;
+}
+.adm-formula__list li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: var(--sf-card);
+  font-size: 13px;
+}
+/* 配比是下料的关键，放最左边、等宽字体、加粗 */
+.adm-formula__pct {
+  flex: 0 0 auto;
+  min-width: 62px;
+  color: var(--sf-gold-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+}
+.adm-formula__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--sf-ink-1);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.adm-formula__id {
+  flex: 0 0 auto;
+  color: var(--sf-ink-4);
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.adm-formula__list li > em {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: var(--sf-ink-3);
+  background: var(--sf-card-2);
+  font-size: 10.5px;
+  font-style: normal;
+}
+.adm-formula__total {
+  margin: 10px 0 0;
+  color: var(--sf-ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.adm-formula__intent {
+  margin: 6px 0 0;
+  color: var(--sf-ink-3);
+  font-size: 12px;
+  line-height: 1.6;
+}

@@ -1,0 +1,520 @@
+{
+  "algorithm": "SHA-256",
+  "files": [
+    {
+      "relative_path": "capabilities/PROFESSIONAL_FORMULA_GENERATOR_CAPABILITIES_V1.json",
+      "size": 1285,
+      "sha256": "c536e88937773e7fec2d8b551e1b76d44fdd85abf1a8f248b5ce2b6ee338fc01"
+    },
+    {
+      "relative_path": "CHANGELOG.md",
+      "size": 968,
+      "sha256": "d8f34382b26f3ab4c247235a7a8bb8a81256688d1eec1491e69366647ddfc758"
+    },
+    {
+      "relative_path": "compatibility/future_supplier_resolver/__init__.py",
+      "size": 151,
+      "sha256": "0910fcee979b0d3ade289928a7b791b708863104a2cd8446f246275b6b86eb22"
+    },
+    {
+      "relative_path": "compatibility/future_supplier_resolver/README.md",
+      "size": 332,
+      "sha256": "1f62ff67955bdf76efcfc9dc14f960bc6b970e08db155fde7ee692692131eec0"
+    },
+    {
+      "relative_path": "constraints/__init__.py",
+      "size": 308,
+      "sha256": "c15e92de96765ead6790ab4c8391129fa333ede2bb50c79bcff022f431419298"
+    },
+    {
+      "relative_path": "constraints/consumption.py",
+      "size": 9714,
+      "sha256": "aa801ecb40f68844fb14887125414ee91ceed0313612fdc7fb7f27fca24cbf3f"
+    },
+    {
+      "relative_path": "constraints/dose.py",
+      "size": 5115,
+      "sha256": "a2da1f2e791d2289f01d560085c7ebf7f691f6a4896175c2b3f2b28732ea7af4"
+    },
+    {
+      "relative_path": "constraints/relations.py",
+      "size": 2627,
+      "sha256": "f54409dd5694232ad74efcb9184a6bd742772013e7705cb19990f60bfb03ac68"
+    },
+    {
+      "relative_path": "contracts/ARCHITECTURE_CONSTRAINT_CONSUMPTION_POLICY_V1.md",
+      "size": 535,
+      "sha256": "fba7a2010be92685ce39255f54961330b83faf8d88fbec71023887330b1f2e13"
+    },
+    {
+      "relative_path": "contracts/CANONICAL_FORMULA_CANDIDATE_V1_CONTRACT.md",
+      "size": 491,
+      "sha256": "acc1347c8e682861ff1c2172b85974fc221828982007e70aaae92b5705142f6b"
+    },
+    {
+      "relative_path": "contracts/DOSE_NUMERIC_COMPATIBILITY_POLICY_V1.md",
+      "size": 748,
+      "sha256": "6384a296f90802660ae31b9d51d9706aaa389271cae74f7f57889f1c33eeb7d6"
+    },
+    {
+      "relative_path": "contracts/FINAL_CANDIDATE_STATUS_GATE_V1.md",
+      "size": 412,
+      "sha256": "02f10f088398673ff83e9bf7c89dd6a643031087870baf993fcb8a0b8d4c4108"
+    },
+    {
+      "relative_path": "contracts/FORMULA_IDENTITY_PREFLIGHT_POLICY_V1.md",
+      "size": 426,
+      "sha256": "15cb1b426f2d73a36a055636fe1783e3a046cfd1ba71c9133b35a99151487f06"
+    },
+    {
+      "relative_path": "contracts/FORMULA_NUMERIC_CONSTRAINT_MODEL_V1.md",
+      "size": 618,
+      "sha256": "8d13bb71810d2a315f371c828ab6db86df8509a022f9acb136844be283d99678"
+    },
+    {
+      "relative_path": "contracts/FORMULA_NUMERIC_PROVENANCE_V1.md",
+      "size": 510,
+      "sha256": "752843e1e35a0b6de34b1c93520c3d182d9d704c9abb3009c0354cd38a29a4bc"
+    },
+    {
+      "relative_path": "contracts/FORMULA_NUMERICAL_SOLVER_POLICY_V1.md",
+      "size": 605,
+      "sha256": "8e87075b0e751d656c0a5a3660be7edcadd6fa5a2a4225f9b77ae446982f675f"
+    },
+    {
+      "relative_path": "contracts/FORMULA_ROUNDING_POLICY_V1.md",
+      "size": 476,
+      "sha256": "4e11cd4f6e45d051431b40ce51bc546a4858bf542fd19401aeb13894a3ecc7f9"
+    },
+    {
+      "relative_path": "contracts/HARD_CONSTRAINT_FEASIBILITY_POLICY_V1.md",
+      "size": 523,
+      "sha256": "84b4bbd4bd29bafd2ec950f55834c89124a7f1d1b16aa949ef31343cba413629"
+    },
+    {
+      "relative_path": "contracts/HIERARCHICAL_ALLOCATION_POLICY_V1.md",
+      "size": 471,
+      "sha256": "7d3f03c7989ab7d34dd61b7322a32fc237f22d0f76487c4981f63100f122bf35"
+    },
+    {
+      "relative_path": "contracts/PROFESSIONAL_FORMULA_GENERATOR_V1_CONTRACT.md",
+      "size": 785,
+      "sha256": "179b2d6eb436d3ae71f47013b6e56a9d54a61b6d614daac0f1561648196ea899"
+    },
+    {
+      "relative_path": "contracts/RELATION_NUMERIC_INTERPRETATION_POLICY_V1.md",
+      "size": 473,
+      "sha256": "71c7006f571b3e943a44214092d210177c7614f40ca02aca6140bebdd234684d"
+    },
+    {
+      "relative_path": "fixtures/architecture_real/A_HIGH_COVERAGE/architecture_research.json",
+      "size": 176742,
+      "sha256": "e75ee90b15b747a8e6e0b2a06fe5425e296144074ff150b6cb661351d5749015"
+    },
+    {
+      "relative_path": "fixtures/architecture_real/A_HIGH_COVERAGE/handoff_v1.json",
+      "size": 281405,
+      "sha256": "09f676bf368ca29543999a2e689b2bd16edb053b9524d77a4f094a596542462a"
+    },
+    {
+      "relative_path": "fixtures/architecture_real/B_PARTIAL_ONE_TO_MANY/architecture_research.json",
+      "size": 41320,
+      "sha256": "13e9e93d9d7285ba64bfefda73167e4ee8248c19773c886fab96c1577f4a414b"
+    },
+    {
+      "relative_path": "fixtures/architecture_real/B_PARTIAL_ONE_TO_MANY/handoff_v1.json",
+      "size": 39490,
+      "sha256": "3eaf60e98a033e6c007965554eca21e4265c220f0f3b79c24211945715aa7f68"
+    },
+    {
+      "relative_path": "fixtures/architecture_real/C_EVIDENCE_INSUFFICIENT/architecture_research.json",
+      "size": 6370,
+      "sha256": "e7c9d48911817ad1c60e074b118e90868d80e29e6f7a69bd09ae3160b36e86b8"
+    },
+    {
+      "relative_path": "fixtures/architecture_real/C_EVIDENCE_INSUFFICIENT/handoff_v1.json",
+      "size": 4794,
+      "sha256": "2f71b0cb6e179e460e00da8ff41fa18d22b79b16856f748963cc5c2aa771ff67"
+    },
+    {
+      "relative_path": "fixtures/architecture_real/D_UNKNOWN_DIMENSION/architecture_research.json",
+      "size": 6358,
+      "sha256": "e641d4172b11dafba9d6a0ffb65c49f8a20f26d9109372f827e636f2bfed1122"
+    },
+    {
+      "relative_path": "fixtures/architecture_real/D_UNKNOWN_DIMENSION/handoff_v1.json",
+      "size": 4778,
+      "sha256": "1c1901b8bdb2a4f9e12cb35dd9e274d70849fc37adc64432c3bf0a3bc20d5419"
+    },
+    {
+      "relative_path": "fixtures/architecture_real/E_CONFLICT/architecture_research.json",
+      "size": 97967,
+      "sha256": "656f7dd644e3d4a778aae7e8e90b939be6e2740a618f0f71acf9df23ace7fdb5"
+    },
+    {
+      "relative_path": "fixtures/architecture_real/E_CONFLICT/handoff_v1.json",
+      "size": 125658,
+      "sha256": "d61085ca8d4464a776f12f6eb19ff08f1f544d34af162531087a3d326d607c9d"
+    },
+    {
+      "relative_path": "fixtures/architecture_real/F_DOSE_OBSERVATION/architecture_research.json",
+      "size": 38152,
+      "sha256": "99f830252ee8c70eb284fc569c2a6c22f9dd1e2370acb1cd9221348069e1d947"
+    },
+    {
+      "relative_path": "fixtures/architecture_real/F_DOSE_OBSERVATION/handoff_v1.json",
+      "size": 43847,
+      "sha256": "aded9cc98faafb07a269d6f6d4c88c8aafe45ec1c9f3c63ac02a78776a85e04c"
+    },
+    {
+      "relative_path": "fixtures/architecture_real/G_RATIO_OBSERVATION/architecture_research.json",
+      "size": 108087,
+      "sha256": "d586b799a75572f3d01ed309e15ea18d498a25af36569d7ab553770736c904c1"
+    },
+    {
+      "relative_path": "fixtures/architecture_real/G_RATIO_OBSERVATION/handoff_v1.json",
+      "size": 189298,
+      "sha256": "bca6f1d965576abff001b2de6b19072480a8acaebf5eed0fcb17fbe456c51996"
+    },
+    {
+      "relative_path": "fixtures/architecture_real/H_UNRESOLVED_IDENTITY/architecture_research.json",
+      "size": 58916,
+      "sha256": "f528fba17f9c043617fe83286c3d2b43cde5e5ca31308679a72853d2cf877f63"
+    },
+    {
+      "relative_path": "fixtures/architecture_real/H_UNRESOLVED_IDENTITY/handoff_v1.json",
+      "size": 114785,
+      "sha256": "519459d6b0306e8e205fe9ce22fc6a8f999a5d6806082fba9d749fc5ee85f309"
+    },
+    {
+      "relative_path": "fixtures/architecture_real/I_UNMAPPED_SHARED/architecture_research.json",
+      "size": 6969,
+      "sha256": "f8afe4aa47e04cd511d2d23601ffe74c14f8d10bf74b965f3e2b9af012425db4"
+    },
+    {
+      "relative_path": "fixtures/architecture_real/I_UNMAPPED_SHARED/handoff_v1.json",
+      "size": 5895,
+      "sha256": "68c4dfd02b730cf0dfa7d57e50b7b21e61ffad9a2703a035dc44dfac906764cb"
+    },
+    {
+      "relative_path": "fixtures/architecture_real/J_NO_CANDIDATES/architecture_research.json",
+      "size": 6370,
+      "sha256": "0ac4a726c681592e2773ffe2b7225cdf27ddeb45de5cf708df0226ad094dd652"
+    },
+    {
+      "relative_path": "fixtures/architecture_real/J_NO_CANDIDATES/handoff_v1.json",
+      "size": 4792,
+      "sha256": "a5bae48911fdce23eaa2f5195c30c9d7ba9887e0d611f4388a5a443c72b1af85"
+    },
+    {
+      "relative_path": "fixtures/synthetic/architecture_strict.json",
+      "size": 4001,
+      "sha256": "c25d95c8436903ffe77e7c5a649a62a9e577bbdbc9312103460e03084115d6d4"
+    },
+    {
+      "relative_path": "fixtures/synthetic/handoff_v1.json",
+      "size": 1289,
+      "sha256": "76e71f295f5b6cf48245547d7078d116dab25dc60c4cdecddb9d1bd7da7573e8"
+    },
+    {
+      "relative_path": "fixtures/synthetic/request_strict.json",
+      "size": 6336,
+      "sha256": "c08421d934dfa89faa5c6014632c1df57e6c09b3746c5469ae15563f2cad95fd"
+    },
+    {
+      "relative_path": "formula_generator/__init__.py",
+      "size": 234,
+      "sha256": "16a40b584e787250b8eff051e6a7787acd9d9f148a4b2071f7ded048a1db87d7"
+    },
+    {
+      "relative_path": "formula_generator/__main__.py",
+      "size": 48,
+      "sha256": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d"
+    },
+    {
+      "relative_path": "formula_generator/cli.py",
+      "size": 1257,
+      "sha256": "20ddfdfa8c5894c46624c13b1b916f04f509af46dc1ce27de46381052785c882"
+    },
+    {
+      "relative_path": "formula_generator/engine.py",
+      "size": 22429,
+      "sha256": "4eb68d944156841ede8ae0794cec83febf1a67dab873f852a51eb1c4c45d0009"
+    },
+    {
+      "relative_path": "formula_generator/schema.py",
+      "size": 2859,
+      "sha256": "9e1c4ae061a662f22e55d33d67fe30939f0de0c56187626797f2f8d6b320aa65"
+    },
+    {
+      "relative_path": "generator/__init__.py",
+      "size": 124,
+      "sha256": "77389d0263063c0484e401b0ab9c68074d4d623135bf3bc2b4a14f88d2e71f51"
+    },
+    {
+      "relative_path": "generator/runtime.py",
+      "size": 784,
+      "sha256": "05a4cd114d0278a9a64ffa76e32fc0990156f837e0a0160d559b60b246529477"
+    },
+    {
+      "relative_path": "identity_preflight/__init__.py",
+      "size": 190,
+      "sha256": "c3c54151ef07630f71f8048160edc1ef3128b364daac174c89dd77e60973aa2f"
+    },
+    {
+      "relative_path": "metadata/delivery_manifest.json",
+      "size": 160,
+      "sha256": "63826e468fdf077eeda8e58fd47a485f86c917390d5d49aad080f2347901c832"
+    },
+    {
+      "relative_path": "metadata/frozen_baseline.json",
+      "size": 641,
+      "sha256": "c318fd292a6e710b4f418b22c61780d595fc4f07ceefa564b641b14057e51f2a"
+    },
+    {
+      "relative_path": "README.md",
+      "size": 1870,
+      "sha256": "6ee26f79a0933085a028870daeb798fa1369054711d48eea86f84723cf9e3b22"
+    },
+    {
+      "relative_path": "reports/ARCHITECTURE_GENERATOR_CONSTRAINT_CONSUMPTION_REPORT.md",
+      "size": 586,
+      "sha256": "602cb4be37d4cfd3b90492ce63019385650fe97dde1d3877f0f318f9b0b5c0f7"
+    },
+    {
+      "relative_path": "reports/DOSE_UNIT_SEMANTICS_REPORT.md",
+      "size": 1458,
+      "sha256": "8d57e1fead83387221a494536c5a2f82cfc920f7fa115db7c28203021956effc"
+    },
+    {
+      "relative_path": "reports/FINAL_ACCEPTANCE_ANSWERS.md",
+      "size": 2054,
+      "sha256": "2039b879d017403227f2c2d529989ed7a3bfaae64440e16b289f0672193fe156"
+    },
+    {
+      "relative_path": "reports/FINAL_VALIDATION_REPORT.md",
+      "size": 350,
+      "sha256": "dcec633833bab6ae4fd66eb520486352da3a615615e37464d02ab96151652b6a"
+    },
+    {
+      "relative_path": "reports/HARD_CONSTRAINT_INTEGRITY_REPORT.md",
+      "size": 358,
+      "sha256": "e0d9bc41cc23e37edab4fc57dbef47a5f7544cf1aff5ffd07a0484fd2136dd87"
+    },
+    {
+      "relative_path": "reports/HIERARCHICAL_ALLOCATION_REPORT.md",
+      "size": 396,
+      "sha256": "f71b45baec8b736347baa8f91a65a7575269bcf59b8d7308198b5c7dbec5343e"
+    },
+    {
+      "relative_path": "reports/NON_HALLUCINATION_REPORT.md",
+      "size": 322,
+      "sha256": "aa8f1a2f432537e057980f4c13f32e6564086d50089e98024466f64af617ec84"
+    },
+    {
+      "relative_path": "reports/NUMERIC_SEMANTIC_CLOSURE_REPORT.md",
+      "size": 673,
+      "sha256": "62c7f8470a99d2bb5f4572ad3c191c81a45c90d6fc267bae84ba00ca72fba144"
+    },
+    {
+      "relative_path": "reports/RATIO_INTERACTION_NUMERIC_SEMANTICS_REPORT.md",
+      "size": 514,
+      "sha256": "ba7f43b6c452ec04053bd7fb3a5f863320ceba5bafeaecf6cfea08d9a0780967"
+    },
+    {
+      "relative_path": "reports/REAL_FORMULA_EVIDENCE_REPORT.md",
+      "size": 468,
+      "sha256": "b8321516fa7c18d23050e82cb7d01fe6b8230ba952d39b3a19701cf9f5eb518d"
+    },
+    {
+      "relative_path": "schemas/canonical_formula_candidate_v1.schema.json",
+      "size": 4499,
+      "sha256": "24d4329471090da2f21a032c2ef08646e552cdffdd24cf79f9ad6941725b8805"
+    },
+    {
+      "relative_path": "schemas/formula_generation_request_v1.schema.json",
+      "size": 643,
+      "sha256": "c0b505812a11f0a3edd656eefbe3e9c875c5d58dc53617c2f7a13f2a387c3ff5"
+    },
+    {
+      "relative_path": "schemas/formula_generation_result_v1.schema.json",
+      "size": 583,
+      "sha256": "5d4910f7108f8673245b1c2a52de2f2e6fca438b122c4df43202a662bf65d406"
+    },
+    {
+      "relative_path": "schemas/numeric_constraint_model_v1.schema.json",
+      "size": 1186,
+      "sha256": "2e8b8945f751422a8d98a81b4fda8dedaddd50ecd75f0893e7de26756c203f92"
+    },
+    {
+      "relative_path": "scripts/build_release.py",
+      "size": 17421,
+      "sha256": "a52b41790dbf42e177305818dcd520ae1c05afe07d441abd4516d01e172e7f47"
+    },
+    {
+      "relative_path": "scripts/package_release.py",
+      "size": 2056,
+      "sha256": "1aa1337e993b9da8ca0e8bff11c6ba67248ceb3dfdd0d9b53d8a31b277013dba"
+    },
+    {
+      "relative_path": "scripts/validate_release.py",
+      "size": 12252,
+      "sha256": "84618b2958aa0a4c3d4afbf0e1f4c1c6b38094ddfeca5ffc638383faab258d10"
+    },
+    {
+      "relative_path": "solver/__init__.py",
+      "size": 224,
+      "sha256": "dade1a495e1e32c1713a37bdec51d0e44557629b0962db2e60b8b36cf4db7375"
+    },
+    {
+      "relative_path": "solver/hierarchy.py",
+      "size": 4242,
+      "sha256": "23c6f15b0fe4d5497cca97728abcba53393761bb632763ed93d3af6a2c584360"
+    },
+    {
+      "relative_path": "solver/joint.py",
+      "size": 8629,
+      "sha256": "5037dec7fa2b1ed13433385aa003181dd27078864fe1cd4060769d5e99c7eeef"
+    },
+    {
+      "relative_path": "tests/__init__.py",
+      "size": 23,
+      "sha256": "5d6f1e0d97050cb650cc0c72272c1e8559e6c95089d92a861352c8a3e24c6ccb"
+    },
+    {
+      "relative_path": "tests/run_tests.py",
+      "size": 359,
+      "sha256": "fb3d7977ae08a335dde9f3e75a35a1e3571e36b2cb38e501530b94e8837698be"
+    },
+    {
+      "relative_path": "tests/test_engine.py",
+      "size": 11531,
+      "sha256": "deb1f4cf742238eb0ea302f783dca4eff312ee4da75a0a9e9dc53fa8cf406f32"
+    },
+    {
+      "relative_path": "tests/test_numeric_semantic_closure.py",
+      "size": 13219,
+      "sha256": "b7af4519c676bccd21ee3626f66250e01fcea7ed7cf6c032cdf53ff249f423df"
+    },
+    {
+      "relative_path": "validation/ALL_REAL_RESEARCH_CANDIDATES.json",
+      "size": 248797,
+      "sha256": "960b730c32b1c0577310dd0c49c31f06d6d70fd1a3c3fb4a5199ef52a93c0f9f"
+    },
+    {
+      "relative_path": "validation/ARCHITECTURE_CONSTRAINT_CONSUMPTION_RESULT.json",
+      "size": 238,
+      "sha256": "1faf3f142149cae41375cbea2e974d91f48c097c0a36c8de85eefb7d13f3e2de"
+    },
+    {
+      "relative_path": "validation/CLEAN_COPY_TEST_RESULTS.json",
+      "size": 343,
+      "sha256": "c050a2ec24cbda9831b17cdd0ab89810aa7941fcbd8f20ccd9239ccf0fe78b68"
+    },
+    {
+      "relative_path": "validation/DOSE_SEMANTICS_GATE_RESULT.json",
+      "size": 3116,
+      "sha256": "aafd60ee6f11169a00529048e2477d89ded8c14cd6d6aebf23acae85788d4c07"
+    },
+    {
+      "relative_path": "validation/FROZEN_ASSET_HASH_AUDIT.json",
+      "size": 948,
+      "sha256": "55a87633e94a30786420321951e51fb72f6f95c0f3bd1160fc907fb3523e9b0c"
+    },
+    {
+      "relative_path": "validation/HARD_CONSTRAINT_JOINT_FEASIBILITY_RESULT.json",
+      "size": 185,
+      "sha256": "ef7c132eb64f2a7ae772934ec90b2d6b7473edaa75e7be14f7d56090d7ec08f9"
+    },
+    {
+      "relative_path": "validation/HIERARCHICAL_ALLOCATION_RESULT.json",
+      "size": 303,
+      "sha256": "7aa61f1f83fa2e01be2f77722847c8b025ed989201784311b0ea74cf077fd595"
+    },
+    {
+      "relative_path": "validation/JSON_VALIDATION_RESULTS.json",
+      "size": 45,
+      "sha256": "5cf94dc306f88bbaddf2fd160ab3298d35267cff54c8d8ae34bdd0363ac287b0"
+    },
+    {
+      "relative_path": "validation/RATIO_NON_HALLUCINATION_RESULT.json",
+      "size": 1008,
+      "sha256": "a23c411d36f621d48f08eb0c9a783cdc93d6cae24cce87c6ba1ef436dfa64074"
+    },
+    {
+      "relative_path": "validation/REAL_ARCHITECTURE_E2E_RESULT.json",
+      "size": 2695,
+      "sha256": "967a89bc1a9911a7947b69fc0f37a7612cf493b16ccdacaa0afcf087722859c4"
+    },
+    {
+      "relative_path": "validation/REAL_DOSE_SEMANTICS_SCAN.json",
+      "size": 201019,
+      "sha256": "893053b0feaa009d9c2cac66368b4266f1af8f9d7e4322df8090e609131c0b4a"
+    },
+    {
+      "relative_path": "validation/REAL_MULTI_MATERIAL_E2E_RESULT.json",
+      "size": 89,
+      "sha256": "04b423fa3a90e99126914e808c8d01df5c6e04670f9dd04d5bd6dba56137dbb5"
+    },
+    {
+      "relative_path": "validation/REAL_RATIO_INTERACTION_SCAN.json",
+      "size": 42863,
+      "sha256": "57ab3017d2ffcd1a9b57a1fe8a70b43c84bc019d85d8437d3d2c842d7f55fa53"
+    },
+    {
+      "relative_path": "validation/REAL_RESEARCH_FORMULA_CANDIDATE.json",
+      "size": 69967,
+      "sha256": "23f5da9b44bfe39dfdc33b5de2d812ab19525bb26b1ca2a74d8fa96c1955d509"
+    },
+    {
+      "relative_path": "validation/REAL_STRICT_PRODUCTION_E2E_RESULT.json",
+      "size": 91,
+      "sha256": "29d88f0de8bbaae75f55359c2e54d863689ecf1070f29972c6bdf4bea5861ee8"
+    },
+    {
+      "relative_path": "validation/SCHEMA_VALIDATION_RESULTS.json",
+      "size": 45,
+      "sha256": "5cf94dc306f88bbaddf2fd160ab3298d35267cff54c8d8ae34bdd0363ac287b0"
+    },
+    {
+      "relative_path": "validation/SUPPLIER_RESOLVER_COMPATIBILITY_RESULT.json",
+      "size": 64,
+      "sha256": "1f4e7aa3b46273ef4fb144ac12565eda51dba742df5d5c47677a378c7d5acd2e"
+    },
+    {
+      "relative_path": "validation/SYNTHETIC_FORMULA_CANDIDATE.json",
+      "size": 23225,
+      "sha256": "b11fbafa7c7a8a812430c2b673dae467dcc24e635aed8aae74a096c829caf451"
+    },
+    {
+      "relative_path": "validation/SYNTHETIC_NUMERIC_E2E_RESULT.json",
+      "size": 97,
+      "sha256": "644275ca5f17187d80c90360058ff42077f576dbf0469f671fd186ef9cf29979"
+    },
+    {
+      "relative_path": "validation/TEST_RESULTS.json",
+      "size": 159,
+      "sha256": "e62687a76e7b05362c6aaac807528239c355a4b0ae0045a0fdee0160cc6b5481"
+    },
+    {
+      "relative_path": "validation/ZIP_INDEPENDENT_VALIDATION.json",
+      "size": 452,
+      "sha256": "238dd98d5239dc82aa1f8ab460cd583de380fc5e383346279f84e26459da3da4"
+    },
+    {
+      "relative_path": "validator/__init__.py",
+      "size": 171,
+      "sha256": "bc20406d2d8928204242e4b5371cfcb918ee17186b8511251d8b3d230ce74b2e"
+    },
+    {
+      "relative_path": "validator/status_gate.py",
+      "size": 562,
+      "sha256": "3af96f21d9276ca2f57065d233102ef5243a95ff82a3b88de0f422aa43657c2c"
+    },
+    {
+      "relative_path": "VERSION.md",
+      "size": 161,
+      "sha256": "f22b47f73683c863a9e0943c8d079cd162cd16bad8641e9a788a2f1aec713ed7"
+    }
+  ]
+}
