@@ -458,26 +458,28 @@ export function registerAppRoutes(app) {
         return res.status(deletePrivateInput(req.params.id, user.id) ? 204 : 409).end();
     });
     /**
- * 创作失败时给用户看的一句话（确定没建单的失败才用）。
- */
-function creationFailureMessage(code) {
-    switch (String(code || '')) {
-        case 'INSUFFICIENT_MATERIAL_COVERAGE':
-            return '这段内容还不足以支撑一支完整配方：再多写一点具体的场景、感受或细节，然后重试。';
-        case 'FORMULA_VALIDATION_FAILED':
-            return '配方校验没通过，换个描述再试一次。';
-        case 'FEELING_STRUCTURE_BLOCKED':
-            return '这段描述里的感觉结构不够完整，补充一些具体的画面或情绪再试。';
-        case 'RETRY_EXHAUSTED_OR_INPUT_MISSING':
-            return '这次创作没能完成，请补充内容后重试。';
-        case 'GENERATION_FAILED':
-            return '这次生成没有成功，请稍后重试。';
-        default:
-            return '这次创作没有完成，请调整内容后重试。';
+   * 创作失败时给用户看的一句话。
+   *
+   * 流水线拒绝（原料覆盖不足 / 配方校验不过 / 感觉结构不完整）都是「确定没建单」，
+   * 必须让用户知道改哪里，而不是笼统地说「订单结果无法确认」。
+   */
+    function creationFailureMessage(code) {
+        switch (String(code || '')) {
+            case 'INSUFFICIENT_MATERIAL_COVERAGE':
+                return '这段内容还不足以支撑一支完整配方：再多写一点具体的场景、感受或细节，然后重试。';
+            case 'FORMULA_VALIDATION_FAILED':
+                return '配方校验没通过，换个描述再试一次。';
+            case 'FEELING_STRUCTURE_BLOCKED':
+                return '这段描述里的感觉结构不够完整，补充一些具体的画面或情绪再试。';
+            case 'RETRY_EXHAUSTED_OR_INPUT_MISSING':
+                return '这次创作没能完成，请补充内容后重试。';
+            case 'GENERATION_FAILED':
+                return '这次生成没有成功，请稍后重试。';
+            default:
+                return '这次创作没有完成，请调整内容后重试。';
+        }
     }
-}
-
-const submit = async (req, res) => {
+    const submit = async (req, res) => {
         const user = res.locals.user;
         const input = prepareInput(req.body);
         if (!input.ok)
@@ -783,6 +785,8 @@ const submit = async (req, res) => {
                     .flatMap((g) => g.high ?? [])
                     .filter((w, i, arr) => Boolean(w) && arr.indexOf(w) === i)
                     .slice(0, 4),
+                /* V2「气味轨迹」：只给持有者自己的 24 维档位，用于在「我的」页画轨迹。 */
+                feeling24D: publicRecord(a.certificateId)?.feeling24D ?? null,
             })),
         });
     });

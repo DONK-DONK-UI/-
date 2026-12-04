@@ -56,7 +56,7 @@ export function QuizPage() {
         </SsSection>
 
         <SsSection no="02" en="WHAT WILL BE SENT" title="会带进调香的设定">
-          <p className="ss-lead">下面这些方向会以「你直接告诉我们」的身份进入调香，作品里也会这样标注。其余维度仍由你写的内容和照片决定。</p>
+          <p className="ss-lead">带金点的方向会以「你直接告诉我们」的身份进入调香，作品里也会这样标注。其余方向仍由你写的内容和照片决定。</p>
           <GroupBands feeling={result.explicit} compact origins={Object.fromEntries(Object.keys(result.explicit).map((d) => [d, 'USER_EXPLICIT']))} />
         </SsSection>
 

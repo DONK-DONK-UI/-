@@ -18,7 +18,7 @@
 import crypto from "node:crypto";
 import type { Express, Request, Response } from "express";
 
-import { requireUser } from "./auth.js";
+import { attachUser, requireUser } from "./auth.js";
 import { PersistentMap, transaction } from "./storage.js";
 import { getOrder } from "./orders.js";
 import { getAsset } from "./assets.js";
@@ -224,6 +224,9 @@ export function sharedProjectsOf(userId: string): SharedProject[] {
 }
 
 export function registerSharedRoutes(app: Express) {
+  // 会话中间件在 app-routes 里按前缀挂载（/api/app、/api/me…），这里要自己挂上。
+  app.use("/api/shared", attachUser);
+
   /** 我参与的共同创作 */
   app.get("/api/shared", requireUser, (_req: Request, res: Response) => {
     const userId = (res.locals.user as { id: string }).id;

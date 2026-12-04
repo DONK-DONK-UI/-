@@ -317,7 +317,7 @@ export function MePage() {
             <>
               <FeelingRadar feeling={trajectory} size={200} label="所有作品的平均气味方向" />
               {highDims(trajectory).length > 0 && (
-                <p className="ss-stat">你的作品反复出现：{highDims(trajectory).map((d) => DIM_CN[d]).join('、')}</p>
+                <p className="ss-stat">你的作品反复出现：{highDims(trajectory).slice(0, 5).map((d) => DIM_CN[d]).join('、')}</p>
               )}
               <div className="ss-traj" aria-label="每件作品的气味方向">
                 {(assets ?? []).filter((a) => a.feeling24D).map((a) => (

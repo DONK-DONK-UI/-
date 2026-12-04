@@ -325,11 +325,11 @@ export function MakePage() {
     const state = location.state as { quizResult?: { explicit: Record<string, string>; name: string; summary: string } } | null;
     const incoming = state?.quizResult;
     if (!incoming?.explicit) return;
+    // 不改用户当前的入口：从「气味留影」去做问卷，回来照片仍在原处。
     setQuiz({ explicit: cleanFeeling(incoming.explicit), name: incoming.name, summary: incoming.summary });
-    if (mode !== 'active') setEntry('text');
     setNotice(`已带入你的嗅觉 DNA「${incoming.name}」。再写一两句想留下的场景或传张照片，会更像你。`);
     navigate(location.pathname, { replace: true, state: null });
-  }, [draftReady, location.pathname, location.state, navigate, mode]);
+  }, [draftReady, location.pathname, location.state, navigate]);
 
   // 文字、两种模式、线索、附件和展开状态一起保存；不覆盖读取中的草稿。
   useEffect(() => {

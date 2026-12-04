@@ -339,3 +339,16 @@
 .ss-traj__item .ss-radar { max-width: 88px; }
 .ss-traj__item .ss-radar__label { display: none; }
 .ss-sub { margin: 18px 0 10px; font: 500 15px/1.4 var(--sf-serif); color: var(--sf-ink-1); }
+
+/* 页面外壳已有左右留白：调香页入口与「我的」页卡片不再重复缩进 */
+.ss-entry { margin-left: 0; margin-right: 0; }
+.me-page-v5 .ss-card { margin-left: 0; margin-right: 0; }
+.ss-dim__word { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ss-group__head strong { white-space: nowrap; }
+.ss-group__head { gap: 8px; }
+/* 两列紧凑模式下放不下来源标签，改为在词前加一个小金点 */
+.ss-groups.is-compact .ss-origin { display: none; }
+.ss-groups.is-compact .ss-dim:has(.ss-origin) .ss-dim__word::before {
+  content: ''; display: inline-block; width: 5px; height: 5px; margin: 0 5px 2px 0;
+  border-radius: 50%; background: #C8A45D; vertical-align: middle;
+}

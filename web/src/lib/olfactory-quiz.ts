@@ -170,14 +170,17 @@ export function scoreQuiz(answers: QuizAnswers): QuizResult {
       score[d] = (score[d] ?? 0) + v;
     }
   }
-  const ranked = (Object.entries(score) as Array<[Dimension, number]>)
-    .filter(([, v]) => Math.abs(v) >= 2 || v <= -1)
-    .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  // 想避开的方向（任一题明确说不要）一律带上；想放大的方向按票数补足，总数不超过 8 个，
+  // 避免把配方限制得太死。
+  const entries = Object.entries(score) as Array<[Dimension, number]>;
+  const avoidDims = entries.filter(([, v]) => v < 0).sort((a, b) => a[1] - b[1]);
+  const likeDims = entries.filter(([, v]) => v >= 2).sort((a, b) => b[1] - a[1]);
   const explicit: Record<string, Band> = {};
-  for (const [d, v] of ranked.slice(0, 8)) explicit[d] = v > 0 ? 'HIGH' : 'LOW';
+  for (const [d] of avoidDims.slice(0, 4)) explicit[d] = 'LOW';
+  for (const [d] of likeDims.slice(0, 8 - Object.keys(explicit).length)) explicit[d] = 'HIGH';
 
   const likes = (Object.entries(score) as Array<[Dimension, number]>)
-    .filter(([, v]) => v >= 2).sort((a, b) => b[1] - a[1]).map(([d]) => DIM_CN[d]);
+    .filter(([, v]) => v >= 2).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([d]) => DIM_CN[d]);
   const avoids = (Object.entries(score) as Array<[Dimension, number]>)
     .filter(([, v]) => v < 0).map(([d]) => DIM_CN[d]);
 
