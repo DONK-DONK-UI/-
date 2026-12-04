@@ -45,6 +45,8 @@ function averageFeeling(list: Array<Feeling24D | null | undefined>): Feeling24D 
 import { AppShell, AppLoading } from '../components/AppShell';
 import { WorkCard } from '../components/WorkCard';
 import { useAuth, type UserProfile } from '../lib/auth';
+import { isDemo } from '../lib/demo-mode';
+import { listDemoWorks } from '../lib/demo-engine';
 
 interface Asset {
   id: string;
@@ -115,7 +117,7 @@ export function MePage() {
   const [shared, setShared] = useState<SharedSummary[] | null>(null);
 
   useEffect(() => {
-    if (!loading && !user) navigate('/app/login', { replace: true });
+    if (!loading && !user && !isDemo()) navigate('/app/login', { replace: true });
   }, [loading, user, navigate]);
 
   const loadAssets = () => {
@@ -141,7 +143,7 @@ export function MePage() {
   }, [user]);
 
   if (loading) return <AppShell><AppLoading label="正在读取账号" /></AppShell>;
-  if (!user) return null;
+  if (!user) return isDemo() ? <DemoMe /> : null;
 
   /** 第一步：发验证码。 */
   const sendEmailCode = async (email: string) => {
@@ -839,5 +841,43 @@ function EditSheet({
         )}
       </div>
     </div>
+  );
+}
+
+/** 演示模式、未登录时的「我的」：只展示本机生成的演示作品与气味轨迹。 */
+function DemoMe() {
+  const navigate = useNavigate();
+  const works = listDemoWorks();
+  const avg = averageFeeling(works.map((w) => w.feeling24D));
+  return (
+    <AppShell title="我的" quiz={{}}>
+      <div className="v3-reveal">
+        <p className="v3-demo-stamp">演示模式 · 作品只保存在这台设备上</p>
+        <section className="ss-card">
+          <h3>我的气味轨迹</h3>
+          {avg ? (
+            <>
+              <FeelingRadar feeling={avg} label="所有作品叠加后的六组强度" />
+              <p className="ss-lead">把这台设备上 {works.length} 件作品叠在一起：{highDims(avg).slice(0, 5).map((d) => DIM_CN[d]).join('、') || '还在形成中'}。</p>
+            </>
+          ) : <p className="ss-lead">还没有作品。去调一支，轨迹会从第一件作品开始。</p>}
+          <p className="ss-meta" style={{ marginTop: 8 }}>核心个人 IP：共同确认的共享配方 0 / {DEMO_RULE.requiredShared} <PendingBadge /></p>
+        </section>
+        <div style={{ display: 'grid', gap: 12, margin: '12px var(--sf-gutter, 16px) 0' }}>
+          {works.map((w) => (
+            <WorkCard
+              key={w.id}
+              work={{ ...w, feelings: w.interpretation?.feelings?.slice(0, 3) }}
+              onOpen={() => navigate(`/app/asset/${w.id}`)}
+            />
+          ))}
+        </div>
+        <div style={{ margin: '16px var(--sf-gutter, 16px)' }}>
+          <button type="button" className="app-btn app-btn--primary app-btn--block" onClick={() => navigate('/app/make')}>
+            再调一支
+          </button>
+        </div>
+      </div>
+    </AppShell>
   );
 }

@@ -25,6 +25,10 @@ import './styles/app-survey-admin.css';
 import './styles/app-v12-refresh.css';
 import './styles/app-unified.css';
 import './styles/app-v2.css';
+import './styles/app-v3.css';
+import { initDemoMode } from './lib/demo-mode';
+
+initDemoMode();
 
 // 设置页面标题 / SEO / Favicon
 document.title = '阳光调香师 · SUNSHINE';

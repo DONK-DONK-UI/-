@@ -9,6 +9,7 @@
  * 不是心理测评：结果描述的是「你偏好的气味方向」，不是性格判断。
  */
 import { DIM_CN, GROUPS, type Band, type Dimension } from './dimensions';
+import { scoreText } from './scent-lexicon';
 
 type Votes = Partial<Record<Dimension, 1 | -1>>;
 
@@ -138,7 +139,23 @@ export const QUIZ: QuizQuestion[] = [
   },
 ];
 
-export type QuizAnswers = Record<string, number>;
+/**
+ * 每题的答案：选项序号，或「自定义」时用户自己写的一句话。
+ * 自定义答案会原文写进摘要交给模型，同时按本地词典折算成方向投票。
+ */
+export type QuizAnswers = Record<string, number | string>;
+
+/** 自定义答案能读出的方向（用于题目下即时提示与计分）。 */
+export function customVotes(text: string): Partial<Record<Dimension, 1 | -1>> {
+  const { score } = scoreText(text);
+  const out: Partial<Record<Dimension, 1 | -1>> = {};
+  const ranked = (Object.entries(score) as Array<[Dimension, number]>)
+    .filter(([, v]) => Math.abs(v) >= 0.5)
+    .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+    .slice(0, 3);
+  for (const [d, v] of ranked) out[d] = v > 0 ? 1 : -1;
+  return out;
+}
 
 export interface QuizResult {
   /** 提交给后端的显式设定（最多 8 个最明确的维度） */
@@ -149,6 +166,8 @@ export interface QuizResult {
   line: string;
   /** 提交给模型的文字摘要 */
   summary: string;
+  /** 用户自己写的答案（原文） */
+  customs: Array<{ question: string; text: string }>;
   likes: string[];
   avoids: string[];
 }
@@ -161,12 +180,22 @@ const NAMES: Record<string, string> = {
 export function scoreQuiz(answers: QuizAnswers): QuizResult {
   const score: Partial<Record<Dimension, number>> = {};
   const phrases: string[] = [];
+  const customs: QuizResult['customs'] = [];
   for (const q of QUIZ) {
-    const idx = answers[q.id];
-    const opt = q.options[idx];
-    if (!opt) continue;
-    phrases.push(opt.phrase);
-    for (const [d, v] of Object.entries(opt.votes) as Array<[Dimension, number]>) {
+    const ans = answers[q.id];
+    let votes: Partial<Record<Dimension, number>> | undefined;
+    if (typeof ans === 'string') {
+      if (!ans.trim()) continue;
+      customs.push({ question: q.title, text: ans.trim() });
+      phrases.push(`「${ans.trim()}」`);
+      votes = customVotes(ans);
+    } else {
+      const opt = q.options[ans];
+      if (!opt) continue;
+      phrases.push(opt.phrase);
+      votes = opt.votes;
+    }
+    for (const [d, v] of Object.entries(votes) as Array<[Dimension, number]>) {
       score[d] = (score[d] ?? 0) + v;
     }
   }
@@ -199,5 +228,5 @@ export function scoreQuiz(answers: QuizAnswers): QuizResult {
     likes.length ? `偏好：${likes.join('、')}。` : '',
     avoids.length ? `避开：${avoids.join('、')}。` : '',
   ].filter(Boolean).join('');
-  return { explicit, name, line, summary, likes, avoids };
+  return { explicit, name, line, summary, likes, avoids, customs };
 }

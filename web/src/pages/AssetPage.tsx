@@ -23,9 +23,10 @@
  */
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { readDemoWork } from '../lib/demo-engine';
 import {
   ArrowRight, CheckCircle2, ChevronDown, CircleHelp,
-  ImageIcon, Loader2, Lock, Package, RefreshCw,
+  ImageIcon, Loader2, Lock, Package, RefreshCw, Sparkles,
 } from 'lucide-react';
 
 import { AppShell, AppLoading } from '../components/AppShell';
@@ -95,8 +96,19 @@ export function AssetPage() {
   const [pickingCover, setPickingCover] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  const isDemoWork = Boolean(assetId?.startsWith('demo_'));
+
+  // 从调香页跳过来时保留了滚动位置；作品从封面看起
+  useEffect(() => { window.scrollTo(0, 0); }, [assetId]);
+
   useEffect(() => {
     if (!assetId) return;
+    // 演示作品只在本机：不请求后端
+    if (isDemoWork) {
+      const w = readDemoWork(assetId);
+      if (w) setWork(w); else setError('这件演示作品只保存在生成它的那台设备上。');
+      return;
+    }
     if (authLoading) return;
     fetch(`/api/app/assets/${encodeURIComponent(assetId)}`, { cache: 'no-store' })
       .then(async (r) => {
@@ -109,7 +121,7 @@ export function AssetPage() {
     fetch('/api/app/config', { cache: 'no-store' })
       .then((r) => r.json()).then((d) => setCovers(d.presetCovers ?? []))
       .catch(() => setCovers([]));
-  }, [assetId, authLoading, navigate]);
+  }, [assetId, authLoading, navigate, isDemoWork]);
 
   const changeCover = async (cover: string) => {
     if (!work) return;
@@ -159,6 +171,7 @@ export function AssetPage() {
 
   return (
     <AppShell title="作品档案" back>
+      <div className="v3-reveal">
       {/* ── 封面 ── */}
       <section className="asset-cover">
         <img src={displayCover(work.cover)} alt="" />
@@ -173,6 +186,9 @@ export function AssetPage() {
         <span>PERSONAL SCENT ARCHIVE</span>
         <span>{fmtDate(work.createdAt)}</span>
       </div>
+      {isDemoWork && (
+        <p className="v3-demo-stamp"><Sparkles size={12} aria-hidden="true" /> 演示生成 · 本机解读，不含执行级配方</p>
+      )}
 
       {/* ── 气味描述（诗意表达，页面重点） ── */}
       {(work.tagline || work.description) && (
@@ -263,7 +279,7 @@ export function AssetPage() {
           所以这就是「真实保存成功」；读失败时上面已经走了错误分支。
         */}
         <p className="work-next__saved">
-          <CheckCircle2 size={15} /> 已保存到「我的作品」
+          <CheckCircle2 size={15} /> {isDemoWork ? '已保存在这台设备（演示）' : '已保存到「我的作品」'}
         </p>
         <button
           type="button"
@@ -343,6 +359,7 @@ export function AssetPage() {
       </details>
 
       {error && <p className="app-error">{error}</p>}
+      </div>
     </AppShell>
   );
 }
