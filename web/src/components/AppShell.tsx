@@ -244,7 +244,7 @@ export function AppShell({
               <span className="app-guide-steps__no">01</span>
               <div>
                 <strong>投递生活线索</strong>
-                <p>写下片刻记忆、情绪或偏好，也可上传照片、文档与此刻的时间天气。</p>
+                <p>写一段、传几张照片（气味留影）、做 15 题嗅觉问卷，或直接说出你已有的想法；也可以和朋友共同创作。</p>
               </div>
             </li>
             <li>
@@ -258,7 +258,7 @@ export function AppShell({
               <span className="app-guide-steps__no">03</span>
               <div>
                 <strong>生成专属气味档案</strong>
-                <p>收获专属气味名称、气味描述与数字作品档案，积累满 3 支解锁核心个人 IP。</p>
+                <p>收获专属气味名称、气味描述与数字作品档案；读到的每个感觉都写明依据，不对可以修正。个人气味 IP 的解锁规则仍在确认中。</p>
               </div>
             </li>
           </ol>

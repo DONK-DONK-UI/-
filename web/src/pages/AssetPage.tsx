@@ -25,13 +25,18 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowRight, CheckCircle2, ChevronDown, CircleHelp,
-  ImageIcon, Loader2, Package,
+  ImageIcon, Loader2, Lock, Package, RefreshCw,
 } from 'lucide-react';
 
 import { AppShell, AppLoading } from '../components/AppShell';
 import { useAuth } from '../lib/auth';
 import { displayCover } from '../lib/cover-style';
 import { glossOf, GROUP_GLOSS } from '../lib/feeling-glossary';
+import { EvidenceList, FeelingRadar, GroupBands, SsSection } from '../components/v2/ScentReport';
+import {
+  DIM_CN, ROLE_CN, highDims, knownCount, originOf,
+  type Dimension, type Evidence, type Feeling24D,
+} from '../lib/dimensions';
 
 interface FeelingGroup {
   label: string;
@@ -62,6 +67,14 @@ export interface Work {
   listingId?: string | null;
   createdAt: string;
   isOwner?: boolean;
+  /** 以下为持有者可见的真实链路数据（旧作品可能缺失） */
+  feeling24D?: Feeling24D | null;
+  feelingOrigins?: Record<string, string> | null;
+  dimensionEvidence?: Evidence[];
+  inputSources?: Array<{ sourceId: string; kind: string; name?: string }>;
+  materialRoles?: Array<{ role: string; participation?: string; supportsDimensions?: string[] }>;
+  structureSummary?: Record<string, number>;
+  evidenceStatus?: string;
 }
 
 function fmtDate(iso: string): string {
@@ -137,6 +150,13 @@ export function AssetPage() {
   }
   if (!work) return <AppShell title="作品" back><AppLoading label="打开作品" /></AppShell>;
 
+  const f24 = work.feeling24D && knownCount(work.feeling24D) > 0 ? work.feeling24D : null;
+  const origins = work.feelingOrigins ?? null;
+  const userSet = f24 ? Object.keys(f24).filter((d) => ['USER_EXPLICIT', 'USER_OVERRIDE'].includes(originOf(origins, d))) : [];
+  const roles = Object.entries(work.structureSummary ?? {}).filter(([, n]) => Number(n) > 0);
+  let no = 0;
+  const nextNo = () => String(++no).padStart(2, '0');
+
   return (
     <AppShell title="作品档案" back>
       {/* ── 封面 ── */}
@@ -154,25 +174,88 @@ export function AssetPage() {
         <span>{fmtDate(work.createdAt)}</span>
       </div>
 
-      {/* ── ② 气味描述 ── */}
+      {/* ── 气味描述（诗意表达，页面重点） ── */}
       {(work.tagline || work.description) && (
-        <section className="work-desc">
+        <SsSection no={nextNo()} en="THE SCENT" title="气味描述">
           {work.tagline && <p className="work-desc__poem">{work.tagline}</p>}
           {work.description && <p className="work-desc__story">{work.description}</p>}
-        </section>
+        </SsSection>
       )}
 
-      {/* ── ③ 气味画像 ── */}
-      <Portrait groups={work.feelingProfile} />
+      {/* ── 气味画像：最终这件作品闻起来的特点 ── */}
+      {f24 ? (
+        <SsSection
+          no={nextNo()} en="SCENT PORTRAIT" title="气味画像"
+          aside={<span className="ss-meta">{knownCount(f24)} / 24</span>}
+        >
+          <p className="ss-lead">说的是这件作品闻起来的特点，不是你的性格。点任一方向看解释。</p>
+          <FeelingRadar feeling={f24} />
+          {highDims(f24).length > 0 && (
+            <div className="ss-highs">{highDims(f24).map((d) => <span key={d}>{DIM_CN[d]}</span>)}</div>
+          )}
+          {userSet.length > 0 && (
+            <p className="ss-stat">其中 {userSet.map((d) => DIM_CN[d as Dimension]).join('、')} 来自你的设定或修正</p>
+          )}
+          <GroupBands feeling={f24} origins={origins} />
+        </SsSection>
+      ) : (
+        <Portrait groups={work.feelingProfile} />
+      )}
 
-      {/* ── ④ 为什么是这个气味 ── */}
+      {/* ── 为什么是这个气味：创作感受 + 逐维依据 ── */}
       <WhyThis
         interpretation={work.interpretation}
         sourceText={work.sourceText}
         groups={work.feelingProfile}
+        no={nextNo()}
+        evidence={work.dimensionEvidence ?? []}
+        sources={work.inputSources}
       />
 
-      {/* ── ⑤ 保存与下一步 ── */}
+      {/* ── 气味结构：只给层次与数量，不给原料身份、编号与占比 ── */}
+      {roles.length > 0 && (
+        <SsSection no={nextNo()} en="STRUCTURE" title="气味结构">
+          <p className="ss-lead">这支香由几层不同作用的原料搭起来。这里只说每一层在做什么，具体原料与比例由 SUNSHINE 封存。</p>
+          <div className="ss-roles">
+            {roles.map(([role, n]) => {
+              const info = ROLE_CN[role] ?? { label: '其他', hint: '辅助整体平衡' };
+              const dims = [...new Set((work.materialRoles ?? [])
+                .filter((m) => m.role === role)
+                .flatMap((m) => m.supportsDimensions ?? [])
+                .map((d) => DIM_CN[d as Dimension])
+                .filter(Boolean))].slice(0, 5);
+              return (
+                <div key={role} className="ss-role">
+                  <span className="ss-role__name">{info.label}</span>
+                  <span className="ss-role__hint">
+                    {info.hint}
+                    {dims.length > 0 && <small>支撑：{dims.join('、')}</small>}
+                  </span>
+                  <span className="ss-role__count">{n}<small>种</small></span>
+                </div>
+              );
+            })}
+          </div>
+        </SsSection>
+      )}
+
+      {/* ── 配方与边界 ── */}
+      <SsSection no={nextNo()} en="FORMULA" title="配方与边界">
+        <div className="ss-lock">
+          <Lock size={18} aria-hidden="true" />
+          <div>
+            <strong>执行级配方已封存</strong>
+            <p>原料、比例与工艺不在 App 内展示，也不会随作品转让公开。需要实体制作时，由调香师按这份档案执行。</p>
+          </div>
+        </div>
+        <dl className="ss-kv">
+          <dt>作品形态</dt><dd>数字气味作品</dd>
+          <dt>实体制作</dt><dd>规划中</dd>
+          <dt>作品指纹</dt><dd>用于记录识别，不作为版权或所有权证明</dd>
+        </dl>
+      </SsSection>
+
+      {/* ── 保存与下一步 ── */}
       <section className="work-next">
         {/*
           「已保存」只在真的拿到了服务端作品数据时显示。
@@ -189,6 +272,17 @@ export function AssetPage() {
         >
           查看我的作品 <ArrowRight size={16} />
         </button>
+        {work.sourceText && (
+          <button
+            type="button"
+            className="app-btn app-btn--ghost app-btn--block"
+            onClick={() => navigate('/app/make', {
+              state: { marketInspiration: { text: work.sourceText ?? '', title: `${work.name}的素材` } },
+            })}
+          >
+            <RefreshCw size={15} /> 用这次的素材再调一支
+          </button>
+        )}
         <button type="button" className="app-btn app-btn--ghost app-btn--block work-next__soon" disabled>
           <Package size={15} /> 实体制作 · 规划中
         </button>
@@ -326,11 +420,14 @@ function Portrait({ groups }: { groups: FeelingGroup[] }) {
 // ---------------------------------------------------------------------------
 
 function WhyThis({
-  interpretation, sourceText, groups,
+  interpretation, sourceText, groups, no, evidence, sources,
 }: {
   interpretation: Interpretation | null;
   sourceText: string | null;
   groups: FeelingGroup[];
+  no: string;
+  evidence: Evidence[];
+  sources?: Array<{ sourceId: string; kind: string; name?: string }>;
 }) {
   const [materialOpen, setMaterialOpen] = useState(false);
 
@@ -341,11 +438,10 @@ function WhyThis({
     : groups.flatMap((g) => g.high);
 
   // 没有任何依据时不硬编内容，直接不显示这一块
-  if (!feelings.length && !sourceText) return null;
+  if (!feelings.length && !sourceText && !evidence.length) return null;
 
   return (
-    <section className="work-block" id="why">
-      <h2 className="work-block__title">为什么是这个气味</h2>
+    <SsSection no={no} en="WHY THIS SCENT" title="为什么是这个气味" id="why">
 
       <p className="why__label">SUNSHINE 从你的内容里读到了</p>
       <ul className="why__tags" aria-label="从你的创作素材里解读出的感受">
@@ -382,7 +478,14 @@ function WhyThis({
           )}
         </>
       )}
-    </section>
+
+      {evidence.length > 0 && (
+        <>
+          <h3 className="ss-sub">每个感觉的依据</h3>
+          <EvidenceList evidence={evidence} sources={sources} />
+        </>
+      )}
+    </SsSection>
   );
 }
 
