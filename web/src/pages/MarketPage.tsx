@@ -346,6 +346,46 @@ export function MarketPage() {
   const navigate = useNavigate();
   const [category, setCategory] = useState<NoteCategory>('全部');
   const [selectedWork, setSelectedWork] = useState<PresetScentPublic | null>(null);
+  const [selectedSpec, setSelectedSpec] = useState<string>('');
+  const [voucherOpen, setVoucherOpen] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(false);
+
+  const openSpecimen = (work: PresetScentPublic) => {
+    const specs = Object.keys(work.price_tiers);
+    const defaultSpec = specs.find((s) => s.includes('30ml')) ?? specs[0] ?? '';
+    setSelectedWork(work);
+    setSelectedSpec(defaultSpec);
+    setVoucherOpen(false);
+    setCopiedCode(false);
+  };
+
+  const specSubtitle = (spec: string) => {
+    if (spec.includes('10ml')) return '试香装';
+    if (spec.includes('30ml')) return '主力瓶';
+    if (spec.includes('50ml')) return '礼盒装';
+    return '标准装';
+  };
+
+  const durationText = (spec: string) => {
+    if (spec.includes('10ml')) return '约 15 天';
+    if (spec.includes('30ml')) return '约 30–45 天';
+    if (spec.includes('50ml')) return '约 60 天';
+    return '约 30 天';
+  };
+
+  const sweetnessText = (level: PresetScentPublic['sweetness_level']) => {
+    if (level === 'LOW') return '无甜 · 清冽干爽';
+    if (level === 'MEDIUM') return '微甜 · 柔和平衡';
+    return '醇甜 · 温暖浓郁';
+  };
+
+  const spaceText = (family: PresetScentPublic['scent_family']) => {
+    if (family === '茶香调') return '书房 / 办公桌 / 玄关';
+    if (family === '柑橘水生') return '客厅 / 浴室 / 书桌';
+    if (family === '木质调') return '书房 / 客厅 / 冥想角';
+    if (family === '花果调') return '卧室 / 梳妆台 / 客厅';
+    return '客厅 / 会客室 / 卧室';
+  };
 
   const filtered = category === '全部'
     ? PRESET_SCENTS_PUBLIC
@@ -409,7 +449,7 @@ export function MarketPage() {
                   key={work.preset_id}
                   type="button"
                   className="market-card-v4"
-                  onClick={() => setSelectedWork(work)}
+                  onClick={() => openSpecimen(work)}
                 >
                   <div className="market-card-v4__cover" style={{ background: work.gradient }}>
                     <div className="market-card-v4__cover-top">
@@ -445,7 +485,7 @@ export function MarketPage() {
                   key={work.preset_id}
                   type="button"
                   className="market-card-v4"
-                  onClick={() => setSelectedWork(work)}
+                  onClick={() => openSpecimen(work)}
                 >
                   <div className="market-card-v4__cover" style={{ background: work.gradient }}>
                     <div className="market-card-v4__cover-top">
@@ -531,14 +571,29 @@ export function MarketPage() {
 
             <p className="market-detail__story">{selectedWork.story}</p>
 
-            {/* 完整各规格参考价格表 */}
-            <div className="market-detail__prices" aria-label="各规格参考售价">
-              {Object.entries(selectedWork.price_tiers).map(([spec, price]) => (
-                <div key={spec} className="market-detail__price-chip">
-                  <span>{spec}</span>
-                  <strong>¥{price}</strong>
-                </div>
-              ))}
+            {/* 并排可点选规格卡片 */}
+            <div className="market-spec-grid" role="radiogroup" aria-label="选择规格">
+              {Object.entries(selectedWork.price_tiers).map(([spec, price]) => {
+                const active = selectedSpec === spec;
+                return (
+                  <button
+                    key={spec}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    className={`market-spec-card ${active ? 'is-active' : ''}`}
+                    onClick={() => {
+                      setSelectedSpec(spec);
+                      setVoucherOpen(false);
+                      setCopiedCode(false);
+                    }}
+                  >
+                    <span className="market-spec-card__vol">{spec}</span>
+                    <small className="market-spec-card__sub">{specSubtitle(spec)}</small>
+                    <strong className="market-spec-card__price">¥{price}</strong>
+                  </button>
+                );
+              })}
             </div>
 
             {/* 极细金色菱形分割线 ── ◇ ── */}
@@ -563,25 +618,67 @@ export function MarketPage() {
               </div>
             </div>
 
-            <div className="market-detail__moods">
-              {selectedWork.moods.map((m) => (
-                <span key={m}>
-                  <Sparkles size={11} aria-hidden="true" /> {m}
-                </span>
-              ))}
+            {/* 气味参数与场景档案 */}
+            <div className="market-param-card" aria-label="气味参数与场景档案">
+              <div className="market-param-grid">
+                <div className="market-param-item">
+                  <span>适用空间</span>
+                  <strong>{spaceText(selectedWork.scent_family)}</strong>
+                </div>
+                <div className="market-param-item">
+                  <span>甜度 / 浓淡</span>
+                  <strong>{sweetnessText(selectedWork.sweetness_level)}</strong>
+                </div>
+                <div className="market-param-item">
+                  <span>建议扩香时长</span>
+                  <strong>{durationText(selectedSpec)}</strong>
+                </div>
+                <div className="market-param-item">
+                  <span>香调依据</span>
+                  <strong>{selectedWork.evidence_refs[0] ?? '24 维感官平衡结构'}</strong>
+                </div>
+              </div>
             </div>
+
+            {voucherOpen && (
+              <div className="market-voucher-card" role="status">
+                <span className="market-voucher-card__eyebrow">取香 / 下单凭证</span>
+                <h4>
+                  {selectedWork.preset_id} · {selectedWork.name} · {selectedSpec}（¥{selectedWork.price_tiers[selectedSpec]}）
+                </h4>
+                <p>线下摆摊直接出示此编号即可 30 秒现场装瓶；线上购买可截图发给客服确认制作。</p>
+                <button
+                  type="button"
+                  className="market-voucher-card__copy"
+                  onClick={() => {
+                    const txt = `${selectedWork.preset_id} ${selectedWork.name} ${selectedSpec} ¥${selectedWork.price_tiers[selectedSpec]}`;
+                    void navigator.clipboard?.writeText(txt).catch(() => {});
+                    setCopiedCode(true);
+                  }}
+                >
+                  {copiedCode ? '已复制选香编号 ✓' : '复制选香编号'}
+                </button>
+              </div>
+            )}
 
             <div className="market-detail__actions">
               <button
                 type="button"
                 className="app-btn app-btn--primary app-btn--block"
+                onClick={() => setVoucherOpen(true)}
+              >
+                选定这款香 · ¥{selectedWork.price_tiers[selectedSpec] ?? ''} <ArrowRight size={16} />
+              </button>
+              <button
+                type="button"
+                className="market-detail__custom-link"
                 onClick={() => goMakeWithInspiration({
                   text: selectedWork.story,
                   aura: selectedWork.aura,
                   title: selectedWork.name,
                 })}
               >
-                借此灵感去调香 <ArrowRight size={16} />
+                想根据自己的故事重新定制？去调香主页 →
               </button>
             </div>
           </div>
