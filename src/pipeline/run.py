@@ -106,6 +106,26 @@ def _cosine_24d(a: Mapping[str, str], b: Mapping[str, str]) -> float:
     return dot / ((na ** 0.5) * (nb ** 0.5))
 
 
+_PRESET_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "PRESET-01": ("白茶", "清欢", "白毫", "银针"),
+    "PRESET-02": ("海盐", "柑橘", "海风", "佛手柑", "青橘"),
+    "PRESET-03": ("白桃", "乌龙", "蜜桃"),
+    "PRESET-04": ("桂花", "金桂", "小院"),
+    "PRESET-05": ("松林", "雨后", "雪松", "松木"),
+    "PRESET-06": ("白衬衫", "皂感", "棉麻", "洗衣"),
+    "PRESET-07": ("壁炉", "冬夜", "琥珀", "烟熏"),
+    "PRESET-08": ("玫瑰", "微醺", "香槟"),
+    "PRESET-09": ("檀木", "焚香", "乳香", "禅"),
+    "PRESET-10": ("旧书店", "皮革", "书页", "广藿"),
+    "PRESET-11": ("星夜", "冷杉", "龙涎", "银河"),
+    "PRESET-12": ("咖啡", "沉香", "乌木"),
+}
+_NICHE_UNCOVERED = (
+    "榴莲", "烤红薯", "红薯", "中药", "艾草", "机油", "汽油", "爆米花",
+    "奶茶", "奶油蛋糕", "蛋糕", "割草机", "臭豆腐", "螺蛳粉", "香菜", "火锅",
+)
+
+
 def match_preset_scent(feeling: Mapping[str, str], text: str = "") -> dict[str, Any]:
     presets = _load_preset_library()
     if not presets:
@@ -119,6 +139,15 @@ def match_preset_scent(feeling: Mapping[str, str], text: str = "") -> dict[str, 
         if not (low_sweet_requested and str(p.get("sweetness_level", "")).upper() == "HIGH")
     ] or presets
 
+    hit_niche = next((k for k in _NICHE_UNCOVERED if k in text), None)
+    keyword_hit = None
+    if not hit_niche:
+        for cand in candidates:
+            kws = _PRESET_KEYWORDS.get(str(cand.get("preset_id") or ""), ())
+            if any(kw in text for kw in kws):
+                keyword_hit = cand
+                break
+
     scored = sorted(
         ((_cosine_24d(feeling, p.get("feeling_24d") or {}), p) for p in candidates),
         key=lambda x: x[0],
@@ -130,7 +159,28 @@ def match_preset_scent(feeling: Mapping[str, str], text: str = "") -> dict[str, 
             best = cand
             best_score = sc
             break
-    return {"preset": best, "score": round(best_score, 4), "low_sweet_filtered": low_sweet_requested}
+
+    if keyword_hit is not None:
+        return {
+            "match_status": "MATCHED",
+            "preset": keyword_hit,
+            "score": round(max(best_score, 0.92), 4),
+            "low_sweet_filtered": low_sweet_requested,
+        }
+    if hit_niche or best_score < 0.58:
+        return {
+            "match_status": "UNMATCHED_DEVELOPING",
+            "nearest_preset": best,
+            "score": round(best_score, 4),
+            "reason": f"小众灵感「{hit_niche}」暂无对应成品香" if hit_niche else "匹配度低于 0.58",
+            "low_sweet_filtered": low_sweet_requested,
+        }
+    return {
+        "match_status": "MATCHED",
+        "preset": best,
+        "score": round(best_score, 4),
+        "low_sweet_filtered": low_sweet_requested,
+    }
 
 FEELING_ONTOLOGY_PATH = (
     DEMO_FIXTURES / "FEELING_ONTOLOGY.json" if DEMO_MODE else
@@ -866,6 +916,24 @@ def _match_materials(p: dict[str, Any], feeling: Mapping[str, Any]) -> list[dict
     # ── 默认启用 preset_match：24D 精准匹配 12 支预制成品香（保留 dynamic_solve 可切回） ──
     if ENGINE_MODE == "preset_match":
         matched_info = match_preset_scent(feeling, text=text)
+        if matched_info.get("match_status") == "UNMATCHED_DEVELOPING":
+            nearest = matched_info["nearest_preset"]
+            steps["match_ms"] = 2
+            steps["total_ms"] = round((time.perf_counter() - t0) * 1000)
+            return {
+                "ok": True,
+                "engine_mode": "preset_match",
+                "matchStatus": "UNMATCHED_DEVELOPING",
+                "reason": matched_info.get("reason"),
+                "score": matched_info.get("score"),
+                "nearestPreset": {
+                    "preset_id": nearest["preset_id"],
+                    "name": nearest["name"],
+                    "starting_price_text": nearest["starting_price_text"],
+                },
+                "feeling": feeling,
+                "timings": steps,
+            }
         preset = matched_info["preset"]
         sealed_formula = preset.get("sealed_formula") or {}
         ings = sealed_formula.get("ingredients") or []
@@ -995,6 +1063,24 @@ def op_architect(p: dict[str, Any]) -> dict[str, Any]:
     # ── 默认启用 preset_match：24D 精准匹配 12 支预制成品香（保留 dynamic_solve 可切回） ──
     if ENGINE_MODE == "preset_match":
         matched_info = match_preset_scent(feeling, text=text)
+        if matched_info.get("match_status") == "UNMATCHED_DEVELOPING":
+            nearest = matched_info["nearest_preset"]
+            steps["match_ms"] = 2
+            steps["total_ms"] = round((time.perf_counter() - t0) * 1000)
+            return {
+                "ok": True,
+                "engine_mode": "preset_match",
+                "matchStatus": "UNMATCHED_DEVELOPING",
+                "reason": matched_info.get("reason"),
+                "score": matched_info.get("score"),
+                "nearestPreset": {
+                    "preset_id": nearest["preset_id"],
+                    "name": nearest["name"],
+                    "starting_price_text": nearest["starting_price_text"],
+                },
+                "feeling": feeling,
+                "timings": steps,
+            }
         preset = matched_info["preset"]
         sealed_formula = preset.get("sealed_formula") or {}
         ings = sealed_formula.get("ingredients") or []
@@ -1296,6 +1382,24 @@ def op_pipeline(p: dict[str, Any]) -> dict[str, Any]:
     # ── 默认启用 preset_match：24D 精准匹配 12 支预制成品香（保留 dynamic_solve 可切回） ──
     if ENGINE_MODE == "preset_match":
         matched_info = match_preset_scent(feeling, text=text)
+        if matched_info.get("match_status") == "UNMATCHED_DEVELOPING":
+            nearest = matched_info["nearest_preset"]
+            steps["match_ms"] = 2
+            steps["total_ms"] = round((time.perf_counter() - t0) * 1000)
+            return {
+                "ok": True,
+                "engine_mode": "preset_match",
+                "matchStatus": "UNMATCHED_DEVELOPING",
+                "reason": matched_info.get("reason"),
+                "score": matched_info.get("score"),
+                "nearestPreset": {
+                    "preset_id": nearest["preset_id"],
+                    "name": nearest["name"],
+                    "starting_price_text": nearest["starting_price_text"],
+                },
+                "feeling": feeling,
+                "timings": steps,
+            }
         preset = matched_info["preset"]
         sealed_formula = preset.get("sealed_formula") or {}
         ings = sealed_formula.get("ingredients") or []

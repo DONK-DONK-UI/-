@@ -273,10 +273,43 @@ export const PRESET_SCENTS_PUBLIC: PresetScentPublic[] = [
 
 const BAND_SCORE: Record<string, number> = { LOW: 0.15, MEDIUM: 0.5, HIGH: 0.85, UNKNOWN: 0.5 };
 
+const PRESET_KEYWORDS: Record<string, string[]> = {
+  'PRESET-01': ['白茶', '清欢', '白毫', '银针'],
+  'PRESET-02': ['海盐', '柑橘', '海风', '佛手柑', '青橘'],
+  'PRESET-03': ['白桃', '乌龙', '蜜桃'],
+  'PRESET-04': ['桂花', '金桂', '小院'],
+  'PRESET-05': ['松林', '雨后', '雪松', '松木'],
+  'PRESET-06': ['白衬衫', '皂感', '棉麻', '洗衣'],
+  'PRESET-07': ['壁炉', '冬夜', '琥珀', '烟熏'],
+  'PRESET-08': ['玫瑰', '微醺', '香槟'],
+  'PRESET-09': ['檀木', '焚香', '乳香', '禅'],
+  'PRESET-10': ['旧书店', '皮革', '书页', '广藿'],
+  'PRESET-11': ['星夜', '冷杉', '龙涎', '银河'],
+  'PRESET-12': ['咖啡', '沉香', '乌木'],
+};
+
+const NICHE_UNCOVERED_KEYWORDS = [
+  '榴莲', '烤红薯', '红薯', '中药', '艾草', '机油', '汽油', '爆米花',
+  '奶茶', '奶油蛋糕', '蛋糕', '割草机', '臭豆腐', '螺蛳粉', '香菜', '火锅',
+];
+
+export type PresetMatchResult =
+  | {
+      matchStatus: 'MATCHED';
+      preset: PresetScentPublic;
+      score: number;
+    }
+  | {
+      matchStatus: 'UNMATCHED_DEVELOPING';
+      nearestPreset: PresetScentPublic;
+      score: number;
+      reason: string;
+    };
+
 export function matchPresetByFeeling(
   feeling: Record<string, string>,
   text = '',
-): { preset: PresetScentPublic; score: number } {
+): PresetMatchResult {
   const lowSweet =
     String(feeling.sweetness ?? 'UNKNOWN').toUpperCase() === 'LOW'
     || /(不要甜|不甜|低甜|别太甜|无甜)/.test(text);
@@ -285,6 +318,12 @@ export function matchPresetByFeeling(
     : PRESET_SCENTS_PUBLIC;
   const pool = candidates.length ? candidates : PRESET_SCENTS_PUBLIC;
   const dims = Object.keys(PRESET_SCENTS_PUBLIC[0].feeling_24d);
+
+  // 1. 关键词直击（未触发极小众关键词时）
+  const hitNiche = NICHE_UNCOVERED_KEYWORDS.find((k) => text.includes(k));
+  const keywordHit = !hitNiche
+    ? pool.find((p) => (PRESET_KEYWORDS[p.preset_id] ?? []).some((kw) => text.includes(kw)))
+    : undefined;
 
   const scored = pool.map((p) => {
     let dot = 0; let na = 0; let nb = 0;
@@ -304,5 +343,19 @@ export function matchPresetByFeeling(
       break;
     }
   }
-  return { preset: best.preset, score: Number(best.score.toFixed(4)) };
+
+  if (keywordHit) {
+    return { matchStatus: 'MATCHED', preset: keywordHit, score: Number(Math.max(best.score, 0.92).toFixed(4)) };
+  }
+
+  if (hitNiche || best.score < 0.58) {
+    return {
+      matchStatus: 'UNMATCHED_DEVELOPING',
+      nearestPreset: best.preset,
+      score: Number(best.score.toFixed(4)),
+      reason: hitNiche ? `检测到暂无对应成品香的小众灵感「${hitNiche}」` : '当前 12 支成品香匹配度低于阈值 0.58',
+    };
+  }
+
+  return { matchStatus: 'MATCHED', preset: best.preset, score: Number(best.score.toFixed(4)) };
 }

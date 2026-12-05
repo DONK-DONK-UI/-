@@ -118,6 +118,17 @@ interface AdminAssetItem {
   createdAt: string;
 }
 
+interface ScentWishItem {
+  id: string;
+  wishCode: string;
+  promptText: string;
+  expectedDirections: string[];
+  budgetTier: string;
+  contact: string;
+  nearestPresetName?: string | null;
+  createdAt: string;
+}
+
 type BatchSizeKey = '10ml' | '30ml' | '50ml';
 const BATCH_SIZES: BatchSizeKey[] = ['10ml', '30ml', '50ml'];
 
@@ -154,6 +165,8 @@ export function AppAdminPage() {
   /** 作品下料单速查列表（便于无订单时也能直接核对任意作品的下料表与 SOP）。 */
   const [adminAssets, setAdminAssets] = useState<AdminAssetItem[]>([]);
   const [showAssetsLab, setShowAssetsLab] = useState(false);
+  const [scentWishes, setScentWishes] = useState<ScentWishItem[]>([]);
+  const [showWishPool, setShowWishPool] = useState(false);
   /** 发货表单：存 orderId → {carrier, tracking}。 */
   const [shipForm, setShipForm] = useState<Record<string, { carrier: string; tracking: string }>>({});
 
@@ -205,6 +218,14 @@ export function AppAdminPage() {
         .then((ad) => {
           if (ad && Array.isArray(ad.assets)) {
             setAdminAssets(ad.assets as AdminAssetItem[]);
+          }
+        })
+        .catch(() => {});
+      fetch('/api/admin/scent-wishes', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((wd) => {
+          if (wd && Array.isArray(wd.wishes)) {
+            setScentWishes(wd.wishes as ScentWishItem[]);
           }
         })
         .catch(() => {});
@@ -366,7 +387,48 @@ export function AppAdminPage() {
             <FlaskConical size={15} />
             {showAssetsLab ? '收起作品下料单速查' : `作品下料单速查（${adminAssets.length}）`}
           </button>
+          <button
+            type="button"
+            className="adm-survey-link"
+            onClick={() => setShowWishPool((v) => !v)}
+          >
+            <Sparkles size={15} />
+            {showWishPool ? '收起新香许愿池' : `新香许愿池（${scentWishes.length}）`}
+          </button>
         </div>
+
+        {showWishPool && (
+          <section className="adm-lab-panel">
+            <div className="adm-lab-panel__head">
+              <strong>新香许愿池（暂无对应成品香的顾客真实需求）</strong>
+              <small>按时间倒序展示，便于团队优先研发/采购下一批新香型</small>
+            </div>
+            {scentWishes.length === 0 ? (
+              <p className="adm-empty" style={{ margin: '12px 0' }}>暂无顾客许愿记录</p>
+            ) : (
+              <ul className="adm-lab-list">
+                {scentWishes.map((w) => (
+                  <li key={w.id} className="adm-lab-item">
+                    <div className="adm-lab-item__row">
+                      <div>
+                        <strong className="font-mono">{w.wishCode}</strong>
+                        <small style={{ marginLeft: 8, color: '#68706A' }}>{fmt(w.createdAt)}</small>
+                      </div>
+                      {w.budgetTier && <span className="adm-batch-fallback-tag">{w.budgetTier}</span>}
+                    </div>
+                    <p style={{ margin: '6px 0 4px', fontSize: 13.5, color: '#18362B', fontWeight: 500 }}>
+                      “{w.promptText}”
+                    </p>
+                    <p style={{ margin: 0, fontSize: 12, color: '#4A544E' }}>
+                      方向：{w.expectedDirections?.length ? w.expectedDirections.join(' · ') : '未选'}
+                      {w.contact ? ` ｜ 通知：${w.contact}` : ''}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
 
         {showAssetsLab && (
           <section className="adm-lab-panel">

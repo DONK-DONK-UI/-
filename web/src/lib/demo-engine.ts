@@ -12,7 +12,7 @@ import {
   DIMENSIONS, DIM_CN, GROUPS, type Band, type Dimension, type Evidence, type Feeling24D,
 } from './dimensions';
 import { scoreText, type LexHit } from './scent-lexicon';
-import { matchPresetByFeeling } from './preset-scents';
+import { matchPresetByFeeling, type PresetMatchResult } from './preset-scents';
 
 export interface DemoPhoto { base64: string; note?: string; name?: string }
 export interface DemoInput {
@@ -386,14 +386,15 @@ export async function demoCompose(input: DemoInput): Promise<Work> {
   const sourceText = [input.text.trim(), ...input.photos.map((p, i) => (p.note?.trim() ? `第 ${i + 1} 张照片：${p.note.trim()}` : ''))]
     .filter(Boolean).join('\n') || null;
 
-  const matched = matchPresetByFeeling(f, input.text);
+  const matchedRes: PresetMatchResult = matchPresetByFeeling(f, input.text);
+  const matchedPreset = matchedRes.matchStatus === 'MATCHED' ? matchedRes.preset : matchedRes.nearestPreset;
   return {
     id: `demo_${Date.now().toString(36)}${code.toLowerCase()}`,
-    name: `${name} · ${matched.preset.name}`,
+    name: `${name} · ${matchedPreset.name}`,
     tagline,
     description,
     cover,
-    certificateId: `DEMO-${matched.preset.preset_id}-${code}`,
+    certificateId: `DEMO-${matchedPreset.preset_id}-${code}`,
     fingerprint: `${seed.toString(16).padStart(8, '0')}${hash(name).toString(16).padStart(8, '0')}`,
     feelingProfile: [],
     interpretation,
@@ -406,7 +407,7 @@ export async function demoCompose(input: DemoInput): Promise<Work> {
     inputSources: a.inputSources,
     materialRoles,
     structureSummary,
-    evidence_refs: matched.preset.evidence_refs,
+    evidence_refs: matchedPreset.evidence_refs,
     evidenceStatus: 'DEMO',
   };
 }

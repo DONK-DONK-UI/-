@@ -19,11 +19,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  ArrowUpRight, Camera, ChevronDown, ClipboardList, Compass, Eye, Loader2, Paperclip, PenLine,
-  Sparkles, UserRound, Users, X,
+  ArrowUpRight, Building2, Camera, ChevronDown, ClipboardList, Compass, Eye, Loader2, Paperclip, PenLine,
+  Sparkles, UserRound, X,
 } from 'lucide-react';
 
 import { AppShell } from '../components/AppShell';
+import { ScentWishModal } from '../components/ScentWishModal';
+import { matchPresetByFeeling, type PresetScentPublic } from '../lib/preset-scents';
 import { ModeHint, ModeSwitch, type ScentMode, type ModeDef } from '../components/ModeSwitch';
 import { Generating } from '../components/v2/Generating';
 import { isDemo } from '../lib/demo-mode';
@@ -227,6 +229,8 @@ export function MakePage() {
   /** 全屏过场：调香时出现 */
   const [gen, setGen] = useState<null | { words: string[]; hold: boolean }>(null);
   const demoWorkRef = useRef<Work | null>(null);
+  /** 企业气味 IP 定制说明 */
+  const [brandSheetOpen, setBrandSheetOpen] = useState(false);
   /** 问卷带入的显式设定 */
   const [quiz, setQuiz] = useState<{ explicit: Record<string, string>; name: string; summary: string } | null>(null);
   /** 预览后的逐维修正 */
@@ -237,6 +241,7 @@ export function MakePage() {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewBusy, setPreviewBusy] = useState(false);
   const [fixing, setFixing] = useState<Dimension | null>(null);
+  const [wishModal, setWishModal] = useState<{ promptText: string; nearestPreset: PresetScentPublic } | null>(null);
 
   // 进入创作页时允许保存；结束设备会话或明确退出账号后会立即禁止旧组件回写。
   useEffect(() => { resumeDraftWrites(); }, []);
@@ -492,7 +497,23 @@ export function MakePage() {
   const finishDemo = () => {
     const go = () => {
       const w = demoWorkRef.current;
-      if (w) { navigate(`/app/asset/${w.id}`, { state: { fresh: true } }); return; }
+      if (w) {
+        const check = matchPresetByFeeling(
+          (w.feeling24D ?? {}) as Record<string, string>,
+          w.sourceText ?? text,
+        );
+        if (check.matchStatus === 'UNMATCHED_DEVELOPING') {
+          setGen(null);
+          setBusy(false);
+          setWishModal({
+            promptText: (w.sourceText ?? text).trim(),
+            nearestPreset: check.nearestPreset,
+          });
+          return;
+        }
+        navigate(`/app/asset/${w.id}`, { state: { fresh: true } });
+        return;
+      }
       window.setTimeout(go, 120);
     };
     go();
@@ -885,8 +906,6 @@ export function MakePage() {
         />
       )}
       {/* V3.1：6 套高辨识度氛围色板多层 opacity 平滑过渡 + 大范围光晕 + 水滴扩散波纹 */}
-      <div className="make-desktop-grid">
-      <div className="make-desktop-left">
       <section
         className="make-v12-hero make-v2-hero-card"
         style={{ borderColor: aura.palette.borderColor }}
@@ -1010,20 +1029,21 @@ export function MakePage() {
         <h1>把生活线索，酿成<em style={{ color: aura.stroke }}>专属气味</em></h1>
         <p>照片、文字与片刻感受，皆可成香。</p>
 
-        {/* 模式切换重新嵌回 Hero 底部磨砂轨，省出首屏高度 */}
-        <div className="make-v2-hero-card__modes">
-          <ModeSwitch
-            modes={MODES}
-            value={mode}
-            onChange={(m) => {
-              if (m === mode) return;
-              setSlide(m === 'active' ? 'right' : 'left');
-              setMode(m);
-              setError('');
-            }}
-          />
-        </div>
       </section>
+
+      {/* 被动式 / 主动式：两种输入方式，出口是同一条链路。嗅觉问卷在右上角。 */}
+      <div className="v3-switch">
+        <ModeSwitch
+          modes={MODES}
+          value={mode}
+          onChange={(m) => {
+            if (m === mode) return;
+            setSlide(m === 'active' ? 'right' : 'left');
+            setMode(m);
+            setError('');
+          }}
+        />
+      </div>
 
       <ModeHint text={MODES.find((m) => m.id === mode)!.hint} />
       {draftHint && (
@@ -1055,17 +1075,6 @@ export function MakePage() {
         {mode === 'passive' ? (
           <>
             <div className="make-v12-composer">
-              <button
-                type="button"
-                className="make-quiz-bar"
-                onClick={() => void persistDraft(draftRef.current).then(() => navigate('/app/quiz'))}
-              >
-                <span>
-                  <ClipboardList size={14} />
-                  {quiz ? '已同步 15 题嗅觉 DNA（点击重测）' : '测测嗅觉 DNA · 15 题'}
-                </span>
-                <em>{quiz ? '已就绪 →' : '可选，帮 AI 更懂你 →'}</em>
-              </button>
               <section className="make-head">
                 <h2>你想把什么变成香？</h2>
               </section>
@@ -1260,12 +1269,10 @@ export function MakePage() {
           />
         )}
 
-        {!priceReady && <p className="make-notice" role="status">价格尚未从服务端确认，暂时不能开始调香。可刷新页面重试，不会使用默认金额。</p>}
+        {!priceReady && !demo && <p className="make-notice" role="status">价格尚未从服务端确认，暂时不能开始调香。可刷新页面重试，不会使用默认金额。</p>}
         {notice && <p className="make-notice">{notice}</p>}
         {error && <p className="app-error" style={{ whiteSpace: 'pre-line' }}>{error}</p>}
-      </div>
 
-      <div className="make-desktop-right">
         {/* V3：横向滑动「精选气味灵感橱窗」（点击一键填入当前模式并联动 Hero 氛围） */}
         <section className="make-showcase" aria-label="精选气味灵感橱窗">
           <div className="make-showcase__head">
@@ -1296,7 +1303,7 @@ export function MakePage() {
         </section>
 
         {/* 首屏下方：双联卡承接「个人气味 IP」与「企业气味 IP」 */}
-        <section className="make-ip-grid" aria-label="个人气味 IP 与共同创作">
+        <section className="make-ip-grid" aria-label="气味 IP 服务">
           <button
             type="button"
             className="make-ip-card make-ip-card--personal"
@@ -1313,25 +1320,24 @@ export function MakePage() {
             <p>沉淀你的专属气味档案</p>
           </button>
 
-          {/* 产品定义 V1.0：企业气味 IP 不在 MVP 范围；这里换成共享复配配方（共同创作）。 */}
+          {/* 企业气味 IP：咨询入口（共同创作入口在「我的 · 气味轨迹」里） */}
           <button
             type="button"
             className="make-ip-card make-ip-card--brand"
-            onClick={() => navigate('/app/shared')}
+            onClick={() => setBrandSheetOpen(true)}
+            aria-haspopup="dialog"
           >
             <div className="make-ip-card__top">
-              <span className="make-ip-card__eyebrow">TOGETHER</span>
+              <span className="make-ip-card__eyebrow">BRAND IP</span>
               <ArrowUpRight size={15} className="make-ip-card__arrow" aria-hidden="true" />
             </div>
             <div className="make-ip-card__title">
-              <Users size={15} aria-hidden="true" />
-              <strong>共同创作</strong>
+              <Building2 size={15} aria-hidden="true" />
+              <strong>企业气味 IP</strong>
             </div>
-            <p>和家人、朋友各留一段感觉，合成一支共同拥有的香</p>
+            <p>空间与品牌的定制嗅觉名片</p>
           </button>
         </section>
-      </div>
-      </div>
 
         {/* 底部入口：作品示例 / 价格与交付 / 资料说明 / 帮助 */}
         <nav className="make-links" aria-label="说明入口">
@@ -1403,6 +1409,53 @@ export function MakePage() {
           onQuick={() => quickValue(sheet)}
         />
       )}
+      {brandSheetOpen && (
+        <div
+          className="sheet-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="企业气味 IP 定制说明"
+          onClick={() => setBrandSheetOpen(false)}
+        >
+          <div className="sheet make-brand-sheet v3-brand" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet__handle" aria-hidden="true" />
+            <div className="v3-brand__hero">
+              <span className="v3-brand__glyph" aria-hidden="true">企</span>
+              <div>
+                <span className="v3-brand__en">SUNSHINE · BRAND SCENT IP</span>
+                <h2>企业气味 IP 定制</h2>
+                <p>把品牌基因、空间气质与文化符号，转译成一份可以被记住的嗅觉资产。</p>
+              </div>
+              <button type="button" className="picker__close v3-brand__close" onClick={() => setBrandSheetOpen(false)} aria-label="关闭">
+                <X size={18} />
+              </button>
+            </div>
+            <div className="v3-brand__scenes">
+              {[
+                ['商业空间', '门店 · 展厅 · 酒店大堂扩香'],
+                ['品牌礼赠', '联名伴手礼 · 会员礼盒'],
+                ['活动现场', '发布会 · 快闪 · 艺术展'],
+                ['香型档案', '专属香型与版本记录'],
+              ].map(([t, d]) => (
+                <div key={t} className="v3-brand__scene"><strong>{t}</strong><small>{d}</small></div>
+              ))}
+            </div>
+            <ol className="v3-brand__flow" aria-label="定制流程">
+              {['品牌气味诊断', '24 维感觉画像建档', '专属配方打样', '空间与礼赠落地'].map((t, i) => (
+                <li key={t}><i>{['壹', '贰', '叁', '肆'][i]}</i><span>{t}</span></li>
+              ))}
+            </ol>
+            <p className="v3-brand__note">企业定制按项目单独沟通，暂不在 App 内下单。</p>
+            <button
+              type="button"
+              className="app-btn app-btn--primary app-btn--block"
+              onClick={() => { setBrandSheetOpen(false); setInfoOpen('help'); window.setTimeout(() => document.querySelector('.make-info')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }}
+            >
+              联系商务与客服咨询
+            </button>
+          </div>
+        </div>
+      )}
       {previewOpen && preview && (
         <div className="sheet-backdrop" role="dialog" aria-modal="true" aria-label="感觉画像预览" onClick={() => setPreviewOpen(false)}>
           <div className="sheet ss-preview" onClick={(e) => e.stopPropagation()}>
@@ -1465,6 +1518,17 @@ export function MakePage() {
           }}
           onReset={() => { setOverrides((o) => { const n = { ...o }; delete n[fixing]; return n; }); setFixing(null); }}
           onClose={() => setFixing(null)}
+        />
+      )}
+      {wishModal && (
+        <ScentWishModal
+          initialPrompt={wishModal.promptText}
+          nearestPreset={wishModal.nearestPreset}
+          onClose={() => setWishModal(null)}
+          onOpenNearest={(preset) => {
+            setWishModal(null);
+            navigate('/app/market', { state: { openPresetId: preset.preset_id } });
+          }}
         />
       )}
     </AppShell>
