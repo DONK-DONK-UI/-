@@ -163,11 +163,11 @@ export function buildReverseReading(
 ): ReverseReading | null {
   const profile = parseAstroWuxing(birthday);
   if (!profile) return null;
-  const signalsText = scentSignals.filter(Boolean).slice(0, 3).join('、') || '克制而通透的呼吸感';
+  const signalsText = scentSignals.filter(Boolean).slice(0, 3).join('、') || '克制、清透、留白';
   const workTitle = scentName ? `「${scentName}」` : '这支香';
   return {
-    headline: `它不是在复刻你平时的习惯，而是在替你补足当下空出来的那一角。`,
-    body: `${profile.zodiac.name}本就带着「${profile.zodiac.keywords}」的底色，${profile.zodiac.temperament}。但你这次投递的线索里，潜意识其实在寻找一种平衡——你的本命气场偏「${profile.wuxing.primary}（${ELEMENT_SCENT_DIRECTION[profile.wuxing.primary]}）」，${profile.wuxing.balanceNote}因此${workTitle}把重心落在「${signalsText}」上，乍闻或许不像你常选的安全牌，却恰恰能接住你最近没有说出口的那份疲惫与留白。`,
+    headline: '它没照着你平时的安全牌调，而是替你留出了一点平时顾不上的余地。',
+    body: `写下这支手记时，我先看了你的底色：${profile.zodiac.name}偏「${profile.zodiac.keywords}」，${profile.zodiac.temperament}。按五行气场来看，你的主气落在「${profile.wuxing.primary}（${ELEMENT_SCENT_DIRECTION[profile.wuxing.primary]}）」，${profile.wuxing.balanceNote}所以${workTitle}没有往你常选的熟悉方向堆料，而是把重心轻轻压在「${signalsText}」上——第一口也许不像平时的你，却更适合放在桌边，替你接住这阵子没说出口的疲惫。`,
     scentDirection: `${profile.wuxing.balanceElement} · ${profile.wuxing.scentDirection}`,
     elementBadge: `${profile.zodiac.symbol} ${profile.sealText}`,
   };

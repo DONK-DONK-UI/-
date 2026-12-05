@@ -13,6 +13,7 @@ interface Recommendation {
   sourceSummary: string;
   notes: { top: string[]; heart: string[]; base: string[] };
   signals: string[];
+  evidence_refs?: string[];
   createdAt: string;
   formulaStatus: 'locked';
   visual: { imageKey: string };
@@ -47,6 +48,14 @@ export function ScentResultPage() {
     </section>
     <section className="result-story"><span>THE SCENT</span><p>{recommendation.story}</p><div className="result-signals-v2">{recommendation.signals.map((signal) => <em key={signal}>{signal}</em>)}</div></section>
     <section className="result-structure"><div className="result-section-title"><span>01</span><div><small>SCENT STRUCTURE</small><h2>气味如何展开</h2></div></div><div className="result-notes-v2"><div><span>前调</span><strong>{recommendation.notes.top.join(' · ')}</strong></div><div><span>中调</span><strong>{recommendation.notes.heart.join(' · ')}</strong></div><div><span>后调</span><strong>{recommendation.notes.base.join(' · ')}</strong></div></div></section>
+    {recommendation.evidence_refs && recommendation.evidence_refs.length > 0 && (
+      <section className="result-story">
+        <span>WHY THIS SCENT · 香调依据</span>
+        <ul className="ss-evidence-refs">
+          {recommendation.evidence_refs.map((ref, idx) => <li key={idx}>{ref}</li>)}
+        </ul>
+      </section>
+    )}
     <AstroReverseCard scentName={recommendation.name} scentSignals={recommendation.signals} />
     <section className="result-formula result-formula--locked"><div className="result-formula__locked"><span>02</span><div><small>FORMULA IS LOCKED</small><h2>完整配方已锁定</h2><p>名称、原料与比例会在订单人工核款并放行后解锁，不在气味结果页展示。</p></div><LockKeyhole size={22} /></div></section>
     <section className="result-origin"><span>本次线索</span><p>{recommendation.sourceSummary}</p><small>{recommendation.generation.label} · 当前为配方预售体验结果</small></section>
