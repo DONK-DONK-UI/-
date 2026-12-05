@@ -25,6 +25,7 @@ import {
 
 import { AppShell } from '../components/AppShell';
 import { ModeHint, ModeSwitch, type ScentMode, type ModeDef } from '../components/ModeSwitch';
+import { resolveGenMood, type GenMood } from '../lib/gen-mood';
 import { Generating } from '../components/v2/Generating';
 import { isDemo } from '../lib/demo-mode';
 import { demoCompose, demoPreview, rememberDemoWork, type DemoInput } from '../lib/demo-engine';
@@ -225,7 +226,7 @@ export function MakePage() {
   /** 演示模式：不登录、不付款、不调用模型，在本机生成作品 */
   const demo = isDemo();
   /** 全屏过场：调香时出现 */
-  const [gen, setGen] = useState<null | { words: string[]; hold: boolean }>(null);
+  const [gen, setGen] = useState<null | { words: string[]; hold: boolean; mood: GenMood }>(null);
   const demoWorkRef = useRef<Work | null>(null);
   /** 企业气味 IP 定制说明 */
   const [brandSheetOpen, setBrandSheetOpen] = useState(false);
@@ -474,8 +475,11 @@ export function MakePage() {
   };
 
   /** 过场里飘向中心的词：从你写的内容里读到的。 */
+  const genSource = () => [mode === 'active' ? composeActiveText(active) : text, ...(mode === 'active' ? [] : Object.values(photoNotes))].join('，');
+  /** 过场这一次的颜色：按你写下的内容（没有可读的词时跟随顶部氛围色 / 照片主色） */
+  const genMood = () => resolveGenMood(genSource(), { key: aura.palette.key, fromPhoto: aura.fromPhoto, glowRgb: aura.glowRgb });
   const genWords = () => {
-    const src = [mode === 'active' ? composeActiveText(active) : text, ...Object.values(photoNotes)].join('，');
+    const src = genSource();
     const words = pickWords(src, 6);
     if (words.length < 3 && quiz) words.push(...Object.keys(quiz.explicit).filter((d) => quiz.explicit[d] === 'HIGH').map((d) => DIM_CN[d as Dimension]).slice(0, 3 - words.length));
     if (words.length < 3 && attachments.some((a) => a.base64)) words.push('照片里的光');
@@ -486,7 +490,7 @@ export function MakePage() {
     if (gen || !canSubmit) return;
     setError('');
     demoWorkRef.current = null;
-    setGen({ words: genWords(), hold: false });
+    setGen({ words: genWords(), hold: false, mood: genMood() });
     void demoCompose(demoInput(true)).then((w) => { rememberDemoWork(w); demoWorkRef.current = w; })
       .catch(() => { setGen(null); setError('演示生成失败，请换一段内容再试。'); });
   };
@@ -542,7 +546,7 @@ export function MakePage() {
     }
     submittingRef.current = true;
     setBusy(true); setError('');
-    setGen({ words: genWords(), hold: true });
+    setGen({ words: genWords(), hold: true, mood: genMood() });
     try {
       const reservation = await reserveMakeRequest(user.id);
       if (!reservation.created) {
@@ -879,6 +883,7 @@ export function MakePage() {
       {gen && (
         <Generating
           words={gen.words}
+          mood={gen.mood}
           hold={gen.hold}
           minMs={gen.hold ? 7200 : 5600}
           onDone={finishDemo}
@@ -886,6 +891,7 @@ export function MakePage() {
           foot={demo ? '演示模式 · 本机生成' : '请不要关闭页面，完成后需要你确认付款'}
         />
       )}
+      <div className="v4-make">
       {/* V3.1：6 套高辨识度氛围色板多层 opacity 平滑过渡 + 大范围光晕 + 水滴扩散波纹 */}
       <section
         className="make-v12-hero make-v2-hero-card"
@@ -1012,6 +1018,7 @@ export function MakePage() {
 
       </section>
 
+      <div className="v4-make__main">
       {/* 被动式 / 主动式：两种输入方式，出口是同一条链路。嗅觉问卷在右上角。 */}
       <div className="v3-switch">
         <ModeSwitch
@@ -1254,6 +1261,21 @@ export function MakePage() {
         {notice && <p className="make-notice">{notice}</p>}
         {error && <p className="app-error" style={{ whiteSpace: 'pre-line' }}>{error}</p>}
 
+      </div>
+
+      {/* 电脑端：创作台下方的三步说明（手机端不显示，避免拉长首屏） */}
+      <ol className="v4-steps" aria-label="调香三步">
+        {[
+          ['01', '投递生活线索', '一段文字、几张照片，或右上角的嗅觉问卷'],
+          ['02', '解译 24 维感觉画像', '每个感觉都写明依据，不对可以先修正'],
+          ['03', '生成专属气味作品', '名字、气味描述与封存的执行级配方'],
+        ].map(([n, t, d]) => (
+          <li key={n}><i>{n}</i><strong>{t}</strong><small>{d}</small></li>
+        ))}
+      </ol>
+      </div>
+
+      <aside className="v4-make__aside" aria-label="灵感与服务">
         {/* V3：横向滑动「精选气味灵感橱窗」（点击一键填入当前模式并联动 Hero 氛围） */}
         <section className="make-showcase" aria-label="精选气味灵感橱窗">
           <div className="make-showcase__head">
@@ -1366,7 +1388,7 @@ export function MakePage() {
             )}
           </section>
         )}
-
+      </aside>
       </div>
 
       {sheet && (

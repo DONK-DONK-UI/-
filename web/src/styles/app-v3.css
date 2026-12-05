@@ -20,9 +20,9 @@
   padding: 24px 22px calc(24px + env(safe-area-inset-bottom));
   color: var(--v3-cream);
   background:
-    radial-gradient(120% 70% at 50% 28%, rgba(200, 164, 93, 0.16) 0%, rgba(200, 164, 93, 0) 55%),
-    radial-gradient(90% 60% at 50% 110%, rgba(64, 112, 88, 0.45) 0%, rgba(64, 112, 88, 0) 70%),
-    linear-gradient(180deg, #1B3D30 0%, var(--v3-forest) 45%, var(--v3-forest-deep) 100%);
+    radial-gradient(120% 70% at 50% 28%, rgba(var(--gen-accent-rgb, 200, 164, 93), 0.16) 0%, rgba(var(--gen-accent-rgb, 200, 164, 93), 0) 55%),
+    radial-gradient(90% 60% at 50% 110%, rgba(var(--gen-haze, 64, 112, 88), 0.45) 0%, rgba(var(--gen-haze, 64, 112, 88), 0) 70%),
+    linear-gradient(180deg, var(--gen-bg1, #1B3D30) 0%, var(--gen-bg2, var(--v3-forest)) 45%, var(--gen-bg3, var(--v3-forest-deep)) 100%);
   animation: gen-in 520ms cubic-bezier(.2, .7, .2, 1) both;
   overflow: hidden;
 }
@@ -34,7 +34,7 @@
 .gen__stars i {
   position: absolute; border-radius: 50%;
   background: var(--v3-gold-hi);
-  box-shadow: 0 0 6px rgba(233, 211, 161, 0.8);
+  box-shadow: 0 0 6px rgba(var(--gen-hi-rgb, 233, 211, 161), 0.8);
   animation: gen-twinkle 3s ease-in-out infinite;
 }
 @keyframes gen-twinkle { 0%, 100% { opacity: .12; transform: scale(.7); } 50% { opacity: .9; transform: scale(1); } }
@@ -50,22 +50,22 @@
 }
 @keyframes gen-draw { to { stroke-dashoffset: 0; } }
 .gen__ring2 { fill: none; stroke: rgba(247, 243, 236, 0.18); stroke-width: 1; stroke-dasharray: 2 6; transform-origin: 120px 120px; animation: gen-spin 24s linear infinite; }
-.gen__ellipse { fill: none; stroke: rgba(200, 164, 93, 0.32); stroke-width: .8; transform-origin: 120px 120px; animation: gen-tilt 9s ease-in-out infinite; }
+.gen__ellipse { fill: none; stroke: rgba(var(--gen-accent-rgb, 200, 164, 93), 0.32); stroke-width: .8; transform-origin: 120px 120px; animation: gen-tilt 9s ease-in-out infinite; }
 @keyframes gen-spin { to { transform: rotate(360deg); } }
 @keyframes gen-tilt { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(14deg); } }
 .gen__dot { fill: rgba(247, 243, 236, 0.2); animation: gen-lit 600ms ease-out forwards; }
 @keyframes gen-lit {
   0% { fill: rgba(247, 243, 236, 0.2); }
-  40% { fill: #FFF6DE; filter: drop-shadow(0 0 6px rgba(233, 211, 161, 1)); }
-  100% { fill: var(--v3-gold-hi); filter: drop-shadow(0 0 3px rgba(233, 211, 161, .7)); }
+  40% { fill: #FFF6DE; filter: drop-shadow(0 0 6px rgba(var(--gen-hi-rgb, 233, 211, 161), 1)); }
+  100% { fill: var(--v3-gold-hi); filter: drop-shadow(0 0 3px rgba(var(--gen-hi-rgb, 233, 211, 161), .7)); }
 }
-.gen.is-bloom .gen__ring { stroke-width: 2; filter: drop-shadow(0 0 10px rgba(233, 211, 161, .9)); transition: all .4s; }
+.gen.is-bloom .gen__ring { stroke-width: 2; filter: drop-shadow(0 0 10px rgba(var(--gen-hi-rgb, 233, 211, 161), .9)); transition: all .4s; }
 
 .gen__logo {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: 92px; height: 92px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(circle, rgba(200, 164, 93, 0.28) 0%, rgba(200, 164, 93, 0) 70%);
+  background: radial-gradient(circle, rgba(var(--gen-accent-rgb, 200, 164, 93), 0.28) 0%, rgba(var(--gen-accent-rgb, 200, 164, 93), 0) 70%);
   animation: gen-breathe 2.4s ease-in-out infinite;
 }
 @keyframes gen-breathe { 0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: .88; } 50% { transform: translate(-50%, -50%) scale(1.07); opacity: 1; } }
@@ -74,8 +74,8 @@
   position: absolute; left: 50%; top: 50%;
   padding: 3px 10px; border-radius: 999px;
   font: 500 13px/1.5 var(--v3-serif); letter-spacing: .12em; white-space: nowrap;
-  color: var(--v3-gold-hi); border: 1px solid rgba(200, 164, 93, 0.45);
-  background: rgba(15, 36, 28, 0.55);
+  color: var(--v3-gold-hi); border: 1px solid rgba(var(--gen-accent-rgb, 200, 164, 93), 0.45);
+  background: color-mix(in srgb, var(--gen-bg3, #0F241C) 60%, transparent);
   opacity: 0;
   animation: gen-word 2.6s cubic-bezier(.3, .6, .2, 1) forwards;
 }
@@ -101,7 +101,7 @@
   transition: background .4s, border-color .4s, color .4s;
 }
 .gen__step.is-doing .gen__badge { border-color: var(--v3-gold); color: var(--v3-gold-hi); animation: gen-pulse 1.4s ease-in-out infinite; }
-@keyframes gen-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(200, 164, 93, .5); } 50% { box-shadow: 0 0 0 6px rgba(200, 164, 93, 0); } }
+@keyframes gen-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(var(--gen-accent-rgb, 200, 164, 93), .5); } 50% { box-shadow: 0 0 0 6px rgba(var(--gen-accent-rgb, 200, 164, 93), 0); } }
 .gen__step.is-done .gen__badge { background: var(--v3-gold); border-color: var(--v3-gold); color: var(--v3-forest-deep); }
 .gen__foot { margin: 20px 0 0; font-size: 11.5px; letter-spacing: .1em; opacity: .55; }
 
@@ -236,7 +236,7 @@
 
 /* 主动式说明条与切换器对齐 */
 .v3-switch + .mode-hint { margin: 8px calc(var(--sf-gutter, 16px) + 4px) 0; font-size: 12.5px; }
-.gen__hide { margin-top: 14px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(200, 164, 93, .5); background: transparent; color: var(--v3-gold-hi); font-size: 12.5px; letter-spacing: .06em; cursor: pointer; animation: v3-fade .5s ease both; }
+.gen__hide { margin-top: 14px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(var(--gen-accent-rgb, 200, 164, 93), .5); background: transparent; color: var(--v3-gold-hi); font-size: 12.5px; letter-spacing: .06em; cursor: pointer; animation: v3-fade .5s ease both; }
 
 /* ── 企业气味 IP 定制说明（V3 视觉） ─────────────────────── */
 .v3-brand { padding-top: 10px; }
@@ -293,3 +293,119 @@
 .me-passport__seal-row { row-gap: 6px; }
 .me-passport__motto { flex-basis: 100%; }
 .auth-quota-badge { letter-spacing: .02em; }
+
+/* ── 过场「这一次的颜色」：底色与粒子随调香描述变化（问卷过场不传 mood，保持原样） ── */
+.gen { transition: background 600ms ease; }
+.gen__mood {
+  display: inline-flex; align-items: center; gap: 7px; margin: 0 0 10px; padding: 3px 11px;
+  border-radius: 999px; border: 1px solid rgba(var(--gen-accent-rgb, 200, 164, 93), .4);
+  font-size: 11.5px; letter-spacing: .14em; color: var(--v3-gold-hi);
+  background: rgba(255, 255, 255, .04); animation: v3-fade .6s ease .2s both;
+}
+.gen__mood i { width: 7px; height: 7px; border-radius: 50%; background: var(--v3-gold); box-shadow: 0 0 8px var(--v3-gold); }
+.gen__fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.gen__fx i { position: absolute; top: 0; display: block; will-change: transform, opacity; animation-iteration-count: infinite; animation-timing-function: linear; }
+
+/* 雨：斜雨丝 */
+.gen__fx--rain i {
+  top: -40px; width: 1px; height: calc(18px + var(--s) * 26px);
+  background: linear-gradient(180deg, rgba(var(--gen-hi-rgb), 0), rgba(var(--gen-hi-rgb), .55));
+  transform: rotate(12deg); opacity: calc(.25 + var(--d) * .4);
+  animation-name: gen-rain; animation-duration: calc(.7s + var(--d) * .8s);
+}
+@keyframes gen-rain { to { transform: translate(-22vh, 112vh) rotate(12deg); } }
+
+/* 海：上升的气泡 */
+.gen__fx--bubbles i {
+  top: auto; bottom: -24px; width: calc(5px + var(--s) * 10px); height: calc(5px + var(--s) * 10px); border-radius: 50%;
+  border: 1px solid rgba(var(--gen-hi-rgb), .5); background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, .35), transparent 60%);
+  animation-name: gen-rise; animation-duration: calc(7s + var(--d) * 6s); animation-timing-function: ease-in;
+}
+@keyframes gen-rise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: .8; }
+  50% { transform: translate(calc(var(--drift) * 24px), -55vh); }
+  100% { transform: translate(calc(var(--drift) * -18px), -112vh); opacity: 0; }
+}
+
+/* 暖 / 黄昏：上升的微光 */
+.gen__fx--embers i {
+  top: auto; bottom: -10px; width: calc(2px + var(--s) * 3.5px); height: calc(2px + var(--s) * 3.5px); border-radius: 50%;
+  background: var(--v3-gold-hi); box-shadow: 0 0 8px 2px rgba(var(--gen-accent-rgb), .7);
+  animation-name: gen-ember; animation-duration: calc(6s + var(--d) * 6s); animation-timing-function: ease-out;
+}
+@keyframes gen-ember {
+  0% { transform: translate(0, 0) scale(1); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(calc(var(--drift) * 60px), -90vh) scale(.4); opacity: 0; }
+}
+
+/* 花：飘落的花瓣 */
+.gen__fx--petals i {
+  top: -20px; width: calc(7px + var(--s) * 7px); height: calc(5px + var(--s) * 4px);
+  border-radius: 80% 0 80% 0; background: linear-gradient(135deg, var(--v3-gold-hi), var(--v3-gold));
+  opacity: .75; animation-name: gen-petal; animation-duration: calc(8s + var(--d) * 6s); animation-timing-function: ease-in-out;
+}
+@keyframes gen-petal {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: .8; }
+  50% { transform: translate(calc(var(--drift) * 70px), 52vh) rotate(200deg); }
+  100% { transform: translate(calc(var(--drift) * -40px), 110vh) rotate(420deg); opacity: .2; }
+}
+
+/* 雪：慢慢落下 */
+.gen__fx--snow i {
+  top: -10px; width: calc(2px + var(--s) * 4px); height: calc(2px + var(--s) * 4px); border-radius: 50%;
+  background: #fff; opacity: calc(.4 + var(--d) * .5); filter: blur(calc(var(--s) * .6px));
+  animation-name: gen-snow; animation-duration: calc(9s + var(--d) * 8s);
+}
+@keyframes gen-snow {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(calc(var(--drift) * 40px), 52vh); }
+  100% { transform: translate(calc(var(--drift) * -20px), 108vh); }
+}
+
+/* 林间：萤火 */
+.gen__fx--fireflies i {
+  top: calc(20% + var(--d) * 70%); width: 3px; height: 3px; border-radius: 50%;
+  background: var(--v3-gold-hi); box-shadow: 0 0 10px 3px rgba(var(--gen-accent-rgb), .6);
+  animation-name: gen-firefly; animation-duration: calc(5s + var(--s) * 5s); animation-timing-function: ease-in-out;
+}
+@keyframes gen-firefly {
+  0%, 100% { transform: translate(0, 0); opacity: 0; }
+  30% { opacity: .9; }
+  50% { transform: translate(calc(var(--drift) * 40px), -30px); opacity: .3; }
+  70% { opacity: .9; }
+}
+
+/* 晴光 / 木质：光束里的浮尘 */
+.gen__fx--motes::before {
+  content: ''; position: absolute; top: -20%; left: 8%; width: 46%; height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(var(--gen-hi-rgb), .07), transparent);
+  transform: rotate(-22deg); animation: gen-beam 7s ease-in-out infinite;
+}
+@keyframes gen-beam { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+.gen__fx--motes i {
+  top: calc(10% + var(--d) * 80%); width: calc(1.5px + var(--s) * 2.5px); height: calc(1.5px + var(--s) * 2.5px); border-radius: 50%;
+  background: var(--v3-gold-hi); opacity: .5;
+  animation-name: gen-mote; animation-duration: calc(10s + var(--s) * 8s); animation-timing-function: ease-in-out;
+}
+@keyframes gen-mote {
+  0%, 100% { transform: translate(0, 0); opacity: .15; }
+  50% { transform: translate(calc(var(--drift) * 50px), -40px); opacity: .8; }
+}
+
+/* 夜：偶尔划过的流星 */
+.gen__fx--stars i { display: none; }
+.gen__fx--stars i:nth-child(-n+3) {
+  display: block; top: calc(5% + var(--d) * 30%); width: 90px; height: 1px;
+  background: linear-gradient(90deg, rgba(var(--gen-hi-rgb), .9), transparent);
+  transform: rotate(-24deg); opacity: 0;
+  animation-name: gen-shoot; animation-duration: calc(5s + var(--s) * 4s); animation-timing-function: ease-out;
+}
+@keyframes gen-shoot {
+  0%, 70% { transform: translate(0, 0) rotate(-24deg); opacity: 0; }
+  74% { opacity: 1; }
+  100% { transform: translate(-260px, 120px) rotate(-24deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .gen__fx { display: none; } }

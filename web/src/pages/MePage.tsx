@@ -279,6 +279,7 @@ export function MePage() {
   return (
     <AppShell title="我的" quiz={{}}>
       <div className="me-page-v5">
+        <div className="v4-me-side">
         {/* 1. 顶部重头戏：深林绿黑金「个人气味 IP 护照卡」 */}
         <section className="me-passport" aria-label="个人气味 IP 护照卡">
           <span className="me-passport__glow" aria-hidden="true" />
@@ -410,6 +411,9 @@ export function MePage() {
           </button>
         </section>
 
+        </div>
+
+        <div className="v4-me-main">
         {/* 2. 三栏暖宣纸圆角胶囊分段器 */}
         <nav className="me-tabbar me-tabbar--pill" role="tablist" aria-label="我的">
           {ME_TABS.map((t) => (
@@ -670,6 +674,7 @@ export function MePage() {
             </button>
           </section>
         )}
+        </div>
       </div>
 
       {editing && (
@@ -960,9 +965,9 @@ function DemoMe() {
   const avg = averageFeeling(works.map((w) => w.feeling24D));
   return (
     <AppShell title="我的" quiz={{}}>
-      <div className="v3-reveal">
-        <p className="v3-demo-stamp">演示模式 · 作品只保存在这台设备上</p>
-        <section className="ss-card">
+      <div className="v3-reveal v4-me">
+        <p className="v3-demo-stamp v4-me__stamp">演示模式 · 作品只保存在这台设备上</p>
+        <section className="ss-card v4-me__side">
           <h3>我的气味轨迹</h3>
           {avg ? (
             <>
@@ -972,17 +977,17 @@ function DemoMe() {
           ) : <p className="ss-lead">还没有作品。去调一支，轨迹会从第一件作品开始。</p>}
           <GrowthLadder growth={computeGrowthProfile({ hasBirthday: false, worksCount: works.length, confirmedOrdersCount: 0, hasSurvey: false })} />
         </section>
-        <div style={{ display: 'grid', gap: 12, margin: '12px var(--sf-gutter, 16px) 0' }}>
-          {works.map((w) => (
-            <WorkCard
-              key={w.id}
-              work={{ ...w, feelings: w.interpretation?.feelings?.slice(0, 3) }}
-              onOpen={() => navigate(`/app/asset/${w.id}`)}
-            />
-          ))}
-        </div>
-        <div style={{ margin: '16px var(--sf-gutter, 16px)' }}>
-          <button type="button" className="app-btn app-btn--primary app-btn--block" onClick={() => navigate('/app/make')}>
+        <div className="v4-me__main">
+          <div className="v4-me__works">
+            {works.map((w) => (
+              <WorkCard
+                key={w.id}
+                work={{ ...w, feelings: w.interpretation?.feelings?.slice(0, 3) }}
+                onOpen={() => navigate(`/app/asset/${w.id}`)}
+              />
+            ))}
+          </div>
+          <button type="button" className="app-btn app-btn--primary app-btn--block v4-me__cta" onClick={() => navigate('/app/make')}>
             再调一支
           </button>
         </div>

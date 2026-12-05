@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
 
 import { Logo } from '../Logo';
+import type { GenMood } from '../../lib/gen-mood';
 
 export interface GenStep { t: string; d: string }
 
@@ -34,9 +35,21 @@ const STARS = Array.from({ length: 46 }, (_, i) => {
   return { left: `${(r(1) * 100).toFixed(2)}%`, top: `${(r(2) * 100).toFixed(2)}%`, size: 1 + r(3) * 2.2, delay: `${(r(4) * 4).toFixed(2)}s`, dur: `${(2.4 + r(5) * 3).toFixed(2)}s` };
 });
 
+/** 粒子：每种心情一套，位置固定伪随机 */
+const PARTICLES = Array.from({ length: 28 }, (_, i) => {
+  const r = (k: number) => ((Math.sin(i * 53.7 + k * 7.31) + 1) / 2);
+  return { x: r(1) * 100, s: r(2), d: r(3), delay: -r(4) * 12, drift: (r(5) - 0.5) * 2 };
+});
+
+function hexRgb(hex: string): string {
+  const h = hex.replace('#', '');
+  const n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h, 16);
+  return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+}
+
 export function Generating({
   steps = MAKE_STEPS, title = '正在把感觉转换成气味', eyebrow = 'FEELING → MATERIAL → STRUCTURE → FORMULA',
-  words = [], minMs = 5200, hold = false, onDone, foot, onHide,
+  words = [], minMs = 5200, hold = false, onDone, foot, onHide, mood,
 }: {
   steps?: GenStep[];
   title?: string;
@@ -48,6 +61,8 @@ export function Generating({
   foot?: string;
   /** hold 时等得较久，可以收起过场、在后台继续 */
   onHide?: () => void;
+  /** 这一次的颜色（按你写的内容选）；不传就是默认森林绿 + 金 */
+  mood?: GenMood;
 }) {
   const [step, setStep] = useState(0);
   const [bloom, setBloom] = useState(false);
@@ -83,8 +98,39 @@ export function Generating({
     return { w, x: Math.cos(a) * 118, y: Math.sin(a) * 112, delay: 300 + i * 420 };
   });
 
+  const moodStyle = mood ? {
+    ['--v3-gold' as string]: mood.accent,
+    ['--v3-gold-hi' as string]: mood.accentHi,
+    ['--gen-accent-rgb' as string]: hexRgb(mood.accent),
+    ['--gen-hi-rgb' as string]: hexRgb(mood.accentHi),
+    ['--gen-bg1' as string]: mood.bg[0],
+    ['--gen-bg2' as string]: mood.bg[1],
+    ['--gen-bg3' as string]: mood.bg[2],
+    ['--gen-haze' as string]: mood.haze,
+  } : undefined;
+
   return (
-    <div className={`gen ${bloom ? 'is-bloom' : ''}`} role="status" aria-live="polite" aria-label={title}>
+    <div
+      className={`gen ${bloom ? 'is-bloom' : ''} ${mood ? `gen--${mood.key}` : ''}`}
+      style={moodStyle}
+      role="status" aria-live="polite" aria-label={title}
+    >
+      {mood && (
+        <div className={`gen__fx gen__fx--${mood.particle}`} aria-hidden="true">
+          {PARTICLES.slice(0, mood.particle === 'rain' ? 28 : 18).map((p, i) => (
+            <i
+              key={i}
+              style={{
+                left: `${p.x.toFixed(2)}%`,
+                ['--s' as string]: p.s.toFixed(3),
+                ['--d' as string]: p.d.toFixed(3),
+                ['--drift' as string]: p.drift.toFixed(3),
+                animationDelay: `${p.delay.toFixed(2)}s`,
+              }}
+            />
+          ))}
+        </div>
+      )}
       <div className="gen__stars" aria-hidden="true">
         {STARS.map((s, i) => (
           <i key={i} style={{ left: s.left, top: s.top, width: s.size, height: s.size, animationDelay: s.delay, animationDuration: s.dur }} />
@@ -109,6 +155,9 @@ export function Generating({
             >{f.w}</span>
           ))}
         </div>
+        {mood && (
+          <p className="gen__mood"><i aria-hidden="true" />这一次的颜色 · {mood.label}</p>
+        )}
         <p className="gen__eyebrow">{eyebrow}</p>
         <h2 className="gen__title">{title}</h2>
         <ol className="gen__steps">
