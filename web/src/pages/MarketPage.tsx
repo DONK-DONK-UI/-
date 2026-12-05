@@ -12,6 +12,9 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Sparkles, X } from 'lucide-react';
 
 import { AppShell } from '../components/AppShell';
+import { AstroReverseCard } from '../components/AstroReverseCard';
+import { FeelingRadar } from '../components/v2/ScentReport';
+import { rememberDemoWork } from '../lib/demo-engine';
 import type { AuraKey } from '../lib/scent-aura';
 import { PRESET_SCENTS_PUBLIC, type NoteCategory, type PresetScentPublic } from '../lib/preset-scents';
 
@@ -349,6 +352,7 @@ export function MarketPage() {
   const [selectedSpec, setSelectedSpec] = useState<string>('');
   const [voucherOpen, setVoucherOpen] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [savedWorkId, setSavedWorkId] = useState<string>('');
 
   const openSpecimen = (work: PresetScentPublic) => {
     const specs = Object.keys(work.price_tiers);
@@ -357,6 +361,38 @@ export function MarketPage() {
     setSelectedSpec(defaultSpec);
     setVoucherOpen(false);
     setCopiedCode(false);
+    setSavedWorkId('');
+  };
+
+  const savePresetToMyWorks = (work: PresetScentPublic, spec: string) => {
+    const price = work.price_tiers[spec] ?? 0;
+    const workId = `demo_preset_${work.preset_id.toLowerCase()}_${Date.now().toString(36)}`;
+    const nowIso = new Date().toISOString();
+    rememberDemoWork({
+      id: workId,
+      name: `${work.name}（${spec}）`,
+      tagline: `${work.preset_id} · ${work.badge} · ¥${price}`,
+      description: work.story,
+      cover: '/assets/covers/cover-01.svg',
+      certificateId: `${work.preset_id}-${spec}`,
+      fingerprint: `PRESET-${work.preset_id}`,
+      feelingProfile: [],
+      interpretation: {
+        feelings: work.moods,
+        quote: '',
+        source: `来自气味市集「${work.name}」${spec}（¥${price}）`,
+        translation: work.evidence_refs.join('；'),
+        generatedBy: 'template',
+      },
+      sourceText: `${work.name} · ${work.notes_pyramid.top}`,
+      createdAt: nowIso,
+      isOwner: true,
+      feeling24D: work.feeling_24d,
+      evidence_refs: work.evidence_refs,
+      evidenceStatus: 'PRESET',
+    });
+    setSavedWorkId(workId);
+    setVoucherOpen(true);
   };
 
   const specSubtitle = (spec: string) => {
@@ -618,7 +654,15 @@ export function MarketPage() {
               </div>
             </div>
 
-            {/* 气味参数与场景档案 */}
+            {/* 3. 24D 气味感觉雷达图 + 气味参数与场景档案 */}
+            <div className="market-radar-card" aria-label="24 维气味感觉画像">
+              <div className="market-radar-card__head">
+                <span>SCENT PORTRAIT · 24 维气味画像</span>
+                <small>{selectedWork.scent_family}</small>
+              </div>
+              <FeelingRadar feeling={selectedWork.feeling_24d} size={210} label={`${selectedWork.name} 24 维气味画像`} />
+            </div>
+
             <div className="market-param-card" aria-label="气味参数与场景档案">
               <div className="market-param-grid">
                 <div className="market-param-item">
@@ -640,24 +684,54 @@ export function MarketPage() {
               </div>
             </div>
 
+            {/* 4. 星座与五行契合解读 */}
+            <AstroReverseCard
+              scentName={selectedWork.name}
+              scentSignals={selectedWork.moods}
+            />
+
+            {/* 5. 香调映射依据（evidence_refs） */}
+            {selectedWork.evidence_refs.length > 0 && (
+              <div className="market-evidence-card" aria-label="香调映射依据">
+                <span>SCENT BASIS · 香调映射依据</span>
+                <ul className="ss-evidence-refs">
+                  {selectedWork.evidence_refs.map((ref, idx) => (
+                    <li key={idx}>{ref}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             {voucherOpen && (
               <div className="market-voucher-card" role="status">
-                <span className="market-voucher-card__eyebrow">取香 / 下单凭证</span>
+                <span className="market-voucher-card__eyebrow">取香 / 下单凭证（已收录至我的作品）</span>
                 <h4>
                   {selectedWork.preset_id} · {selectedWork.name} · {selectedSpec}（¥{selectedWork.price_tiers[selectedSpec]}）
                 </h4>
                 <p>线下摆摊直接出示此编号即可 30 秒现场装瓶；线上购买可截图发给客服确认制作。</p>
-                <button
-                  type="button"
-                  className="market-voucher-card__copy"
-                  onClick={() => {
-                    const txt = `${selectedWork.preset_id} ${selectedWork.name} ${selectedSpec} ¥${selectedWork.price_tiers[selectedSpec]}`;
-                    void navigator.clipboard?.writeText(txt).catch(() => {});
-                    setCopiedCode(true);
-                  }}
-                >
-                  {copiedCode ? '已复制选香编号 ✓' : '复制选香编号'}
-                </button>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="market-voucher-card__copy"
+                    onClick={() => {
+                      const txt = `${selectedWork.preset_id} ${selectedWork.name} ${selectedSpec} ¥${selectedWork.price_tiers[selectedSpec]}`;
+                      void navigator.clipboard?.writeText(txt).catch(() => {});
+                      setCopiedCode(true);
+                    }}
+                  >
+                    {copiedCode ? '已复制选香编号 ✓' : '复制选香编号'}
+                  </button>
+                  <button
+                    type="button"
+                    className="market-voucher-card__copy"
+                    onClick={() => {
+                      setSelectedWork(null);
+                      navigate(savedWorkId ? `/app/asset/${savedWorkId}` : '/app/me');
+                    }}
+                  >
+                    前往我的作品查看完整档案 →
+                  </button>
+                </div>
               </div>
             )}
 
@@ -665,7 +739,7 @@ export function MarketPage() {
               <button
                 type="button"
                 className="app-btn app-btn--primary app-btn--block"
-                onClick={() => setVoucherOpen(true)}
+                onClick={() => savePresetToMyWorks(selectedWork, selectedSpec)}
               >
                 选定这款香 · ¥{selectedWork.price_tiers[selectedSpec] ?? ''} <ArrowRight size={16} />
               </button>

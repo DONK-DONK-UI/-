@@ -2531,3 +2531,35 @@
   text-align: center;
   width: 100%;
 }
+
+
+/* Phase 10: 市集完整作品档案抽屉（雷达图 / 依据 / 宽屏拉高） */
+.market-detail-sheet {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.market-radar-card,
+.market-evidence-card {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #F7F9F7;
+  border: 1px solid rgba(24, 54, 43, 0.08);
+}
+.market-radar-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.market-radar-card__head span,
+.market-evidence-card > span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #A88240;
+}
+.market-radar-card__head small {
+  font-size: 11.5px;
+  color: #68706A;
+}
