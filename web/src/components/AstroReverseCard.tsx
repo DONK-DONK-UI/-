@@ -69,7 +69,7 @@ export function AstroReverseCard({ scentName, scentSignals }: AstroReverseCardPr
               <p className="astro-reverse-card__eyebrow">ASTRO &amp; WUXING · 补气场解读</p>
               <h3>填一下你的出生日期，马上听听气场的另一面</h3>
               <p className="astro-reverse-card__hint">
-                仅用于推算你的星座与五行香调补位方向，不涉及命理预测。
+                仅用于推算星座与五行的意象解读，不参与调香，也不涉及命理预测。
               </p>
               <div className="astro-reverse-card__picker">
                 <input

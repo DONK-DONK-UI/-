@@ -135,6 +135,9 @@ export function validateBirthday(raw) {
     if (dt.getUTCFullYear() !== year || dt.getUTCMonth() !== month - 1 || dt.getUTCDate() !== day) {
         return { ok: false, error: "生日日期不存在，请检查月份和日期" };
     }
+    if (dt.getTime() > Date.now() + 24 * 60 * 60 * 1000) {
+        return { ok: false, error: "生日不能晚于今天" };
+    }
     return { ok: true, value };
 }
 /** 获取每日注册名额上限（默认 5，可用环境变量 DAILY_REGISTER_LIMIT 覆盖）。 */

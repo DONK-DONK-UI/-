@@ -45,7 +45,7 @@ function averageFeeling(list: Array<Feeling24D | null | undefined>): Feeling24D 
 import { AppShell, AppLoading } from '../components/AppShell';
 import { WorkCard } from '../components/WorkCard';
 import { useAuth, type UserProfile } from '../lib/auth';
-import { computeGrowthProfile, parseAstroWuxing } from '../lib/astro-wuxing';
+import { GROWTH_LEVELS, computeGrowthProfile, parseAstroWuxing, type GrowthStatus } from '../lib/astro-wuxing';
 import { isDemo } from '../lib/demo-mode';
 import { listDemoWorks } from '../lib/demo-engine';
 
@@ -79,12 +79,11 @@ interface Order {
 
 type OrderTab = 'UNPAID' | 'PAID' | 'REVIEW';
 
-/** 四个大标签：作品 / 气味轨迹 / 订单 / 账户。 */
-type MeTab = 'WORKS' | 'TRAJECTORY' | 'ORDERS' | 'ACCOUNT';
+/** 三个大标签。 */
+type MeTab = 'WORKS' | 'ORDERS' | 'ACCOUNT';
 
 const ME_TABS: Array<{ id: MeTab; label: string }> = [
   { id: 'WORKS', label: '我的作品' },
-  { id: 'TRAJECTORY', label: '气味轨迹' },
   { id: 'ORDERS', label: '我的订单' },
   { id: 'ACCOUNT', label: '账户与资料' },
 ];
@@ -141,9 +140,12 @@ export function MePage() {
     if (!user) return;
     loadAssets();
     loadOrders();
-    fetch('/api/survey/status', { cache: 'no-store' })
+    // 问卷按「IP + 设备」去重：带上问卷页用的同一个设备标识，字段名是 answered
+    let surveyDevice = '';
+    try { surveyDevice = localStorage.getItem('sunshine_survey_device') ?? ''; } catch { /* 私密模式 */ }
+    fetch(`/api/survey/status?device=${encodeURIComponent(surveyDevice)}`, { cache: 'no-store' })
       .then((r) => r.json())
-      .then((d) => setHasSurvey(Boolean(d?.submitted)))
+      .then((d) => setHasSurvey(Boolean(d?.answered)))
       .catch(() => setHasSurvey(false));
     fetch('/api/shared', { cache: 'no-store' })
       .then((r) => r.json()).then((d) => setShared(d.projects ?? [])).catch(() => setShared([]));
@@ -275,8 +277,9 @@ export function MePage() {
   const passportCode = user.uid ? `NO. ${user.uid}` : 'NO. SP-0001';
 
   return (
-    <AppShell title="我的">
+    <AppShell title="我的" quiz={{}}>
       <div className="me-page-v5">
+        <div className="v4-me-side">
         {/* 1. 顶部重头戏：深林绿黑金「个人气味 IP 护照卡」 */}
         <section className="me-passport" aria-label="个人气味 IP 护照卡">
           <span className="me-passport__glow" aria-hidden="true" />
@@ -377,9 +380,41 @@ export function MePage() {
           </div>
         </section>
 
-        {/* 右侧主内容区（电脑宽屏与左侧护照卡组成双栏） */}
-        <div className="me-desktop-right">
-        {/* 2. 四栏暗金圆角胶囊分段器 */}
+        {/* V2：个人气味 IP —— 轨迹（单人作品）+ 解锁条件（共享配方），规则待确认 */}
+        <section className="ss-card" aria-label="个人气味 IP">
+          <div className="ss-row ss-row--between">
+            <h3>我的气味轨迹</h3>
+            <span className="ss-meta">{(assets ?? []).filter((a) => a.feeling24D).length} 件作品</span>
+          </div>
+          {trajectory ? (
+            <>
+              <FeelingRadar feeling={trajectory} size={200} label="所有作品的平均气味方向" />
+              {highDims(trajectory).length > 0 && (
+                <p className="ss-stat">你的作品反复出现：{highDims(trajectory).slice(0, 5).map((d) => DIM_CN[d]).join('、')}</p>
+              )}
+              <div className="ss-traj" aria-label="每件作品的气味方向">
+                {(assets ?? []).filter((a) => a.feeling24D).map((a) => (
+                  <button key={a.id} type="button" className="ss-traj__item" onClick={() => navigate(`/app/asset/${a.id}`)}>
+                    <FeelingRadar feeling={a.feeling24D} size={120} label={a.name} />
+                    <strong>{a.name}</strong>
+                    <small>{fmtDay(a.createdAt)}</small>
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p>留下第一件作品后，这里会画出你偏好的气味方向，并随作品增多慢慢成形。</p>
+          )}
+          <GrowthLadder growth={growth} />
+          <button type="button" className="app-btn app-btn--ghost app-btn--block" style={{ marginTop: 12 }} onClick={() => navigate('/app/shared')}>
+            <Users size={15} /> 共同创作{shared && shared.length ? ` · ${shared.length} 个进行中/已完成` : ''}
+          </button>
+        </section>
+
+        </div>
+
+        <div className="v4-me-main">
+        {/* 2. 三栏暖宣纸圆角胶囊分段器 */}
         <nav className="me-tabbar me-tabbar--pill" role="tablist" aria-label="我的">
           {ME_TABS.map((t) => (
             <button
@@ -396,48 +431,6 @@ export function MePage() {
         </nav>
 
         {notice && <p className="me-notice">{notice}</p>}
-
-        {/* ── ② 气味轨迹与共同创作（收进独立 Tab，不再堵在护照卡与作品之间） ── */}
-        {meTab === 'TRAJECTORY' && (
-          <section className="me-panel">
-            <div className="ss-card" aria-label="个人气味 IP">
-              <div className="ss-row ss-row--between">
-                <h3>我的气味轨迹</h3>
-                <span className="ss-meta">{(assets ?? []).filter((a) => a.feeling24D).length} 件作品</span>
-              </div>
-              {trajectory ? (
-                <>
-                  <FeelingRadar feeling={trajectory} size={200} label="所有作品的平均气味方向" />
-                  {highDims(trajectory).length > 0 && (
-                    <p className="ss-stat">你的作品反复出现：{highDims(trajectory).slice(0, 5).map((d) => DIM_CN[d]).join('、')}</p>
-                  )}
-                  <div className="ss-traj" aria-label="每件作品的气味方向">
-                    {(assets ?? []).filter((a) => a.feeling24D).map((a) => (
-                      <button key={a.id} type="button" className="ss-traj__item" onClick={() => navigate(`/app/asset/${a.id}`)}>
-                        <FeelingRadar feeling={a.feeling24D} size={120} label={a.name} />
-                        <strong>{a.name}</strong>
-                        <small>{fmtDay(a.createdAt)}</small>
-                      </button>
-                    ))}
-                  </div>
-                </>
-              ) : (
-                <p>留下第一件作品后，这里会画出你偏好的气味方向，并随作品增多慢慢成形。</p>
-              )}
-              <ol className="ss-ip-steps">
-                <li className={`ss-ip-step ${worksCount > 0 ? 'is-done' : ''}`}><i>{worksCount > 0 ? '✓' : '1'}</i>
-                  <span><b>留下个人作品</b> · 形成气味轨迹（已有 {worksCount} 件）</span></li>
-                <li className={`ss-ip-step ${countedShared > 0 ? 'is-done' : ''}`}><i>{countedShared > 0 ? '✓' : '2'}</i>
-                  <span><b>与他人共同创作并确认</b> · 至少 {DEMO_RULE.minParticipants} 人留下线索（{countedShared} / {DEMO_RULE.requiredShared}）</span></li>
-                <li className="ss-ip-step"><i><Lock size={11} /></i>
-                  <span><b>核心个人气味</b> · 解锁方式与是否开放核心配方，待产品确认</span></li>
-              </ol>
-              <button type="button" className="app-btn app-btn--ghost app-btn--block" style={{ marginTop: 12 }} onClick={() => navigate('/app/shared')}>
-                <Users size={15} /> 共同创作{shared && shared.length ? ` · ${shared.length} 个进行中/已完成` : ''}
-              </button>
-            </div>
-          </section>
-        )}
 
         {/* ── ① 我的作品 ── */}
         {meTab === 'WORKS' && (
@@ -972,9 +965,9 @@ function DemoMe() {
   const avg = averageFeeling(works.map((w) => w.feeling24D));
   return (
     <AppShell title="我的" quiz={{}}>
-      <div className="v3-reveal">
-        <p className="v3-demo-stamp">演示模式 · 作品只保存在这台设备上</p>
-        <section className="ss-card">
+      <div className="v3-reveal v4-me">
+        <p className="v3-demo-stamp v4-me__stamp">演示模式 · 作品只保存在这台设备上</p>
+        <section className="ss-card v4-me__side">
           <h3>我的气味轨迹</h3>
           {avg ? (
             <>
@@ -982,23 +975,53 @@ function DemoMe() {
               <p className="ss-lead">把这台设备上 {works.length} 件作品叠在一起：{highDims(avg).slice(0, 5).map((d) => DIM_CN[d]).join('、') || '还在形成中'}。</p>
             </>
           ) : <p className="ss-lead">还没有作品。去调一支，轨迹会从第一件作品开始。</p>}
-          <p className="ss-meta" style={{ marginTop: 8 }}>核心个人 IP：共同确认的共享配方 0 / {DEMO_RULE.requiredShared} <PendingBadge /></p>
+          <GrowthLadder growth={computeGrowthProfile({ hasBirthday: false, worksCount: works.length, confirmedOrdersCount: 0, hasSurvey: false })} />
         </section>
-        <div style={{ display: 'grid', gap: 12, margin: '12px var(--sf-gutter, 16px) 0' }}>
-          {works.map((w) => (
-            <WorkCard
-              key={w.id}
-              work={{ ...w, feelings: w.interpretation?.feelings?.slice(0, 3) }}
-              onOpen={() => navigate(`/app/asset/${w.id}`)}
-            />
-          ))}
-        </div>
-        <div style={{ margin: '16px var(--sf-gutter, 16px)' }}>
-          <button type="button" className="app-btn app-btn--primary app-btn--block" onClick={() => navigate('/app/make')}>
+        <div className="v4-me__main">
+          <div className="v4-me__works">
+            {works.map((w) => (
+              <WorkCard
+                key={w.id}
+                work={{ ...w, feelings: w.interpretation?.feelings?.slice(0, 3) }}
+                onOpen={() => navigate(`/app/asset/${w.id}`)}
+              />
+            ))}
+          </div>
+          <button type="button" className="app-btn app-btn--primary app-btn--block v4-me__cta" onClick={() => navigate('/app/make')}>
             再调一支
           </button>
         </div>
       </div>
     </AppShell>
+  );
+}
+
+/** 4 级个人气味 IP 成长阶梯（规则待产品确认）。 */
+function GrowthLadder({ growth }: { growth: GrowthStatus }) {
+  return (
+    <div className="v3-ladder" aria-label="个人气味 IP 成长等级">
+      <div className="v3-ladder__head">
+        <span>个人气味 IP · 成长等级</span>
+        <PendingBadge />
+      </div>
+      <ol>
+        {GROWTH_LEVELS.map((lv) => {
+          const state = growth.points >= lv.minPoints
+            ? (lv.level === growth.current.level ? 'is-current' : 'is-done')
+            : 'is-todo';
+          return (
+            <li key={lv.level} className={`v3-ladder__lv ${state}`}>
+              <i aria-hidden="true">{state === 'is-todo' ? <Lock size={11} /> : lv.level}</i>
+              <span>
+                <b>{lv.code} {lv.title}</b>
+                <small>{lv.perk}</small>
+              </span>
+              <em>{lv.minPoints} pt</em>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="v3-ladder__rule">成长值：填写生日 +15 · 每件作品 +25 · 每笔完成的订单 +60 · 参与调查问卷 +20</p>
+    </div>
   );
 }

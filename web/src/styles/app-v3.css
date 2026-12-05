@@ -20,9 +20,9 @@
   padding: 24px 22px calc(24px + env(safe-area-inset-bottom));
   color: var(--v3-cream);
   background:
-    radial-gradient(120% 70% at 50% 28%, rgba(200, 164, 93, 0.16) 0%, rgba(200, 164, 93, 0) 55%),
-    radial-gradient(90% 60% at 50% 110%, rgba(64, 112, 88, 0.45) 0%, rgba(64, 112, 88, 0) 70%),
-    linear-gradient(180deg, #1B3D30 0%, var(--v3-forest) 45%, var(--v3-forest-deep) 100%);
+    radial-gradient(120% 70% at var(--gen-gx, 50%) var(--gen-gy, 28%), rgba(var(--gen-accent-rgb, 200, 164, 93), 0.16) 0%, rgba(var(--gen-accent-rgb, 200, 164, 93), 0) 55%),
+    radial-gradient(90% 60% at 50% 110%, rgba(var(--gen-haze, 64, 112, 88), 0.45) 0%, rgba(var(--gen-haze, 64, 112, 88), 0) 70%),
+    linear-gradient(180deg, var(--gen-bg1, #1B3D30) 0%, var(--gen-bg2, var(--v3-forest)) 45%, var(--gen-bg3, var(--v3-forest-deep)) 100%);
   animation: gen-in 520ms cubic-bezier(.2, .7, .2, 1) both;
   overflow: hidden;
 }
@@ -34,7 +34,7 @@
 .gen__stars i {
   position: absolute; border-radius: 50%;
   background: var(--v3-gold-hi);
-  box-shadow: 0 0 6px rgba(233, 211, 161, 0.8);
+  box-shadow: 0 0 6px rgba(var(--gen-hi-rgb, 233, 211, 161), 0.8);
   animation: gen-twinkle 3s ease-in-out infinite;
 }
 @keyframes gen-twinkle { 0%, 100% { opacity: .12; transform: scale(.7); } 50% { opacity: .9; transform: scale(1); } }
@@ -50,22 +50,22 @@
 }
 @keyframes gen-draw { to { stroke-dashoffset: 0; } }
 .gen__ring2 { fill: none; stroke: rgba(247, 243, 236, 0.18); stroke-width: 1; stroke-dasharray: 2 6; transform-origin: 120px 120px; animation: gen-spin 24s linear infinite; }
-.gen__ellipse { fill: none; stroke: rgba(200, 164, 93, 0.32); stroke-width: .8; transform-origin: 120px 120px; animation: gen-tilt 9s ease-in-out infinite; }
+.gen__ellipse { fill: none; stroke: rgba(var(--gen-accent-rgb, 200, 164, 93), 0.32); stroke-width: .8; transform-origin: 120px 120px; animation: gen-tilt 9s ease-in-out infinite; }
 @keyframes gen-spin { to { transform: rotate(360deg); } }
 @keyframes gen-tilt { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(14deg); } }
 .gen__dot { fill: rgba(247, 243, 236, 0.2); animation: gen-lit 600ms ease-out forwards; }
 @keyframes gen-lit {
   0% { fill: rgba(247, 243, 236, 0.2); }
-  40% { fill: #FFF6DE; filter: drop-shadow(0 0 6px rgba(233, 211, 161, 1)); }
-  100% { fill: var(--v3-gold-hi); filter: drop-shadow(0 0 3px rgba(233, 211, 161, .7)); }
+  40% { fill: #FFF6DE; filter: drop-shadow(0 0 6px rgba(var(--gen-hi-rgb, 233, 211, 161), 1)); }
+  100% { fill: var(--v3-gold-hi); filter: drop-shadow(0 0 3px rgba(var(--gen-hi-rgb, 233, 211, 161), .7)); }
 }
-.gen.is-bloom .gen__ring { stroke-width: 2; filter: drop-shadow(0 0 10px rgba(233, 211, 161, .9)); transition: all .4s; }
+.gen.is-bloom .gen__ring { stroke-width: 2; filter: drop-shadow(0 0 10px rgba(var(--gen-hi-rgb, 233, 211, 161), .9)); transition: all .4s; }
 
 .gen__logo {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: 92px; height: 92px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(circle, rgba(200, 164, 93, 0.28) 0%, rgba(200, 164, 93, 0) 70%);
+  background: radial-gradient(circle, rgba(var(--gen-accent-rgb, 200, 164, 93), 0.28) 0%, rgba(var(--gen-accent-rgb, 200, 164, 93), 0) 70%);
   animation: gen-breathe 2.4s ease-in-out infinite;
 }
 @keyframes gen-breathe { 0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: .88; } 50% { transform: translate(-50%, -50%) scale(1.07); opacity: 1; } }
@@ -74,8 +74,8 @@
   position: absolute; left: 50%; top: 50%;
   padding: 3px 10px; border-radius: 999px;
   font: 500 13px/1.5 var(--v3-serif); letter-spacing: .12em; white-space: nowrap;
-  color: var(--v3-gold-hi); border: 1px solid rgba(200, 164, 93, 0.45);
-  background: rgba(15, 36, 28, 0.55);
+  color: var(--v3-gold-hi); border: 1px solid rgba(var(--gen-accent-rgb, 200, 164, 93), 0.45);
+  background: color-mix(in srgb, var(--gen-bg3, #0F241C) 60%, transparent);
   opacity: 0;
   animation: gen-word 2.6s cubic-bezier(.3, .6, .2, 1) forwards;
 }
@@ -101,7 +101,7 @@
   transition: background .4s, border-color .4s, color .4s;
 }
 .gen__step.is-doing .gen__badge { border-color: var(--v3-gold); color: var(--v3-gold-hi); animation: gen-pulse 1.4s ease-in-out infinite; }
-@keyframes gen-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(200, 164, 93, .5); } 50% { box-shadow: 0 0 0 6px rgba(200, 164, 93, 0); } }
+@keyframes gen-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(var(--gen-accent-rgb, 200, 164, 93), .5); } 50% { box-shadow: 0 0 0 6px rgba(var(--gen-accent-rgb, 200, 164, 93), 0); } }
 .gen__step.is-done .gen__badge { background: var(--v3-gold); border-color: var(--v3-gold); color: var(--v3-forest-deep); }
 .gen__foot { margin: 20px 0 0; font-size: 11.5px; letter-spacing: .1em; opacity: .55; }
 
@@ -236,4 +236,220 @@
 
 /* 主动式说明条与切换器对齐 */
 .v3-switch + .mode-hint { margin: 8px calc(var(--sf-gutter, 16px) + 4px) 0; font-size: 12.5px; }
-.gen__hide { margin-top: 14px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(200, 164, 93, .5); background: transparent; color: var(--v3-gold-hi); font-size: 12.5px; letter-spacing: .06em; cursor: pointer; animation: v3-fade .5s ease both; }
+.gen__hide { margin-top: 14px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(var(--gen-accent-rgb, 200, 164, 93), .5); background: transparent; color: var(--v3-gold-hi); font-size: 12.5px; letter-spacing: .06em; cursor: pointer; animation: v3-fade .5s ease both; }
+
+/* ── 企业气味 IP 定制说明（V3 视觉） ─────────────────────── */
+.v3-brand { padding-top: 10px; }
+.v3-brand__hero {
+  position: relative; display: flex; gap: 14px; align-items: flex-start;
+  margin: 4px 0 14px; padding: 18px 16px 18px; border-radius: 18px; color: var(--v3-cream); overflow: hidden;
+  background: radial-gradient(90% 80% at 85% 0%, rgba(200, 164, 93, .26), rgba(200, 164, 93, 0) 60%), linear-gradient(160deg, #1F4535, var(--v3-forest) 60%, var(--v3-forest-deep));
+  box-shadow: var(--sf-elev-dark);
+}
+.v3-brand__glyph {
+  flex: none; width: 58px; height: 58px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font: 600 30px/1 var(--v3-serif); color: var(--v3-gold-hi);
+  border: 1px solid rgba(200, 164, 93, .55); background: rgba(15, 36, 28, .45);
+}
+.v3-brand__en { display: block; font: 500 10px/1.6 var(--v3-latin); letter-spacing: .26em; color: var(--v3-gold); }
+.v3-brand__hero h2 { margin: 4px 0 6px; font: 500 21px/1.4 var(--v3-serif); letter-spacing: .1em; color: #FFFDF8; }
+.v3-brand__hero p { margin: 0; font-size: 13px; line-height: 1.75; color: rgba(247, 243, 236, .78); padding-right: 18px; }
+.v3-brand__close { position: absolute; right: 10px; top: 10px; color: var(--v3-cream); background: rgba(255, 255, 255, .1); }
+.v3-brand__scenes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.v3-brand__scene { padding: 11px 12px; border-radius: 14px; background: var(--sf-card); border: 1px solid var(--sf-line); }
+.v3-brand__scene strong { display: block; font: 500 14px/1.5 var(--v3-serif); color: var(--sf-ink-1); }
+.v3-brand__scene small { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.55; color: var(--sf-ink-3); }
+.v3-brand__flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+.v3-brand__flow li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 11.5px; line-height: 1.45; color: var(--sf-ink-2); }
+.v3-brand__flow li:not(:last-child)::after { content: ''; position: absolute; top: 15px; left: calc(50% + 18px); right: calc(-50% + 18px); height: 1px; background: linear-gradient(90deg, rgba(200, 164, 93, .7), rgba(200, 164, 93, .2)); }
+.v3-brand__flow i { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 500 13px/1 var(--v3-serif); font-style: normal; color: var(--sf-gold-text, #A88240); border: 1px solid rgba(200, 164, 93, .6); background: #FFFDF6; }
+.v3-brand__note { margin: 14px 0 10px; font-size: 12px; color: var(--sf-ink-3); text-align: center; }
+
+/* ── 个人气味 IP 成长阶梯 ─────────────────────────────── */
+.v3-ladder { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--sf-line-2); }
+.v3-ladder__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font: 500 13px/1.5 var(--v3-serif); color: var(--sf-ink-1); letter-spacing: .04em; }
+.v3-ladder ol { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.v3-ladder__lv { position: relative; display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: start; padding: 8px 0; }
+.v3-ladder__lv:not(:last-child)::before { content: ''; position: absolute; left: 12.5px; top: 32px; bottom: -6px; width: 1px; background: var(--sf-line-2); }
+.v3-ladder__lv.is-done:not(:last-child)::before { background: var(--v3-gold); }
+.v3-ladder__lv i { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 600 12px/1 var(--v3-latin); font-style: normal; border: 1px solid var(--sf-line-2); color: var(--sf-ink-4); background: #fff; }
+.v3-ladder__lv.is-done i { background: var(--v3-gold); border-color: var(--v3-gold); color: var(--v3-forest-deep); }
+.v3-ladder__lv.is-current i { background: var(--v3-forest); border-color: var(--v3-forest); color: var(--v3-gold-hi); box-shadow: 0 0 0 4px rgba(200, 164, 93, .22); }
+.v3-ladder__lv b { display: block; font-size: 13.5px; font-weight: 500; color: var(--sf-ink-1); }
+.v3-ladder__lv small { display: block; margin-top: 1px; font-size: 12px; line-height: 1.55; color: var(--sf-ink-3); }
+.v3-ladder__lv.is-todo b { color: var(--sf-ink-3); }
+.v3-ladder__lv em { font: 500 11px/26px var(--v3-latin); font-style: normal; letter-spacing: .06em; color: var(--sf-ink-4); }
+.v3-ladder__lv.is-current em { color: var(--sf-gold-text, #A88240); }
+.v3-ladder__rule { margin: 6px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--sf-ink-4); }
+
+/* ── 他们新增的部件：统一到 V3 字体与节奏 ─────────────────── */
+.astro-reverse-wrap { margin: 14px var(--sf-gutter, 16px) 0; }
+.astro-reverse-card__headline, .astro-sheet-preview strong { font-family: var(--v3-serif); letter-spacing: .04em; }
+.astro-reverse-card__eyebrow { font-family: var(--v3-latin); letter-spacing: .24em; }
+.astro-reverse-card { animation: v3-rise .45s cubic-bezier(.2, .7, .2, 1) both; }
+.me-passport__lv-badge { font-family: var(--v3-latin); letter-spacing: .08em; }
+.me-passport__name-row h1 { font-family: var(--v3-serif); letter-spacing: .08em; }
+.me-passport__seal-row { row-gap: 6px; }
+.me-passport__motto { flex-basis: 100%; }
+.auth-quota-badge { letter-spacing: .02em; }
+
+/* ── 过场「这一次的颜色」：底色与粒子随调香描述变化（问卷过场不传 mood，保持原样） ── */
+.gen { transition: background 600ms ease; }
+.gen__fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.gen__fx i { position: absolute; top: 0; display: block; will-change: transform, opacity; animation-iteration-count: infinite; animation-timing-function: linear; }
+
+/* 雨：斜雨丝 */
+.gen__fx--rain i {
+  top: -40px; width: 1px; height: calc(18px + var(--s) * 26px);
+  background: linear-gradient(180deg, rgba(var(--gen-hi-rgb), 0), rgba(var(--gen-hi-rgb), .55));
+  transform: rotate(12deg); opacity: calc(.25 + var(--d) * .4);
+  animation-name: gen-rain; animation-duration: calc(.7s + var(--d) * .8s);
+}
+@keyframes gen-rain { to { transform: translate(-22vh, 112vh) rotate(12deg); } }
+
+/* 海：上升的气泡 */
+.gen__fx--bubbles i {
+  top: auto; bottom: -24px; width: calc(5px + var(--s) * 10px); height: calc(5px + var(--s) * 10px); border-radius: 50%;
+  border: 1px solid rgba(var(--gen-hi-rgb), .5); background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, .35), transparent 60%);
+  animation-name: gen-rise; animation-duration: calc(7s + var(--d) * 6s); animation-timing-function: ease-in;
+}
+@keyframes gen-rise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: .8; }
+  50% { transform: translate(calc(var(--drift) * 24px), -55vh); }
+  100% { transform: translate(calc(var(--drift) * -18px), -112vh); opacity: 0; }
+}
+
+/* 暖 / 黄昏：上升的微光 */
+.gen__fx--embers i {
+  top: auto; bottom: -10px; width: calc(2px + var(--s) * 3.5px); height: calc(2px + var(--s) * 3.5px); border-radius: 50%;
+  background: var(--v3-gold-hi); box-shadow: 0 0 8px 2px rgba(var(--gen-accent-rgb), .7);
+  animation-name: gen-ember; animation-duration: calc(6s + var(--d) * 6s); animation-timing-function: ease-out;
+}
+@keyframes gen-ember {
+  0% { transform: translate(0, 0) scale(1); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(calc(var(--drift) * 60px), -90vh) scale(.4); opacity: 0; }
+}
+
+/* 花：飘落的花瓣 */
+.gen__fx--petals i {
+  top: -20px; width: calc(7px + var(--s) * 7px); height: calc(5px + var(--s) * 4px);
+  border-radius: 80% 0 80% 0; background: linear-gradient(135deg, var(--v3-gold-hi), var(--v3-gold));
+  opacity: .75; animation-name: gen-petal; animation-duration: calc(8s + var(--d) * 6s); animation-timing-function: ease-in-out;
+}
+@keyframes gen-petal {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: .8; }
+  50% { transform: translate(calc(var(--drift) * 70px), 52vh) rotate(200deg); }
+  100% { transform: translate(calc(var(--drift) * -40px), 110vh) rotate(420deg); opacity: .2; }
+}
+
+/* 雪：慢慢落下 */
+.gen__fx--snow i {
+  top: -10px; width: calc(2px + var(--s) * 4px); height: calc(2px + var(--s) * 4px); border-radius: 50%;
+  background: #fff; opacity: calc(.4 + var(--d) * .5); filter: blur(calc(var(--s) * .6px));
+  animation-name: gen-snow; animation-duration: calc(9s + var(--d) * 8s);
+}
+@keyframes gen-snow {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(calc(var(--drift) * 40px), 52vh); }
+  100% { transform: translate(calc(var(--drift) * -20px), 108vh); }
+}
+
+/* 林间：萤火 */
+.gen__fx--fireflies i {
+  top: calc(20% + var(--d) * 70%); width: 3px; height: 3px; border-radius: 50%;
+  background: var(--v3-gold-hi); box-shadow: 0 0 10px 3px rgba(var(--gen-accent-rgb), .6);
+  animation-name: gen-firefly; animation-duration: calc(5s + var(--s) * 5s); animation-timing-function: ease-in-out;
+}
+@keyframes gen-firefly {
+  0%, 100% { transform: translate(0, 0); opacity: 0; }
+  30% { opacity: .9; }
+  50% { transform: translate(calc(var(--drift) * 40px), -30px); opacity: .3; }
+  70% { opacity: .9; }
+}
+
+/* 晴光 / 木质：光束里的浮尘 */
+.gen__fx--motes::before {
+  content: ''; position: absolute; top: -20%; left: 8%; width: 46%; height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(var(--gen-hi-rgb), .07), transparent);
+  transform: rotate(-22deg); animation: gen-beam 7s ease-in-out infinite;
+}
+@keyframes gen-beam { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+.gen__fx--motes i {
+  top: calc(10% + var(--d) * 80%); width: calc(1.5px + var(--s) * 2.5px); height: calc(1.5px + var(--s) * 2.5px); border-radius: 50%;
+  background: var(--v3-gold-hi); opacity: .5;
+  animation-name: gen-mote; animation-duration: calc(10s + var(--s) * 8s); animation-timing-function: ease-in-out;
+}
+@keyframes gen-mote {
+  0%, 100% { transform: translate(0, 0); opacity: .15; }
+  50% { transform: translate(calc(var(--drift) * 50px), -40px); opacity: .8; }
+}
+
+/* 夜：偶尔划过的流星 */
+.gen__fx--stars i { display: none; }
+.gen__fx--stars i:nth-child(-n+3) {
+  display: block; top: calc(5% + var(--d) * 30%); width: 90px; height: 1px;
+  background: linear-gradient(90deg, rgba(var(--gen-hi-rgb), .9), transparent);
+  transform: rotate(-24deg); opacity: 0;
+  animation-name: gen-shoot; animation-duration: calc(5s + var(--s) * 4s); animation-timing-function: ease-out;
+}
+@keyframes gen-shoot {
+  0%, 70% { transform: translate(0, 0) rotate(-24deg); opacity: 0; }
+  74% { opacity: 1; }
+  100% { transform: translate(-260px, 120px) rotate(-24deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .gen__fx { display: none; } }
+
+/* ── 每种心情的舞台：形状、点缀与节奏各不相同 ── */
+.gen__ring--shape { transform: none; }
+.gen.has-mood .gen__ellipse { animation: none; transform: rotate(var(--gen-tilt, -18deg)); transition: transform 6s ease; }
+.gen__fx--soft { opacity: .45; }
+.gen-m { fill: none; stroke: rgba(var(--gen-hi-rgb, 233, 211, 161), .32); stroke-width: .9; transform-origin: 120px 120px; animation: v3-fade 1.2s ease both; }
+.gen-m--ripple circle { transform-origin: 120px 120px; animation: gen-ripple 3.3s ease-out infinite; opacity: 0; }
+@keyframes gen-ripple { 0% { transform: scale(.6); opacity: .7; } 100% { transform: scale(3.4); opacity: 0; } }
+.gen-m--waves path { stroke-width: 1.1; animation: gen-wave 4s linear infinite; }
+.gen-m--waves path + path { animation-duration: 6s; animation-direction: reverse; opacity: .6; }
+@keyframes gen-wave { to { transform: translateX(-60px); } }
+.gen-m--hearth circle { stroke: none; fill: rgba(var(--gen-accent-rgb), .12); transform-origin: 120px 120px; animation: gen-flicker 2.2s ease-in-out infinite; }
+.gen-m--hearth circle + circle { fill: rgba(var(--gen-hi-rgb), .1); animation-duration: 1.4s; }
+@keyframes gen-flicker { 0%, 100% { transform: scale(1); opacity: .8; } 35% { transform: scale(1.08); opacity: 1; } 60% { transform: scale(.96); opacity: .7; } }
+.gen-m--petals { animation: v3-fade 1.2s ease both, gen-spin 40s linear infinite; }
+.gen-m--petals ellipse { fill: rgba(var(--gen-accent-rgb), .06); }
+.gen-m--flake { animation: v3-fade 1.2s ease both, gen-spin 60s linear infinite; stroke-linecap: round; }
+.gen-m--night path { fill: rgba(var(--gen-hi-rgb), .5); stroke: none; filter: drop-shadow(0 0 6px rgba(var(--gen-hi-rgb), .6)); }
+.gen-m--night polyline { stroke-dasharray: 2 4; }
+.gen-m--dusk path { stroke: none; fill: rgba(var(--gen-accent-rgb), .22); animation: gen-sink 7s ease-in-out infinite alternate; }
+.gen-m--dusk line { stroke: rgba(var(--gen-hi-rgb), .4); }
+@keyframes gen-sink { to { transform: translateY(8px); opacity: .7; } }
+.gen-m--rays { stroke-width: 1.4; stroke-linecap: round; animation: v3-fade 1.2s ease both, gen-spin 30s linear infinite; }
+.gen-m--rings ellipse { animation: gen-breathe-ring 5s ease-in-out infinite; transform-origin: 120px 120px; }
+.gen-m--rings ellipse:nth-child(2) { animation-delay: .6s; }
+.gen-m--rings ellipse:nth-child(3) { animation-delay: 1.2s; }
+@keyframes gen-breathe-ring { 50% { transform: scale(1.04); opacity: .6; } }
+.gen-m--leaves path { stroke: rgba(var(--gen-hi-rgb), .4); animation: gen-sway 5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes gen-sway { from { rotate: -6deg; } to { rotate: 6deg; } }
+
+/* 同一种心情，不同描述：色相微偏、整圈起笔角度不同 */
+.gen.has-mood { filter: hue-rotate(var(--gen-hue, 0deg)); }
+.gen.has-mood .gen__orbit { transform: rotate(var(--gen-rot, 0deg)); }
+.gen.has-mood .gen__orbit .gen-m--night, .gen.has-mood .gen__orbit .gen-m--dusk, .gen.has-mood .gen__orbit .gen-m--waves { transform: rotate(calc(-1 * var(--gen-rot, 0deg))); }
+
+/* 浅色心情（晴光、初雪）：深色字与图形 */
+.gen.is-light { color: #23303A; }
+.gen.is-light .gen__title { color: #1B2630; }
+.gen.is-light .gen__eyebrow { color: var(--v3-gold); }
+.gen.is-light .gen__badge { border-color: rgba(35, 48, 58, .35); }
+.gen.is-light .gen__step.is-done .gen__badge { color: #fff; }
+.gen.is-light .gen__dot { fill: rgba(35, 48, 58, .16); }
+.gen.is-light .gen__ring2 { stroke: rgba(35, 48, 58, .2); }
+.gen.is-light .gen-m { stroke: rgba(var(--gen-accent-rgb), .45); }
+.gen.is-light .gen__stars i { background: var(--v3-gold); box-shadow: none; opacity: .5; }
+.gen.is-light .gen__word { background: rgba(255, 255, 255, .7); color: var(--v3-gold-hi); }
+.gen.is-light .gen__fx--snow i { background: var(--v3-gold); opacity: .55; }
+.gen.is-light .gen__fx--motes i, .gen.is-light .gen__fx--embers i { background: var(--v3-gold); box-shadow: 0 0 8px rgba(var(--gen-accent-rgb), .6); }
+.gen.is-light .gen__fx--motes::before { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .5), transparent); }
+.gen.is-light .gen__logo { background: radial-gradient(circle, rgba(var(--gen-accent-rgb), .25) 0%, transparent 70%); }
+.gen.is-light .gen__hide { color: var(--v3-gold-hi); }

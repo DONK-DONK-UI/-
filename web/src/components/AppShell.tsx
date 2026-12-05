@@ -31,6 +31,12 @@ const TABS = [
   { path: '/app/me', label: '我的', icon: User },
 ];
 
+function isTabActive(path: string, pathname: string): boolean {
+  return pathname.startsWith(path)
+    || (path === '/app/me' && /^\/app\/(asset|order|orders|topup|shared|perfume|list)(\/|$)/.test(pathname))
+    || (path === '/app/make' && (pathname === '/app/sample' || pathname === '/app/quiz'));
+}
+
 export interface AppShellProps {
   children: React.ReactNode;
   /** 顶部标题，留空则不显示顶栏。 */
@@ -73,7 +79,7 @@ export function AppShell({
   variant = 'default',
   mesh,
   cta,
-  quiz: _quiz,
+  quiz,
 }: AppShellProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -121,7 +127,7 @@ export function AppShell({
         <span className="ambient-mesh__orb ambient-mesh__orb--3" style={{ background: activeMesh.orb3 }} />
       </div>
 
-      <div className={`app-shell app-shell--${variant} ${cta ? 'has-cta' : ''}`}>
+      <div className={`app-shell app-shell--${variant} ${cta ? 'has-cta' : ''} ${tabs ? 'has-tabs' : ''}`}>
         {(title || back || action) && (
           <header className="app-bar">
             <div className="app-bar__left">
@@ -157,16 +163,16 @@ export function AppShell({
                 </span>
               </span>
             </div>
-            {/* 桌面端（>=1024px）顶栏居中暗金胶囊导航 */}
+            {/* 电脑端：主导航放进顶栏（手机端隐藏，仍用底部 Tab） */}
             {tabs && (
-              <nav className="app-desktop-nav" aria-label="主导航">
-                {TABS.map((t) => {
-                  const Icon = t.icon;
-                  const active = location.pathname.startsWith(t.path);
+              <nav className="app-topnav" aria-label="主导航（宽屏）">
+                {TABS.map((tab) => {
+                  const Icon = tab.icon;
+                  const active = isTabActive(tab.path, location.pathname);
                   return (
-                    <Link key={t.path} to={t.path} className={active ? 'is-active' : ''}>
-                      <Icon size={15} />
-                      <span>{t.label}</span>
+                    <Link key={tab.path} to={tab.path} className={`app-topnav__item ${active ? 'is-active' : ''}`} aria-current={active ? 'page' : undefined}>
+                      <Icon size={16} strokeWidth={active ? 2.2 : 1.8} aria-hidden="true" />
+                      {tab.label}
                     </Link>
                   );
                 })}
@@ -174,6 +180,18 @@ export function AppShell({
             )}
             {/* 右侧：页面自定义 action 优先；默认展示极简圆形毛玻璃「? 调香指南」按钮 */}
             <div className="app-bar__action v3-bar-actions">
+              {quiz && (
+                <button
+                  type="button"
+                  className="v3-quiz-pill"
+                  onClick={() => (quiz.onOpen ? quiz.onOpen() : navigate('/app/quiz'))}
+                  aria-label={quiz.done ? '嗅觉问卷（已完成）' : '嗅觉问卷'}
+                >
+                  <ClipboardList size={15} aria-hidden="true" />
+                  嗅觉问卷
+                  {quiz.done && <i className="v3-quiz-pill__dot" aria-hidden="true" />}
+                </button>
+              )}
               {action ?? (
                 <button
                   type="button"
@@ -228,9 +246,7 @@ export function AppShell({
         <nav className="app-tabs" aria-label="主导航">
           {TABS.map((tab) => {
             const Icon = tab.icon;
-            const active = location.pathname.startsWith(tab.path)
-              || (tab.path === '/app/me' && /^\/app\/(asset|order|topup)(\/|$)/.test(location.pathname))
-              || (tab.path === '/app/make' && location.pathname === '/app/sample');
+            const active = isTabActive(tab.path, location.pathname);
             return (
               <Link
                 key={tab.path}

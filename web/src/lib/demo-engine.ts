@@ -312,7 +312,7 @@ function coverSvg(name: string, groups: string[], seed: number): string {
     const R = 150;
     return `<circle cx="${(560 + Math.cos(ang) * R).toFixed(1)}" cy="${(300 + Math.sin(ang) * R).toFixed(1)}" r="${i % 3 === 0 ? 2.6 : 1.4}" fill="#F4E7C8" fill-opacity="${i % 3 === 0 ? 0.9 : 0.5}"/>`;
   }).join('');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".62" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient><radialGradient id="l" cx=".72" cy=".42" r=".6"><stop offset="0" stop-color="#FFF6E0" stop-opacity=".55"/><stop offset="1" stop-color="#FFF6E0" stop-opacity="0"/></radialGradient></defs><rect width="800" height="600" fill="url(#g)"/><rect width="800" height="600" fill="url(#l)"/>${rings}${dots}<text x="60" y="540" font-family="Songti SC,serif" font-size="22" letter-spacing="6" fill="#FFFFFF" fill-opacity=".55">${name.replace(/[<&>]/g, '')}</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".62" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient><radialGradient id="l" cx=".72" cy=".42" r=".6"><stop offset="0" stop-color="#FFF6E0" stop-opacity=".55"/><stop offset="1" stop-color="#FFF6E0" stop-opacity="0"/></radialGradient></defs><rect width="800" height="600" fill="url(#g)"/><rect width="800" height="600" fill="url(#l)"/>${rings}${dots}</svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
