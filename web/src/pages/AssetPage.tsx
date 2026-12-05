@@ -234,7 +234,7 @@ export function AssetPage() {
       {/* ── 星盘与五行反向安抚解读 ── */}
       <AstroReverseCard
         scentName={work.name}
-        scentSignals={(work.feelingProfile ?? []).flatMap((g) => g.high ?? []).slice(0, 4)}
+        scentSignals={(f24 ? highDims(f24).map((d) => DIM_CN[d]) : (work.feelingProfile ?? []).flatMap((g) => g.high ?? [])).slice(0, 4)}
       />
 
       {/* ── 香调理论依据（仅展示权威香调映射，不泄露任何原料与克重） ── */}

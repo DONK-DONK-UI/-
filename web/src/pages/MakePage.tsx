@@ -19,8 +19,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  ArrowUpRight, Camera, ChevronDown, ClipboardList, Compass, Eye, Loader2, Paperclip, PenLine,
-  Sparkles, UserRound, Users, X,
+  ArrowUpRight, Building2, Camera, ChevronDown, ClipboardList, Compass, Eye, Loader2, Paperclip, PenLine,
+  Sparkles, UserRound, X,
 } from 'lucide-react';
 
 import { AppShell } from '../components/AppShell';
@@ -227,6 +227,8 @@ export function MakePage() {
   /** 全屏过场：调香时出现 */
   const [gen, setGen] = useState<null | { words: string[]; hold: boolean }>(null);
   const demoWorkRef = useRef<Work | null>(null);
+  /** 企业气味 IP 定制说明 */
+  const [brandSheetOpen, setBrandSheetOpen] = useState(false);
   /** 问卷带入的显式设定 */
   const [quiz, setQuiz] = useState<{ explicit: Record<string, string>; name: string; summary: string } | null>(null);
   /** 预览后的逐维修正 */
@@ -1282,7 +1284,7 @@ export function MakePage() {
         </section>
 
         {/* 首屏下方：双联卡承接「个人气味 IP」与「企业气味 IP」 */}
-        <section className="make-ip-grid" aria-label="个人气味 IP 与共同创作">
+        <section className="make-ip-grid" aria-label="气味 IP 服务">
           <button
             type="button"
             className="make-ip-card make-ip-card--personal"
@@ -1299,21 +1301,22 @@ export function MakePage() {
             <p>沉淀你的专属气味档案</p>
           </button>
 
-          {/* 产品定义 V1.0：企业气味 IP 不在 MVP 范围；这里换成共享复配配方（共同创作）。 */}
+          {/* 企业气味 IP：咨询入口（共同创作入口在「我的 · 气味轨迹」里） */}
           <button
             type="button"
             className="make-ip-card make-ip-card--brand"
-            onClick={() => navigate('/app/shared')}
+            onClick={() => setBrandSheetOpen(true)}
+            aria-haspopup="dialog"
           >
             <div className="make-ip-card__top">
-              <span className="make-ip-card__eyebrow">TOGETHER</span>
+              <span className="make-ip-card__eyebrow">BRAND IP</span>
               <ArrowUpRight size={15} className="make-ip-card__arrow" aria-hidden="true" />
             </div>
             <div className="make-ip-card__title">
-              <Users size={15} aria-hidden="true" />
-              <strong>共同创作</strong>
+              <Building2 size={15} aria-hidden="true" />
+              <strong>企业气味 IP</strong>
             </div>
-            <p>和家人、朋友各留一段感觉，合成一支共同拥有的香</p>
+            <p>空间与品牌的定制嗅觉名片</p>
           </button>
         </section>
 
@@ -1386,6 +1389,53 @@ export function MakePage() {
           }}
           onQuick={() => quickValue(sheet)}
         />
+      )}
+      {brandSheetOpen && (
+        <div
+          className="sheet-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="企业气味 IP 定制说明"
+          onClick={() => setBrandSheetOpen(false)}
+        >
+          <div className="sheet make-brand-sheet v3-brand" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet__handle" aria-hidden="true" />
+            <div className="v3-brand__hero">
+              <span className="v3-brand__glyph" aria-hidden="true">企</span>
+              <div>
+                <span className="v3-brand__en">SUNSHINE · BRAND SCENT IP</span>
+                <h2>企业气味 IP 定制</h2>
+                <p>把品牌基因、空间气质与文化符号，转译成一份可以被记住的嗅觉资产。</p>
+              </div>
+              <button type="button" className="picker__close v3-brand__close" onClick={() => setBrandSheetOpen(false)} aria-label="关闭">
+                <X size={18} />
+              </button>
+            </div>
+            <div className="v3-brand__scenes">
+              {[
+                ['商业空间', '门店 · 展厅 · 酒店大堂扩香'],
+                ['品牌礼赠', '联名伴手礼 · 会员礼盒'],
+                ['活动现场', '发布会 · 快闪 · 艺术展'],
+                ['香型档案', '专属香型与版本记录'],
+              ].map(([t, d]) => (
+                <div key={t} className="v3-brand__scene"><strong>{t}</strong><small>{d}</small></div>
+              ))}
+            </div>
+            <ol className="v3-brand__flow" aria-label="定制流程">
+              {['品牌气味诊断', '24 维感觉画像建档', '专属配方打样', '空间与礼赠落地'].map((t, i) => (
+                <li key={t}><i>{['壹', '贰', '叁', '肆'][i]}</i><span>{t}</span></li>
+              ))}
+            </ol>
+            <p className="v3-brand__note">企业定制按项目单独沟通，暂不在 App 内下单。</p>
+            <button
+              type="button"
+              className="app-btn app-btn--primary app-btn--block"
+              onClick={() => { setBrandSheetOpen(false); setInfoOpen('help'); window.setTimeout(() => document.querySelector('.make-info')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }}
+            >
+              联系商务与客服咨询
+            </button>
+          </div>
+        </div>
       )}
       {previewOpen && preview && (
         <div className="sheet-backdrop" role="dialog" aria-modal="true" aria-label="感觉画像预览" onClick={() => setPreviewOpen(false)}>

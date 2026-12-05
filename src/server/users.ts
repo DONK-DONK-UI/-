@@ -167,6 +167,9 @@ export function validateBirthday(raw: unknown): { ok: boolean; value?: string; e
   if (dt.getUTCFullYear() !== year || dt.getUTCMonth() !== month - 1 || dt.getUTCDate() !== day) {
     return { ok: false, error: "生日日期不存在，请检查月份和日期" };
   }
+  if (dt.getTime() > Date.now() + 24 * 60 * 60 * 1000) {
+    return { ok: false, error: "生日不能晚于今天" };
+  }
   return { ok: true, value };
 }
 

@@ -121,6 +121,10 @@ export function parseAstroWuxing(birthday?: string | null): AstroWuxingProfile |
   const month = Number(m[2]);
   const day = Number(m[3]);
   if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  // 不存在的日期（如 02-31）与未来日期不解读
+  const dt = new Date(Date.UTC(year, month - 1, day));
+  if (dt.getUTCMonth() !== month - 1 || dt.getUTCDate() !== day) return null;
+  if (dt.getTime() > Date.now() + 24 * 3600 * 1000) return null;
 
   const idx = month - 1;
   const entry = ZODIAC_TABLE[idx];

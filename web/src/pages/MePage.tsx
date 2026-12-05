@@ -45,7 +45,7 @@ function averageFeeling(list: Array<Feeling24D | null | undefined>): Feeling24D 
 import { AppShell, AppLoading } from '../components/AppShell';
 import { WorkCard } from '../components/WorkCard';
 import { useAuth, type UserProfile } from '../lib/auth';
-import { computeGrowthProfile, parseAstroWuxing } from '../lib/astro-wuxing';
+import { GROWTH_LEVELS, computeGrowthProfile, parseAstroWuxing, type GrowthStatus } from '../lib/astro-wuxing';
 import { isDemo } from '../lib/demo-mode';
 import { listDemoWorks } from '../lib/demo-engine';
 
@@ -140,9 +140,12 @@ export function MePage() {
     if (!user) return;
     loadAssets();
     loadOrders();
-    fetch('/api/survey/status', { cache: 'no-store' })
+    // 问卷按「IP + 设备」去重：带上问卷页用的同一个设备标识，字段名是 answered
+    let surveyDevice = '';
+    try { surveyDevice = localStorage.getItem('sunshine_survey_device') ?? ''; } catch { /* 私密模式 */ }
+    fetch(`/api/survey/status?device=${encodeURIComponent(surveyDevice)}`, { cache: 'no-store' })
       .then((r) => r.json())
-      .then((d) => setHasSurvey(Boolean(d?.submitted)))
+      .then((d) => setHasSurvey(Boolean(d?.answered)))
       .catch(() => setHasSurvey(false));
     fetch('/api/shared', { cache: 'no-store' })
       .then((r) => r.json()).then((d) => setShared(d.projects ?? [])).catch(() => setShared([]));
@@ -401,14 +404,7 @@ export function MePage() {
           ) : (
             <p>留下第一件作品后，这里会画出你偏好的气味方向，并随作品增多慢慢成形。</p>
           )}
-          <ol className="ss-ip-steps">
-            <li className={`ss-ip-step ${worksCount > 0 ? 'is-done' : ''}`}><i>{worksCount > 0 ? '✓' : '1'}</i>
-              <span><b>留下个人作品</b> · 形成气味轨迹（已有 {worksCount} 件）</span></li>
-            <li className={`ss-ip-step ${countedShared > 0 ? 'is-done' : ''}`}><i>{countedShared > 0 ? '✓' : '2'}</i>
-              <span><b>与他人共同创作并确认</b> · 至少 {DEMO_RULE.minParticipants} 人留下线索（{countedShared} / {DEMO_RULE.requiredShared}）</span></li>
-            <li className="ss-ip-step"><i><Lock size={11} /></i>
-              <span><b>核心个人气味</b> · 解锁方式与是否开放核心配方，待产品确认</span></li>
-          </ol>
+          <GrowthLadder growth={growth} />
           <button type="button" className="app-btn app-btn--ghost app-btn--block" style={{ marginTop: 12 }} onClick={() => navigate('/app/shared')}>
             <Users size={15} /> 共同创作{shared && shared.length ? ` · ${shared.length} 个进行中/已完成` : ''}
           </button>
@@ -974,7 +970,7 @@ function DemoMe() {
               <p className="ss-lead">把这台设备上 {works.length} 件作品叠在一起：{highDims(avg).slice(0, 5).map((d) => DIM_CN[d]).join('、') || '还在形成中'}。</p>
             </>
           ) : <p className="ss-lead">还没有作品。去调一支，轨迹会从第一件作品开始。</p>}
-          <p className="ss-meta" style={{ marginTop: 8 }}>核心个人 IP：共同确认的共享配方 0 / {DEMO_RULE.requiredShared} <PendingBadge /></p>
+          <GrowthLadder growth={computeGrowthProfile({ hasBirthday: false, worksCount: works.length, confirmedOrdersCount: 0, hasSurvey: false })} />
         </section>
         <div style={{ display: 'grid', gap: 12, margin: '12px var(--sf-gutter, 16px) 0' }}>
           {works.map((w) => (
@@ -992,5 +988,35 @@ function DemoMe() {
         </div>
       </div>
     </AppShell>
+  );
+}
+
+/** 4 级个人气味 IP 成长阶梯（规则待产品确认）。 */
+function GrowthLadder({ growth }: { growth: GrowthStatus }) {
+  return (
+    <div className="v3-ladder" aria-label="个人气味 IP 成长等级">
+      <div className="v3-ladder__head">
+        <span>个人气味 IP · 成长等级</span>
+        <PendingBadge />
+      </div>
+      <ol>
+        {GROWTH_LEVELS.map((lv) => {
+          const state = growth.points >= lv.minPoints
+            ? (lv.level === growth.current.level ? 'is-current' : 'is-done')
+            : 'is-todo';
+          return (
+            <li key={lv.level} className={`v3-ladder__lv ${state}`}>
+              <i aria-hidden="true">{state === 'is-todo' ? <Lock size={11} /> : lv.level}</i>
+              <span>
+                <b>{lv.code} {lv.title}</b>
+                <small>{lv.perk}</small>
+              </span>
+              <em>{lv.minPoints} pt</em>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="v3-ladder__rule">成长值：填写生日 +15 · 每件作品 +25 · 每笔完成的订单 +60 · 参与调查问卷 +20</p>
+    </div>
   );
 }
