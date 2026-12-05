@@ -3,7 +3,7 @@ import { requireAdmin } from "./admin-auth.js";
 import { attachUser, requireUser } from './auth.js';
 import { previewLimit } from './creation/admission.js';
 import { sanitizeFormulaAssessment, sanitizeExecutionAudit } from './formula-assessment.js';
-import { saveCertificate, publicRecord, sealedRecord, listCertificates, certificateCount, } from "./certificate-store.js";
+import { saveCertificate, publicRecord, sealedRecord, listCertificates, certificateCount, readDemoDiffuserReadiness, } from "./certificate-store.js";
 /** 图片体积上限（base64 前）。端点对多模态输入有预算限制。 */
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 /**
@@ -47,6 +47,9 @@ export function splitCertificate(out) {
     const assessment = sanitizeFormulaAssessment(cert.formulaAssessment);
     if (cert.formulaAssessment && (!assessment || assessment.decision === 'BLOCKED'))
         return null;
+    const diffuser = out.library_mode === 'demo' && cert.boundary?.libraryMode === 'demo'
+        ? readDemoDiffuserReadiness(out.diffuser_readiness)
+        : undefined;
     return {
         certificate: { ...cert, ...(assessment ? { formulaAssessment: assessment } : {}) },
         executionAudit: sanitizeExecutionAudit(out.executionAudit),
@@ -54,6 +57,7 @@ export function splitCertificate(out) {
             ingredients,
             totalPercentage: Number(ingredients.reduce((s, i) => s + i.percentage, 0).toFixed(4)),
             designIntent: String(arch.design_intent?.statement ?? out.input_text ?? "").slice(0, 600),
+            ...(diffuser ? { diffuser_readiness: diffuser } : {}),
         },
     };
 }

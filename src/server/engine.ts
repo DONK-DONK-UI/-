@@ -23,7 +23,9 @@ import {
   sealedRecord,
   listCertificates,
   certificateCount,
+  readDemoDiffuserReadiness,
   type CertificatePublic,
+  type CertificateSealed,
 } from "./certificate-store.js";
 
 /** 图片体积上限（base64 前）。端点对多模态输入有预算限制。 */
@@ -35,11 +37,7 @@ const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
  * 这个函数是唯一的拆分点 —— 之后所有对外响应都只走 certificate，
  * sealed 只能传给 certificate-store。
  */
-export interface SealedFormula {
-  ingredients: Array<{ materialId: string; name: string; percentage: number; role?: string }>;
-  totalPercentage: number;
-  designIntent: string;
-}
+export type SealedFormula = CertificateSealed;
 
 /**
  * 导出给 app-routes 复用。
@@ -85,6 +83,9 @@ export function splitCertificate(out: Record<string, any>): {
   const assessment = sanitizeFormulaAssessment(cert.formulaAssessment);
   if (cert.formulaAssessment && (!assessment || assessment.decision === 'BLOCKED')) return null;
 
+  const diffuser = out.library_mode === 'demo' && cert.boundary?.libraryMode === 'demo'
+    ? readDemoDiffuserReadiness(out.diffuser_readiness)
+    : undefined;
   return {
     certificate: { ...cert, ...(assessment ? { formulaAssessment: assessment } : {}) } as unknown as CertificatePublic,
     executionAudit: sanitizeExecutionAudit(out.executionAudit),
@@ -94,6 +95,7 @@ export function splitCertificate(out: Record<string, any>): {
         ingredients.reduce((s: number, i: { percentage: number }) => s + i.percentage, 0).toFixed(4),
       ),
       designIntent: String(arch.design_intent?.statement ?? out.input_text ?? "").slice(0, 600),
+      ...(diffuser ? { diffuser_readiness: diffuser } : {}),
     },
   };
 }

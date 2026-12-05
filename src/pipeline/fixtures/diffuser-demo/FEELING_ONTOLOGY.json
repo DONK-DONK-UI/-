@@ -1,0 +1,78 @@
+{
+  "schema_version": "SUNSHINE_DEMO_ONTOLOGY_V1",
+  "source": "Synthetic definitions for offline demonstration using the 24 dimension identifiers in pipeline/run.py",
+  "dimensions": {
+    "airiness": {
+      "definition": "气息的轻盈、浮动程度"
+    },
+    "brightness": {
+      "definition": "气息给人的明亮程度"
+    },
+    "calmness": {
+      "definition": "感觉上的平稳和安静程度"
+    },
+    "coolness": {
+      "definition": "感觉上的清凉与冷冽程度"
+    },
+    "darkness": {
+      "definition": "气息给人的幽暗程度"
+    },
+    "density": {
+      "definition": "感觉成团、紧实的程度"
+    },
+    "distance": {
+      "definition": "感到气息远离或贴近的程度"
+    },
+    "dryness": {
+      "definition": "干燥、粉干或缺少水润的程度"
+    },
+    "earthiness": {
+      "definition": "土壤、泥地般联想的明显程度"
+    },
+    "floral": {
+      "definition": "花香联想的明显程度"
+    },
+    "freshness": {
+      "definition": "爽洁、鲜活的感觉程度"
+    },
+    "greenness": {
+      "definition": "绿叶、草茎或青植联想的明显程度"
+    },
+    "intimacy": {
+      "definition": "感觉私密、贴近的程度"
+    },
+    "opacity": {
+      "definition": "感觉厚重、遮蔽的程度"
+    },
+    "openness": {
+      "definition": "感觉开阔、舒展的程度"
+    },
+    "richness": {
+      "definition": "感觉饱满、丰厚的程度"
+    },
+    "sharpness": {
+      "definition": "气息锐利、边缘分明的程度"
+    },
+    "softness": {
+      "definition": "气息边缘柔和的程度"
+    },
+    "sweetness": {
+      "definition": "香气引发甜味联想的程度"
+    },
+    "tension": {
+      "definition": "气息带来紧绷、张力的程度"
+    },
+    "transparency": {
+      "definition": "气息清澈、通透的程度"
+    },
+    "warmth": {
+      "definition": "感觉上的温暖程度"
+    },
+    "wetness": {
+      "definition": "水汽、水润联想的程度"
+    },
+    "woodiness": {
+      "definition": "木材、树皮与干木联想的明显程度"
+    }
+  }
+}

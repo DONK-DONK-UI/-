@@ -85,6 +85,7 @@ export interface CertificatePublic {
     statement: string;
   };
   boundary: {
+    libraryMode?: 'demo';
     productionEligible: boolean;
     safetyStatus: string;
     supplierResolution: string;
@@ -100,6 +101,18 @@ export interface CertificateSealed {
   totalPercentage: number;
   /** 供预售下单时构造交付快照。 */
   designIntent: string;
+  diffuser_readiness?: DemoDiffuserReadiness;
+}
+
+type DemoDiffuserReadiness = { status: 'demo_only'; batch_guides: [] };
+
+export function readDemoDiffuserReadiness(value: unknown): DemoDiffuserReadiness | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  const candidate = value as Record<string, unknown>;
+  if (candidate.status === 'demo_only' && Array.isArray(candidate.batch_guides) && candidate.batch_guides.length === 0) {
+    return { status: 'demo_only', batch_guides: [] };
+  }
+  return undefined;
 }
 
 export interface CertificateRecord {
@@ -231,6 +244,7 @@ function normalize(value: unknown): CertificateRecord | null {
   const cert = raw.certificate as Record<string, unknown> | undefined;
   if (!cert || typeof cert.certificateId !== "string") return null;
   const sealed = (raw.sealed ?? {}) as Record<string, unknown>;
+  const diffuser = readDemoDiffuserReadiness(sealed.diffuser_readiness);
   const generationTrace = sanitizeGenerationTrace(raw.generationTrace);
   const executionAudit = sanitizeExecutionAudit(raw.executionAudit);
   const ingredients = Array.isArray(sealed.ingredients)
@@ -250,6 +264,7 @@ function normalize(value: unknown): CertificateRecord | null {
       totalPercentage: Number.isFinite(Number(sealed.totalPercentage))
         ? Number(sealed.totalPercentage) : 0,
       designIntent: clean(sealed.designIntent, 600),
+      ...(diffuser ? { diffuser_readiness: diffuser } : {}),
     },
     ...(generationTrace ? { generationTrace } : {}),
     ...(executionAudit ? { executionAudit } : {}),

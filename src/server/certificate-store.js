@@ -5,6 +5,15 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const STORE_FILE = process.env.CERTIFICATE_FILE?.trim()
     || path.join(__dirname, "..", "data", "scent-certificates.json");
+export function readDemoDiffuserReadiness(value) {
+    if (!value || typeof value !== 'object')
+        return undefined;
+    const candidate = value;
+    if (candidate.status === 'demo_only' && Array.isArray(candidate.batch_guides) && candidate.batch_guides.length === 0) {
+        return { status: 'demo_only', batch_guides: [] };
+    }
+    return undefined;
+}
 function sanitizeGenerationTrace(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value))
         return undefined;
@@ -145,6 +154,7 @@ function normalize(value) {
     if (!cert || typeof cert.certificateId !== "string")
         return null;
     const sealed = (raw.sealed ?? {});
+    const diffuser = readDemoDiffuserReadiness(sealed.diffuser_readiness);
     const generationTrace = sanitizeGenerationTrace(raw.generationTrace);
     const executionAudit = sanitizeExecutionAudit(raw.executionAudit);
     const ingredients = Array.isArray(sealed.ingredients)
@@ -164,6 +174,7 @@ function normalize(value) {
             totalPercentage: Number.isFinite(Number(sealed.totalPercentage))
                 ? Number(sealed.totalPercentage) : 0,
             designIntent: clean(sealed.designIntent, 600),
+            ...(diffuser ? { diffuser_readiness: diffuser } : {}),
         },
         ...(generationTrace ? { generationTrace } : {}),
         ...(executionAudit ? { executionAudit } : {}),

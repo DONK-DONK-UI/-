@@ -104,7 +104,7 @@ def execution_audit(arch, result, runtime, task_id=None):
     """Private stage snapshots. Never attach this object to a user response."""
     import hashlib
     import json
-    path = runtime.root / 'data' / runtime.library_file
+    path = getattr(runtime, 'library_path', runtime.root / 'data' / runtime.library_file)
     raw = path.read_bytes()
     return {'schemaVersion': 'EXECUTION_AUDIT_V1', 'taskId': task_id,
             'materialLabelReviewSnapshot': getattr(runtime, 'adoption_review_snapshot', None),
