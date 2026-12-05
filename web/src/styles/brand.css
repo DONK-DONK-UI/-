@@ -1989,7 +1989,7 @@ html, body {
 .intake-zodiac button, .intake-elements button, .requirement-group button { min-height: 42px; border: 1px solid var(--atelier-line); border-radius: 2px; color: rgba(241,238,228,0.75); background: transparent; cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease; }
 .intake-zodiac button:hover, .intake-zodiac button.is-selected, .intake-elements button:hover, .intake-elements button.is-selected, .requirement-group button:hover, .requirement-group button.is-selected { border-color: var(--atelier-gold); color: var(--atelier-bone); background: rgba(208,164,67,0.13); }
 .intake-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin: 22px 0; }
-.intake-fields label, .checkout-address label { min-width: 0; display: grid; gap: 8px; color: var(--atelier-bone); font-size: 12px; }
+.intake-fields label, .intake-fields .intake-date, .checkout-address label { min-width: 0; display: grid; gap: 8px; color: var(--atelier-bone); font-size: 12px; }
 .intake-fields input, .intake-fields select, .intake-content textarea, .checkout-address input, .checkout-address textarea, .admin-page-v2 input { width: 100%; min-width: 0; border: 1px solid rgba(241,238,228,0.28); border-radius: 2px; color: var(--atelier-bone); background: rgba(255,255,255,0.04); font: inherit; font-size: 14px; line-height: 1.4; }
 .intake-fields input, .intake-fields select, .checkout-address input, .admin-page-v2 input { min-height: 46px; padding: 11px 12px; }
 .intake-fields select { appearance: auto; }

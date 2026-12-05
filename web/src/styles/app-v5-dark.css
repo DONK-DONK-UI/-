@@ -1,0 +1,281 @@
+/* ==========================================================================
+   V5：暗夜高定主题的统一收口（最后加载）
+   深林墨绿 + 香槟金下，把仍残留的浅色底组件统一过来：
+   模式切换、市集卡片、原料卡、筛选胶囊、登录切换、示例步骤、
+   浅色心情过场（晴光 / 初雪）的文字颜色、主题日期选择器。
+   ========================================================================== */
+
+html, body { background-color: #0B1913; }
+
+/* 背景光斑：浅绿 / 米色光斑在暗底上发灰，换成墨绿与暗金 */
+.ambient-mesh__orb--1 { background: #2E6A50 !important; }
+.ambient-mesh__orb--2 { background: #8A6A32 !important; }
+.ambient-mesh__orb--3 { background: #1F4A3A !important; }
+
+/* ── 模式切换（被动式 / 主动式）：墨玉底 + 烫金滑块 ── */
+.mode-switch {
+  background: rgba(7, 18, 13, .62) !important;
+  border: 1px solid rgba(212, 175, 106, .26) !important;
+}
+.mode-switch__thumb {
+  background: linear-gradient(135deg, #EBD08E 0%, #C9A052 100%) !important;
+  box-shadow: 0 6px 16px -6px rgba(201, 160, 82, .5) !important;
+}
+.mode-switch__item { color: #B5C2BA !important; }
+.mode-switch__item.is-on, .mode-switch__item.is-on svg { color: #0C1D16 !important; }
+
+/* ── 气味市集 ── */
+.market-filter-pill {
+  background: rgba(11, 25, 19, .72) !important;
+  border-color: rgba(212, 175, 106, .24) !important;
+  color: #B5C2BA !important;
+}
+.market-filter-pill:hover { color: #F5F0E6 !important; border-color: rgba(230, 199, 131, .5) !important; }
+.market-filter-pill.is-active {
+  background: linear-gradient(135deg, #EBD08E 0%, #C9A052 100%) !important;
+  border-color: rgba(246, 224, 168, .55) !important;
+  color: #0C1D16 !important; font-weight: 600;
+}
+.market-card-v4, .market-ingredient-card {
+  background: rgba(17, 37, 29, .78) !important;
+  border: 1px solid rgba(212, 175, 106, .22) !important;
+  box-shadow: var(--sf-elev-card) !important;
+  color: #F5F0E6 !important;
+}
+.market-card-v4:hover, .market-ingredient-card:hover { border-color: rgba(230, 199, 131, .55) !important; }
+.market-card-v4__body { background: transparent !important; }
+.market-card-v4__body h2, .market-ingredient-card strong, .market-ingredients__head h3 { color: #F5F0E6 !important; }
+.market-card-v4__price { color: #E6C783 !important; }
+.market-card-v4__notes { color: #D9B872 !important; }
+.market-card-v4__body p, .market-ingredient-card p { color: #A7B5AD !important; }
+.market-ingredient-card__en, .market-ingredients__head span { color: #899B91 !important; }
+.market-ingredient-card__cat { background: rgba(200, 164, 93, .16) !important; color: #E6C783 !important; }
+.market-ingredient-card__icon { background: rgba(7, 18, 13, .7) !important; color: #E6C783 !important; border: 1px solid rgba(212, 175, 106, .3); }
+.market-card-v4__code--top { color: #0C1D16 !important; }
+
+/* ── 示例页步骤编号、登录切换 ── */
+.sample-steps__no { background: rgba(200, 164, 93, .16) !important; color: #E6C783 !important; border: 1px solid rgba(212, 175, 106, .32); }
+.auth-back-v5 {
+  background: rgba(17, 37, 29, .78) !important;
+  border: 1px solid rgba(212, 175, 106, .3) !important;
+  color: #E6C783 !important;
+}
+.auth-switch--v5 { background: rgba(7, 18, 13, .6) !important; border: 1px solid rgba(212, 175, 106, .22) !important; }
+.auth-switch--v5 button.is-active, .auth-switch--v5 .is-active {
+  background: linear-gradient(135deg, #EBD08E 0%, #C9A052 100%) !important;
+  color: #0C1D16 !important;
+}
+
+/* ── 作品页：解读里的标签与引文 ── */
+.why__tags li, .why__tag {
+  background: rgba(200, 164, 93, .12) !important;
+  border: 1px solid rgba(212, 175, 106, .3) !important;
+  color: #E6C783 !important;
+}
+.why__quote, .why__material { border-left-color: rgba(212, 175, 106, .5) !important; color: #D8E0DB !important; }
+.why__label { color: #899B91 !important; }
+
+/* ── 浅色心情过场（晴光、初雪）：全局 h/p 强制浅色会让字消失，这里改回深色 ── */
+.gen.is-light .gen__title { color: #1B2630 !important; }
+.gen.is-light p, .gen.is-light .gen__step strong, .gen.is-light .gen__step small { color: #23303A !important; }
+.gen.is-light .gen__eyebrow { color: var(--v3-gold) !important; }
+.gen:not(.is-light) .gen__title { color: #FFFDF8 !important; }
+.gen:not(.is-light) .gen__eyebrow { color: rgb(var(--gen-accent-rgb, 200, 164, 93)) !important; }
+.gen:not(.is-light) .gen__foot, .gen:not(.is-light) .gen__step small { color: rgba(247, 243, 236, .66) !important; }
+
+/* ==========================================================================
+   主题日期选择器（替代浏览器自带的日历弹窗）
+   ========================================================================== */
+.dp { position: relative; display: inline-block; min-width: 0; }
+.dp--block { display: block; width: 100%; }
+.dp__trigger {
+  display: inline-flex; align-items: center; gap: 10px; width: 100%;
+  min-height: 42px; padding: 0 14px; border-radius: 12px; cursor: pointer;
+  border: 1px solid rgba(212, 175, 106, .32);
+  background: rgba(7, 18, 13, .58); color: #F5F0E6;
+  font: inherit; font-size: 14px; letter-spacing: .04em; text-align: left;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.dp__trigger:hover, .dp.is-open .dp__trigger { border-color: rgba(230, 199, 131, .62); box-shadow: 0 0 0 3px rgba(230, 199, 131, .1); }
+.dp__trigger svg { flex: none; color: #E6C783; }
+.dp__trigger span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dp__trigger.is-empty span { color: #7C8F85; }
+.dp__clear { flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin-right: -4px; border-radius: 50%; color: #899B91; }
+.dp__clear:hover { color: #F5F0E6; background: rgba(255, 255, 255, .06); }
+
+.dp__pop {
+  position: fixed; z-index: 2600;
+  width: 300px; max-width: calc(100vw - 24px); padding: 14px; border-radius: 18px;
+  background: linear-gradient(165deg, rgba(22, 46, 36, .98), rgba(10, 23, 17, .98));
+  border: 1px solid rgba(212, 175, 106, .34);
+  box-shadow: 0 24px 54px -14px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .08);
+  color: #F5F0E6; text-align: left;
+  animation: dp-in .18s cubic-bezier(.2, .7, .2, 1) both;
+}
+.dp__scrim { position: fixed; inset: 0; z-index: 2590; background: transparent; }
+@keyframes dp-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+
+.dp__head { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.dp__title { flex: 1; display: flex; gap: 6px; }
+.dp__title button {
+  padding: 6px 10px; border-radius: 10px; border: 1px solid transparent; cursor: pointer;
+  background: rgba(255, 255, 255, .04); color: #F5F0E6;
+  font: 500 15px/1.2 var(--v3-serif, serif); letter-spacing: .06em;
+}
+.dp__title button:hover, .dp__title button.is-on { border-color: rgba(230, 199, 131, .5); color: #E6C783; }
+.dp__nav {
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+  border: 1px solid rgba(212, 175, 106, .24); background: transparent; color: #E6C783;
+}
+.dp__nav:hover:not(:disabled) { background: rgba(230, 199, 131, .1); }
+.dp__nav:disabled { opacity: .3; cursor: default; }
+
+.dp__week, .dp__days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.dp__week span { padding: 4px 0 6px; font-size: 11px; text-align: center; color: #899B91; letter-spacing: .1em; }
+.dp__day {
+  aspect-ratio: 1; display: grid; place-items: center; border-radius: 10px; border: 0; cursor: pointer;
+  background: transparent; color: #D8E0DB; font: inherit; font-size: 13px; font-variant-numeric: tabular-nums;
+}
+.dp__day:hover:not(:disabled) { background: rgba(230, 199, 131, .12); color: #F5F0E6; }
+.dp__day.is-out { visibility: hidden; }
+.dp__day.is-today { box-shadow: inset 0 0 0 1px rgba(230, 199, 131, .45); }
+.dp__day.is-on { background: linear-gradient(135deg, #EBD08E, #C9A052); color: #0C1D16; font-weight: 600; }
+.dp__day:disabled { opacity: .25; cursor: default; }
+
+.dp__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-height: 236px; overflow-y: auto; padding-right: 2px; }
+.dp__grid--years { grid-template-columns: repeat(4, 1fr); }
+.dp__grid button {
+  min-height: 38px; border-radius: 10px; border: 1px solid rgba(212, 175, 106, .14); cursor: pointer;
+  background: rgba(255, 255, 255, .03); color: #D8E0DB; font: inherit; font-size: 13px; font-variant-numeric: tabular-nums;
+}
+.dp__grid button:hover:not(:disabled) { border-color: rgba(230, 199, 131, .5); color: #F5F0E6; }
+.dp__grid button.is-on { background: linear-gradient(135deg, #EBD08E, #C9A052); border-color: transparent; color: #0C1D16; font-weight: 600; }
+.dp__grid button:disabled { opacity: .25; cursor: default; }
+.dp__grid::-webkit-scrollbar { width: 4px; }
+.dp__grid::-webkit-scrollbar-thumb { border-radius: 4px; background: rgba(212, 175, 106, .3); }
+
+.dp__foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(212, 175, 106, .14); font-size: 12px; color: #899B91; }
+.dp__foot button { border: 0; background: none; cursor: pointer; color: #E6C783; font: inherit; font-size: 12.5px; }
+
+/* 手机上：弹层改成底部抽屉 */
+@media (max-width: 560px) {
+  .dp-layer .dp__pop {
+    left: 0; right: 0; bottom: 0; top: auto; width: auto; max-width: none;
+    padding: 18px 18px calc(20px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0;
+    animation: dp-up .24s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .dp-layer .dp__scrim { background: rgba(3, 9, 6, .55); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+  .dp__day { font-size: 14.5px; }
+  .dp__grid { max-height: 46vh; }
+}
+@keyframes dp-up { from { transform: translateY(100%); } to { transform: none; } }
+
+/* ==========================================================================
+   星盘：生日来源切换（用我的生日 / 为别人看）
+   ========================================================================== */
+.astro-src {
+  display: inline-grid; grid-auto-flow: column; gap: 2px; padding: 3px; border-radius: 999px;
+  background: rgba(7, 18, 13, .5); border: 1px solid rgba(233, 211, 161, .22);
+}
+.astro-src button {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; border: 0; cursor: pointer;
+  background: transparent; color: rgba(247, 243, 236, .72); font: inherit; font-size: 12.5px; letter-spacing: .04em; white-space: nowrap;
+}
+.astro-src button.is-on { background: linear-gradient(135deg, #EBD08E, #C9A052); color: #0C1D16; font-weight: 600; }
+.astro-src__body { display: grid; justify-items: center; gap: 8px; width: 100%; max-width: 320px; }
+.astro-src__note { margin: 0 !important; font-size: 12px !important; line-height: 1.7; color: rgba(247, 243, 236, .62) !important; text-align: center; }
+.astro-src__note a, .astro-src__note button { color: #E6C783; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.astro-src__mine {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; border-radius: 12px;
+  border: 1px solid rgba(233, 211, 161, .3); background: rgba(233, 211, 161, .06); font-size: 13.5px; color: #F7F3EC;
+}
+.astro-src__mine svg { flex: none; color: #E6C783; }
+.astro-src__mine small { margin-left: auto; font-size: 11.5px; color: rgba(247, 243, 236, .55); }
+.astro-panel__foot .astro-src__body { justify-items: start; max-width: none; width: auto; flex: 1; }
+.astro-panel__foot .dp { min-width: 210px; }
+.astro-panel__for { margin: 0 0 6px !important; font-size: 12px !important; letter-spacing: .08em; color: #E9D3A1 !important; }
+.astro-src__edit {
+  flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin: -4px -6px -4px 4px; border-radius: 50%;
+  border: 1px solid rgba(233, 211, 161, .28); background: transparent; color: #E6C783; cursor: pointer;
+}
+.astro-src__edit:hover { background: rgba(233, 211, 161, .1); }
+.astro-src__mine span { flex: 1; min-width: 0; text-align: left; }
+.astro-src__mine small { margin-left: 0 !important; white-space: nowrap; }
+.astro-src__notice { color: #E9D3A1 !important; }
+
+/* ── 主动式调香台 ── */
+.active-composer {
+  background: rgba(17, 37, 29, .74) !important;
+  border: 1px solid rgba(212, 175, 106, .22) !important;
+  box-shadow: var(--sf-elev-card) !important;
+  backdrop-filter: blur(22px) saturate(135%); -webkit-backdrop-filter: blur(22px) saturate(135%);
+}
+.active-composer:focus-within { border-color: rgba(230, 199, 131, .55) !important; box-shadow: var(--sf-elev-card), 0 0 0 3px rgba(230, 199, 131, .12) !important; }
+.active-composer__head h2 { color: #F5F0E6 !important; }
+.active-composer__head .make-link { color: #E6C783 !important; }
+.active-composer__tip, .active-composer__count { color: #899B91 !important; }
+.make-inline-cta__hint { color: #B5C2BA !important; }
+.ss-preview-btn { color: #E6C783 !important; border-color: rgba(212, 175, 106, .32) !important; background: rgba(7, 18, 13, .4) !important; }
+.v3-brand__en { color: #E6C783 !important; }
+
+/* ── 市集详情抽屉：香调金字塔、规格、参数、依据 ── */
+.market-tier-head h2 { color: #F5F0E6 !important; }
+.market-tier-head span { color: #899B91 !important; }
+.market-detail__pyramid, .market-param-card, .market-radar-card, .market-evidence-card, .cert-page .cert-section {
+  background: rgba(7, 18, 13, .5) !important;
+  border: 1px solid rgba(212, 175, 106, .2) !important;
+}
+.market-detail__tier + .market-detail__tier { border-top-color: rgba(212, 175, 106, .18) !important; }
+.market-detail__tier span { color: #E6C783 !important; }
+.market-detail__tier strong, .market-param-item strong, .market-spec-card__vol, .market-detail__price-chip strong { color: #F5F0E6 !important; }
+.market-param-item span, .market-spec-card__sub, .market-detail__custom-link { color: #899B91 !important; }
+.market-spec-card {
+  background: rgba(7, 18, 13, .5) !important;
+  border: 1px solid rgba(212, 175, 106, .2) !important;
+}
+.market-spec-card.is-active {
+  background: rgba(200, 164, 93, .14) !important;
+  border-color: rgba(230, 199, 131, .7) !important;
+  box-shadow: 0 6px 16px -6px rgba(201, 160, 82, .4) !important;
+}
+.market-spec-card__price { color: #E6C783 !important; }
+.market-detail__price-chip { background: rgba(7, 18, 13, .5) !important; border-color: rgba(212, 175, 106, .22) !important; color: #B5C2BA !important; }
+.ss-evidence-refs { color: #D8E0DB !important; }
+.ss-evidence-refs li::marker { color: #E6C783; }
+.market-radar-card__head span, .market-evidence-card > span { color: #E6C783 !important; }
+.active-dim-card, .active-dim-card--occasion, .active-dim-card--env {
+  background: rgba(11, 25, 19, .72) !important;
+  border: 1px solid rgba(212, 175, 106, .22) !important;
+}
+.active-dim-card:hover:not(:disabled), .active-dim-card.is-open { border-color: rgba(230, 199, 131, .58) !important; background: rgba(200, 164, 93, .1) !important; }
+.active-dim-card__icon, .active-dim-card--occasion .active-dim-card__icon, .active-dim-card--env .active-dim-card__icon {
+  background: rgba(200, 164, 93, .16) !important; color: #E6C783 !important;
+}
+.active-dim-card__copy strong { color: #F5F0E6 !important; }
+.active-dim-card__copy small { color: #899B91 !important; }
+
+/* ── 调香台分隔线、作品卡标签 ── */
+.make-v12-composer__meta { border-bottom-color: rgba(212, 175, 106, .18) !important; }
+.app-shell:has(.make-v12-hero) .make-input textarea::placeholder { color: #7C8F85 !important; }
+.work-card__tags em {
+  background: rgba(200, 164, 93, .12) !important;
+  border: 1px solid rgba(212, 175, 106, .28) !important;
+  color: #E6C783 !important;
+}
+
+/* ── 我的 · 订单分段、空状态图标；问卷顶栏 ── */
+.me-tabs { background: rgba(7, 18, 13, .6) !important; border: 1px solid rgba(212, 175, 106, .22) !important; }
+.me-tabs button { background: transparent !important; border-color: transparent !important; }
+.me-tabs button.is-on {
+  background: linear-gradient(135deg, #EBD08E 0%, #C9A052 100%) !important;
+  color: #0C1D16 !important; font-weight: 600;
+}
+.me-tabs em { background: rgba(200, 164, 93, .2); color: #E6C783; }
+.me-tabs button.is-on em { background: rgba(12, 29, 22, .18); color: #0C1D16; }
+.me-empty-card__mini-icon { background: rgba(200, 164, 93, .14) !important; color: #E6C783 !important; border: 1px solid rgba(212, 175, 106, .3) !important; }
+.sv__bar {
+  background: rgba(9, 21, 16, .82) !important;
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border-color: rgba(212, 175, 106, .16) !important;
+}
+.sv__brand, .sv__bar > span { color: #E6C783 !important; }

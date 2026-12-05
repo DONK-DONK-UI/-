@@ -24,6 +24,8 @@ import {
 } from 'lucide-react';
 
 import { AppShell } from '../components/AppShell';
+import { ScentWishModal } from '../components/ScentWishModal';
+import { matchPresetByFeeling, type PresetScentPublic } from '../lib/preset-scents';
 import { ModeHint, ModeSwitch, type ScentMode, type ModeDef } from '../components/ModeSwitch';
 import { resolveGenMood, type GenMood } from '../lib/gen-mood';
 import { Generating } from '../components/v2/Generating';
@@ -240,6 +242,7 @@ export function MakePage() {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewBusy, setPreviewBusy] = useState(false);
   const [fixing, setFixing] = useState<Dimension | null>(null);
+  const [wishModal, setWishModal] = useState<{ promptText: string; nearestPreset: PresetScentPublic } | null>(null);
 
   // 进入创作页时允许保存；结束设备会话或明确退出账号后会立即禁止旧组件回写。
   useEffect(() => { resumeDraftWrites(); }, []);
@@ -498,7 +501,23 @@ export function MakePage() {
   const finishDemo = () => {
     const go = () => {
       const w = demoWorkRef.current;
-      if (w) { navigate(`/app/asset/${w.id}`, { state: { fresh: true } }); return; }
+      if (w) {
+        const check = matchPresetByFeeling(
+          (w.feeling24D ?? {}) as Record<string, string>,
+          w.sourceText ?? text,
+        );
+        if (check.matchStatus === 'UNMATCHED_DEVELOPING') {
+          setGen(null);
+          setBusy(false);
+          setWishModal({
+            promptText: (w.sourceText ?? text).trim(),
+            nearestPreset: check.nearestPreset,
+          });
+          return;
+        }
+        navigate(`/app/asset/${w.id}`, { state: { fresh: true } });
+        return;
+      }
       window.setTimeout(go, 120);
     };
     go();
@@ -1521,6 +1540,17 @@ export function MakePage() {
           }}
           onReset={() => { setOverrides((o) => { const n = { ...o }; delete n[fixing]; return n; }); setFixing(null); }}
           onClose={() => setFixing(null)}
+        />
+      )}
+      {wishModal && (
+        <ScentWishModal
+          initialPrompt={wishModal.promptText}
+          nearestPreset={wishModal.nearestPreset}
+          onClose={() => setWishModal(null)}
+          onOpenNearest={(preset) => {
+            setWishModal(null);
+            navigate('/app/market', { state: { openPresetId: preset.preset_id } });
+          }}
         />
       )}
     </AppShell>

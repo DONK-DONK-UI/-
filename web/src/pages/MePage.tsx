@@ -44,6 +44,7 @@ function averageFeeling(list: Array<Feeling24D | null | undefined>): Feeling24D 
 
 import { AppShell, AppLoading } from '../components/AppShell';
 import { WorkCard } from '../components/WorkCard';
+import { DatePicker } from '../components/DatePicker';
 import { useAuth, type UserProfile } from '../lib/auth';
 import { GROWTH_LEVELS, computeGrowthProfile, parseAstroWuxing, type GrowthStatus } from '../lib/astro-wuxing';
 import { isDemo } from '../lib/demo-mode';
@@ -79,11 +80,12 @@ interface Order {
 
 type OrderTab = 'UNPAID' | 'PAID' | 'REVIEW';
 
-/** 三个大标签。 */
-type MeTab = 'WORKS' | 'ORDERS' | 'ACCOUNT';
+/** 四个大标签：作品 / 气味轨迹 / 订单 / 账户。 */
+type MeTab = 'WORKS' | 'TRAJECTORY' | 'ORDERS' | 'ACCOUNT';
 
 const ME_TABS: Array<{ id: MeTab; label: string }> = [
   { id: 'WORKS', label: '我的作品' },
+  { id: 'TRAJECTORY', label: '气味轨迹' },
   { id: 'ORDERS', label: '我的订单' },
   { id: 'ACCOUNT', label: '账户与资料' },
 ];
@@ -279,7 +281,6 @@ export function MePage() {
   return (
     <AppShell title="我的" quiz={{}}>
       <div className="me-page-v5">
-        <div className="v4-me-side">
         {/* 1. 顶部重头戏：深林绿黑金「个人气味 IP 护照卡」 */}
         <section className="me-passport" aria-label="个人气味 IP 护照卡">
           <span className="me-passport__glow" aria-hidden="true" />
@@ -380,41 +381,9 @@ export function MePage() {
           </div>
         </section>
 
-        {/* V2：个人气味 IP —— 轨迹（单人作品）+ 解锁条件（共享配方），规则待确认 */}
-        <section className="ss-card" aria-label="个人气味 IP">
-          <div className="ss-row ss-row--between">
-            <h3>我的气味轨迹</h3>
-            <span className="ss-meta">{(assets ?? []).filter((a) => a.feeling24D).length} 件作品</span>
-          </div>
-          {trajectory ? (
-            <>
-              <FeelingRadar feeling={trajectory} size={200} label="所有作品的平均气味方向" />
-              {highDims(trajectory).length > 0 && (
-                <p className="ss-stat">你的作品反复出现：{highDims(trajectory).slice(0, 5).map((d) => DIM_CN[d]).join('、')}</p>
-              )}
-              <div className="ss-traj" aria-label="每件作品的气味方向">
-                {(assets ?? []).filter((a) => a.feeling24D).map((a) => (
-                  <button key={a.id} type="button" className="ss-traj__item" onClick={() => navigate(`/app/asset/${a.id}`)}>
-                    <FeelingRadar feeling={a.feeling24D} size={120} label={a.name} />
-                    <strong>{a.name}</strong>
-                    <small>{fmtDay(a.createdAt)}</small>
-                  </button>
-                ))}
-              </div>
-            </>
-          ) : (
-            <p>留下第一件作品后，这里会画出你偏好的气味方向，并随作品增多慢慢成形。</p>
-          )}
-          <GrowthLadder growth={growth} />
-          <button type="button" className="app-btn app-btn--ghost app-btn--block" style={{ marginTop: 12 }} onClick={() => navigate('/app/shared')}>
-            <Users size={15} /> 共同创作{shared && shared.length ? ` · ${shared.length} 个进行中/已完成` : ''}
-          </button>
-        </section>
-
-        </div>
-
-        <div className="v4-me-main">
-        {/* 2. 三栏暖宣纸圆角胶囊分段器 */}
+        {/* 右侧主内容区（电脑宽屏与左侧护照卡组成双栏） */}
+        <div className="me-desktop-right">
+        {/* 2. 四栏暗金圆角胶囊分段器 */}
         <nav className="me-tabbar me-tabbar--pill" role="tablist" aria-label="我的">
           {ME_TABS.map((t) => (
             <button
@@ -431,6 +400,41 @@ export function MePage() {
         </nav>
 
         {notice && <p className="me-notice">{notice}</p>}
+
+        {/* ── ② 气味轨迹与共同创作（收进独立 Tab，不再堵在护照卡与作品之间） ── */}
+        {meTab === 'TRAJECTORY' && (
+          <section className="me-panel">
+            <div className="ss-card" aria-label="个人气味 IP">
+              <div className="ss-row ss-row--between">
+                <h3>我的气味轨迹</h3>
+                <span className="ss-meta">{(assets ?? []).filter((a) => a.feeling24D).length} 件作品</span>
+              </div>
+              {trajectory ? (
+                <>
+                  <FeelingRadar feeling={trajectory} size={200} label="所有作品的平均气味方向" />
+                  {highDims(trajectory).length > 0 && (
+                    <p className="ss-stat">你的作品反复出现：{highDims(trajectory).slice(0, 5).map((d) => DIM_CN[d]).join('、')}</p>
+                  )}
+                  <div className="ss-traj" aria-label="每件作品的气味方向">
+                    {(assets ?? []).filter((a) => a.feeling24D).map((a) => (
+                      <button key={a.id} type="button" className="ss-traj__item" onClick={() => navigate(`/app/asset/${a.id}`)}>
+                        <FeelingRadar feeling={a.feeling24D} size={120} label={a.name} />
+                        <strong>{a.name}</strong>
+                        <small>{fmtDay(a.createdAt)}</small>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p>留下第一件作品后，这里会画出你偏好的气味方向，并随作品增多慢慢成形。</p>
+              )}
+              <GrowthLadder growth={growth} />
+              <button type="button" className="app-btn app-btn--ghost app-btn--block" style={{ marginTop: 12 }} onClick={() => navigate('/app/shared')}>
+                <Users size={15} /> 共同创作{shared && shared.length ? ` · ${shared.length} 个进行中/已完成` : ''}
+              </button>
+            </div>
+          </section>
+        )}
 
         {/* ── ① 我的作品 ── */}
         {meTab === 'WORKS' && (
@@ -822,15 +826,10 @@ function EditSheet({
         <h2>{kind === 'email' ? '绑定邮箱' : kind === 'birthday' ? '生日与星盘五行档案' : '收货地址'}</h2>
         {kind === 'birthday' ? (
           <>
-            <label className="app-field">
+            <div className="app-field">
               <span>出生日期</span>
-              <input
-                type="date"
-                value={birthday}
-                max={new Date().toISOString().slice(0, 10)}
-                onChange={(e) => setBirthday(e.target.value)}
-              />
-            </label>
+              <DatePicker block startView="year" value={birthday} onChange={setBirthday} placeholder="选择你的生日" ariaLabel="出生日期" />
+            </div>
             {previewAstro ? (
               <div className="astro-sheet-preview">
                 <strong>{previewAstro.zodiac.symbol} {previewAstro.sealText}</strong>

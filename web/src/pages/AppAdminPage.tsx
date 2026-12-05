@@ -81,6 +81,15 @@ interface DiffuserSystem {
   note?: string;
 }
 
+interface PresetMatchMeta {
+  preset_id: string;
+  name: string;
+  tier: string;
+  badge: string;
+  starting_price_text: string;
+  score?: number;
+}
+
 /** 配方明细 —— 客服照着这个下料。只从管理端接口取。 */
 interface FormulaDetail {
   certificateId: string;
@@ -88,6 +97,7 @@ interface FormulaDetail {
   materialCount: number;
   totalPercentage: number;
   designIntent: string;
+  preset_match?: PresetMatchMeta | null;
   ingredients: Array<{
     materialId: string;
     name: string;
@@ -105,6 +115,17 @@ interface AdminAssetItem {
   name: string;
   certificateId: string;
   username?: string;
+  createdAt: string;
+}
+
+interface ScentWishItem {
+  id: string;
+  wishCode: string;
+  promptText: string;
+  expectedDirections: string[];
+  budgetTier: string;
+  contact: string;
+  nearestPresetName?: string | null;
   createdAt: string;
 }
 
@@ -144,6 +165,8 @@ export function AppAdminPage() {
   /** 作品下料单速查列表（便于无订单时也能直接核对任意作品的下料表与 SOP）。 */
   const [adminAssets, setAdminAssets] = useState<AdminAssetItem[]>([]);
   const [showAssetsLab, setShowAssetsLab] = useState(false);
+  const [scentWishes, setScentWishes] = useState<ScentWishItem[]>([]);
+  const [showWishPool, setShowWishPool] = useState(false);
   /** 发货表单：存 orderId → {carrier, tracking}。 */
   const [shipForm, setShipForm] = useState<Record<string, { carrier: string; tracking: string }>>({});
 
@@ -195,6 +218,14 @@ export function AppAdminPage() {
         .then((ad) => {
           if (ad && Array.isArray(ad.assets)) {
             setAdminAssets(ad.assets as AdminAssetItem[]);
+          }
+        })
+        .catch(() => {});
+      fetch('/api/admin/scent-wishes', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((wd) => {
+          if (wd && Array.isArray(wd.wishes)) {
+            setScentWishes(wd.wishes as ScentWishItem[]);
           }
         })
         .catch(() => {});
@@ -356,7 +387,48 @@ export function AppAdminPage() {
             <FlaskConical size={15} />
             {showAssetsLab ? '收起作品下料单速查' : `作品下料单速查（${adminAssets.length}）`}
           </button>
+          <button
+            type="button"
+            className="adm-survey-link"
+            onClick={() => setShowWishPool((v) => !v)}
+          >
+            <Sparkles size={15} />
+            {showWishPool ? '收起新香许愿池' : `新香许愿池（${scentWishes.length}）`}
+          </button>
         </div>
+
+        {showWishPool && (
+          <section className="adm-lab-panel">
+            <div className="adm-lab-panel__head">
+              <strong>新香许愿池（暂无对应成品香的顾客真实需求）</strong>
+              <small>按时间倒序展示，便于团队优先研发/采购下一批新香型</small>
+            </div>
+            {scentWishes.length === 0 ? (
+              <p className="adm-empty" style={{ margin: '12px 0' }}>暂无顾客许愿记录</p>
+            ) : (
+              <ul className="adm-lab-list">
+                {scentWishes.map((w) => (
+                  <li key={w.id} className="adm-lab-item">
+                    <div className="adm-lab-item__row">
+                      <div>
+                        <strong className="font-mono">{w.wishCode}</strong>
+                        <small style={{ marginLeft: 8, color: '#68706A' }}>{fmt(w.createdAt)}</small>
+                      </div>
+                      {w.budgetTier && <span className="adm-batch-fallback-tag">{w.budgetTier}</span>}
+                    </div>
+                    <p style={{ margin: '6px 0 4px', fontSize: 13.5, color: '#18362B', fontWeight: 500 }}>
+                      “{w.promptText}”
+                    </p>
+                    <p style={{ margin: 0, fontSize: 12, color: '#4A544E' }}>
+                      方向：{w.expectedDirections?.length ? w.expectedDirections.join(' · ') : '未选'}
+                      {w.contact ? ` ｜ 通知：${w.contact}` : ''}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
 
         {showAssetsLab && (
           <section className="adm-lab-panel">
@@ -679,6 +751,23 @@ function FormulaBatchPanel({
 
   return (
     <div className="adm-formula__body adm-batch-panel">
+      {formula.preset_match && (
+        <div
+          style={{
+            marginBottom: 10,
+            padding: '8px 12px',
+            borderRadius: 10,
+            background: 'rgba(24, 54, 43, 0.08)',
+            border: '1px solid rgba(200, 164, 93, 0.45)',
+            color: '#18362B',
+            fontSize: 13,
+            fontWeight: 600,
+          }}
+        >
+          命中预制香型：[{formula.preset_match.preset_id}] {formula.preset_match.name}
+          （{formula.preset_match.tier === 'value_pick' ? '高性价比推荐' : '高奢典藏'} · 参考价 {formula.preset_match.starting_price_text}）
+        </div>
+      )}
       <div className="adm-batch-head">
         <div className="adm-batch-tabs" role="tablist" aria-label="无火香薰瓶型规格">
           {BATCH_SIZES.map((sz) => (

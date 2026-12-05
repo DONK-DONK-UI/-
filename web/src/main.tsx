@@ -26,7 +26,9 @@ import './styles/app-v12-refresh.css';
 import './styles/app-unified.css';
 import './styles/app-v2.css';
 import './styles/app-v3.css';
+import './styles/app-dark-luxury.css';
 import './styles/app-v4.css';
+import './styles/app-v5-dark.css';
 import { initDemoMode } from './lib/demo-mode';
 
 initDemoMode();

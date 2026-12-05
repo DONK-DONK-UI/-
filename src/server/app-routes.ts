@@ -44,6 +44,26 @@ import { buildInterpretation } from "./interpretation.js";
 import { attachUser, publicUser, requireUser } from "./auth.js";
 import { adjustBalance, adjustBalanceIfSufficient, findById } from "./users.js";
 import { publicRecord, sealedRecord, saveCertificate } from "./certificate-store.js";
+import { PersistentMap } from "./storage.js";
+
+interface ScentWish {
+  id: string;
+  wishCode: string;
+  userId: string | null;
+  promptText: string;
+  expectedDirections: string[];
+  budgetTier: string;
+  contact: string;
+  nearestPresetId: string | null;
+  nearestPresetName: string | null;
+  createdAt: string;
+}
+
+const scentWishes = new PersistentMap<ScentWish>(
+  "scent_wishes",
+  "",
+  (v) => (v && typeof v === "object" && typeof (v as ScentWish).id === "string" ? (v as ScentWish) : null),
+);
 import { publicCertificateReviews } from './certificate-reviews.js';
 import { runPipeline } from "./pipeline-bridge.js";
 import { splitCertificate } from "./engine.js";
@@ -1090,6 +1110,7 @@ const submit = async (req: Request, res: Response) => {
         materialCount: sortedIngredients.length,
         totalPercentage: sealed.totalPercentage,
         designIntent: sealed.designIntent,
+        preset_match: sealedExt.preset_match ?? null,
         // 原料与配比 —— 仅供制作使用
         ingredients: sortedIngredients,
         diffuser_system: hasEngineGuides ? sealedExt.diffuser_system : fallbackDiffuserSystem,
@@ -1221,6 +1242,45 @@ const submit = async (req: Request, res: Response) => {
         owner: findById(a.ownerId)?.username ?? "(已注销)",
       })),
     });
+  });
+
+  /** 提交新香许愿报告（无对应成品香时触发）。 */
+  app.post("/api/app/scent-wishes", (req: Request, res: Response) => {
+    const promptText = String(req.body?.promptText ?? "").trim().slice(0, 600);
+    if (!promptText) {
+      return res.status(400).json({ error: "请填写你想要的气味灵感" });
+    }
+    const expectedDirections = Array.isArray(req.body?.expectedDirections)
+      ? req.body.expectedDirections.map((x: unknown) => String(x).trim().slice(0, 40)).filter(Boolean).slice(0, 8)
+      : [];
+    const budgetTier = String(req.body?.budgetTier ?? "").trim().slice(0, 80);
+    const contact = String(req.body?.contact ?? "").trim().slice(0, 120);
+    const nearestPresetId = req.body?.nearestPresetId ? String(req.body.nearestPresetId).trim().slice(0, 40) : null;
+    const nearestPresetName = req.body?.nearestPresetName ? String(req.body.nearestPresetName).trim().slice(0, 60) : null;
+    const userId = ((res.locals as Record<string, unknown>).userId as string | null) ?? null;
+
+    const id = `wish_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`;
+    const wishCode = `WISH-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
+    const rec: ScentWish = {
+      id,
+      wishCode,
+      userId,
+      promptText,
+      expectedDirections,
+      budgetTier,
+      contact,
+      nearestPresetId,
+      nearestPresetName,
+      createdAt: new Date().toISOString(),
+    };
+    scentWishes.set(id, rec);
+    return res.status(201).json({ ok: true, wish: rec });
+  });
+
+  /** 管理端查看「新香许愿池」。 */
+  app.get("/api/admin/scent-wishes", requireAdminLocal, (_req: Request, res: Response) => {
+    const list = Array.from(scentWishes.values()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return res.json({ count: list.length, wishes: list });
   });
 }
 

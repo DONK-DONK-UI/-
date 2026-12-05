@@ -163,16 +163,16 @@ export function AppShell({
                 </span>
               </span>
             </div>
-            {/* 电脑端：主导航放进顶栏（手机端隐藏，仍用底部 Tab） */}
+            {/* 电脑端：主导航放进顶栏居中暗金胶囊（手机端隐藏，仍用底部 Tab） */}
             {tabs && (
-              <nav className="app-topnav" aria-label="主导航（宽屏）">
+              <nav className="app-desktop-nav" aria-label="主导航（宽屏）">
                 {TABS.map((tab) => {
                   const Icon = tab.icon;
                   const active = isTabActive(tab.path, location.pathname);
                   return (
-                    <Link key={tab.path} to={tab.path} className={`app-topnav__item ${active ? 'is-active' : ''}`} aria-current={active ? 'page' : undefined}>
-                      <Icon size={16} strokeWidth={active ? 2.2 : 1.8} aria-hidden="true" />
-                      {tab.label}
+                    <Link key={tab.path} to={tab.path} className={active ? 'is-active' : ''} aria-current={active ? 'page' : undefined}>
+                      <Icon size={15} strokeWidth={active ? 2.2 : 1.8} aria-hidden="true" />
+                      <span>{tab.label}</span>
                     </Link>
                   );
                 })}

@@ -2436,3 +2436,130 @@
     padding: 14px 12px 44px;
   }
 }
+
+
+/* Phase 9: 市集分层推荐榜标题与前置标价 */
+.market-tier-block { margin-top: 16px; }
+.market-tier-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.market-tier-head h2 { margin: 0; font-family: var(--sf-serif); font-size: 17px; font-weight: 600; color: #18362B; }
+.market-tier-head span { font-size: 11.5px; color: #68706A; }
+.market-card-v4__code--top { background: linear-gradient(135deg, #E8C97E, #C8A45D) !important; color: #18362B !important; font-weight: 700 !important; }
+.market-card-v4__title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.market-card-v4__price { font-size: 13.5px; font-weight: 700; color: #18362B; white-space: nowrap; }
+.market-detail__prices { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.market-detail__price-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 10px; background: #F2F5F2; border: 1px solid rgba(24, 54, 43, 0.12); font-size: 12px; color: #4A544E; }
+.market-detail__price-chip strong { color: #18362B; font-weight: 700; }
+
+
+/* Phase 9.1: 市集详情抽屉并排规格卡 / 气味参数 / 取香凭证 */
+.market-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 8px;
+  margin: 14px 0 6px;
+}
+.market-spec-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: #F6F8F6;
+  border: 1px solid rgba(24, 54, 43, 0.12);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.market-spec-card.is-active {
+  background: rgba(24, 54, 43, 0.08);
+  border-color: #18362B;
+  box-shadow: 0 4px 12px -4px rgba(24, 54, 43, 0.18);
+}
+.market-spec-card__vol { font-size: 13px; font-weight: 700; color: #18362B; }
+.market-spec-card__sub { font-size: 11px; color: #68706A; }
+.market-spec-card__price { font-size: 14px; font-weight: 700; color: #A88240; margin-top: 2px; }
+
+.market-param-card {
+  margin: 14px 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: #F7F9F7;
+  border: 1px solid rgba(24, 54, 43, 0.08);
+}
+.market-param-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+.market-param-item { display: flex; flex-direction: column; gap: 2px; }
+.market-param-item span { font-size: 11px; color: #68706A; }
+.market-param-item strong { font-size: 12px; font-weight: 500; color: #18362B; line-height: 1.45; }
+
+.market-voucher-card {
+  margin: 12px 0;
+  padding: 14px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #12281F, #1A392C);
+  border: 1px solid rgba(230, 199, 131, 0.45);
+  color: #FAF7F0;
+}
+.market-voucher-card__eyebrow {
+  display: block;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: #E6C783;
+  margin-bottom: 4px;
+}
+.market-voucher-card h4 { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: #FFF; }
+.market-voucher-card p { margin: 0 0 10px; font-size: 12px; line-height: 1.55; color: rgba(250, 247, 240, 0.82); }
+.market-voucher-card__copy {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(230, 199, 131, 0.6);
+  background: rgba(230, 199, 131, 0.2);
+  color: #FFF6DF;
+  font-size: 12px;
+  cursor: pointer;
+}
+.market-detail__custom-link {
+  margin-top: 10px;
+  background: none;
+  border: none;
+  color: #7C8781;
+  font-size: 12px;
+  cursor: pointer;
+  text-align: center;
+  width: 100%;
+}
+
+
+/* Phase 10: 市集完整作品档案抽屉（雷达图 / 依据 / 宽屏拉高） */
+.market-detail-sheet {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.market-radar-card,
+.market-evidence-card {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #F7F9F7;
+  border: 1px solid rgba(24, 54, 43, 0.08);
+}
+.market-radar-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.market-radar-card__head span,
+.market-evidence-card > span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #A88240;
+}
+.market-radar-card__head small {
+  font-size: 11.5px;
+  color: #68706A;
+}

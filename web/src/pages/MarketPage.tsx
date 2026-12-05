@@ -12,9 +12,11 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Sparkles, X } from 'lucide-react';
 
 import { AppShell } from '../components/AppShell';
+import { AstroReverseCard } from '../components/AstroReverseCard';
+import { FeelingRadar } from '../components/v2/ScentReport';
+import { rememberDemoWork } from '../lib/demo-engine';
 import type { AuraKey } from '../lib/scent-aura';
-
-type NoteCategory = '全部' | '木质调' | '茶香调' | '柑橘水生' | '花果调' | '琥珀焚香';
+import { PRESET_SCENTS_PUBLIC, type NoteCategory, type PresetScentPublic } from '../lib/preset-scents';
 
 const CATEGORIES: NoteCategory[] = ['全部', '木质调', '茶香调', '柑橘水生', '花果调', '琥珀焚香'];
 
@@ -346,11 +348,86 @@ function IngredientIcon({ kind }: { kind: IngredientCard['icon'] }) {
 export function MarketPage() {
   const navigate = useNavigate();
   const [category, setCategory] = useState<NoteCategory>('全部');
-  const [selectedWork, setSelectedWork] = useState<MarketSpecimen | null>(null);
+  const [selectedWork, setSelectedWork] = useState<PresetScentPublic | null>(null);
+  const [selectedSpec, setSelectedSpec] = useState<string>('');
+  const [voucherOpen, setVoucherOpen] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [savedWorkId, setSavedWorkId] = useState<string>('');
 
-  const visibleWorks = category === '全部'
-    ? MARKET_WORKS
-    : MARKET_WORKS.filter((w) => w.category === category);
+  const openSpecimen = (work: PresetScentPublic) => {
+    const specs = Object.keys(work.price_tiers);
+    const defaultSpec = specs.find((s) => s.includes('30ml')) ?? specs[0] ?? '';
+    setSelectedWork(work);
+    setSelectedSpec(defaultSpec);
+    setVoucherOpen(false);
+    setCopiedCode(false);
+    setSavedWorkId('');
+  };
+
+  const savePresetToMyWorks = (work: PresetScentPublic, spec: string) => {
+    const price = work.price_tiers[spec] ?? 0;
+    const workId = `demo_preset_${work.preset_id.toLowerCase()}_${Date.now().toString(36)}`;
+    const nowIso = new Date().toISOString();
+    rememberDemoWork({
+      id: workId,
+      name: `${work.name}（${spec}）`,
+      tagline: `${work.preset_id} · ${work.badge} · ¥${price}`,
+      description: work.story,
+      cover: '/assets/covers/cover-01.svg',
+      certificateId: `${work.preset_id}-${spec}`,
+      fingerprint: `PRESET-${work.preset_id}`,
+      feelingProfile: [],
+      interpretation: {
+        feelings: work.moods,
+        quote: '',
+        source: `来自气味市集「${work.name}」${spec}（¥${price}）`,
+        translation: work.evidence_refs.join('；'),
+        generatedBy: 'template',
+      },
+      sourceText: `${work.name} · ${work.notes_pyramid.top}`,
+      createdAt: nowIso,
+      isOwner: true,
+      feeling24D: work.feeling_24d,
+      evidence_refs: work.evidence_refs,
+      evidenceStatus: 'PRESET',
+    });
+    setSavedWorkId(workId);
+    setVoucherOpen(true);
+  };
+
+  const specSubtitle = (spec: string) => {
+    if (spec.includes('10ml')) return '试香装';
+    if (spec.includes('30ml')) return '主力瓶';
+    if (spec.includes('50ml')) return '礼盒装';
+    return '标准装';
+  };
+
+  const durationText = (spec: string) => {
+    if (spec.includes('10ml')) return '约 15 天';
+    if (spec.includes('30ml')) return '约 30–45 天';
+    if (spec.includes('50ml')) return '约 60 天';
+    return '约 30 天';
+  };
+
+  const sweetnessText = (level: PresetScentPublic['sweetness_level']) => {
+    if (level === 'LOW') return '无甜 · 清冽干爽';
+    if (level === 'MEDIUM') return '微甜 · 柔和平衡';
+    return '醇甜 · 温暖浓郁';
+  };
+
+  const spaceText = (family: PresetScentPublic['scent_family']) => {
+    if (family === '茶香调') return '书房 / 办公桌 / 玄关';
+    if (family === '柑橘水生') return '客厅 / 浴室 / 书桌';
+    if (family === '木质调') return '书房 / 客厅 / 冥想角';
+    if (family === '花果调') return '卧室 / 梳妆台 / 客厅';
+    return '客厅 / 会客室 / 卧室';
+  };
+
+  const filtered = category === '全部'
+    ? PRESET_SCENTS_PUBLIC
+    : PRESET_SCENTS_PUBLIC.filter((w) => w.scent_family === category);
+  const valuePicks = filtered.filter((w) => w.tier === 'value_pick');
+  const luxuryReserves = filtered.filter((w) => w.tier === 'luxury_reserve');
 
   const goMakeWithInspiration = (payload: { text: string; aura: AuraKey; title: string }) => {
     setSelectedWork(null);
@@ -395,30 +472,77 @@ export function MarketPage() {
           ))}
         </nav>
 
-        {/* 3. 双列杂志风「气味作品画廊」 */}
-        <section className="market-gallery" aria-label="气味作品画廊">
-          {visibleWorks.map((work) => (
-            <button
-              key={work.id}
-              type="button"
-              className="market-card-v4"
-              onClick={() => setSelectedWork(work)}
-            >
-              <div className="market-card-v4__cover" style={{ background: work.gradient }}>
-                <div className="market-card-v4__cover-top">
-                  <span className="market-card-v4__code">{work.code}</span>
-                  <span className="market-card-v4__tag">{work.category}</span>
-                </div>
-                <SpecimenSvg kind={work.svgKind} color={work.accent} />
-              </div>
-              <div className="market-card-v4__body">
-                <h2>{work.title}</h2>
-                <span className="market-card-v4__notes">{work.coreNotes}</span>
-                <p>{work.excerpt}</p>
-              </div>
-            </button>
-          ))}
-        </section>
+        {/* 3. 第一区块（C 位置顶）：高性价比推荐榜 */}
+        {valuePicks.length > 0 && (
+          <section className="market-tier-block" aria-label="高性价比推荐榜">
+            <div className="market-tier-head">
+              <h2>高性价比推荐榜</h2>
+              <span>摊位人气精选 · 闭眼入不踩雷</span>
+            </div>
+            <div className="market-gallery">
+              {valuePicks.map((work) => (
+                <button
+                  key={work.preset_id}
+                  type="button"
+                  className="market-card-v4"
+                  onClick={() => openSpecimen(work)}
+                >
+                  <div className="market-card-v4__cover" style={{ background: work.gradient }}>
+                    <div className="market-card-v4__cover-top">
+                      <span className="market-card-v4__code market-card-v4__code--top">{work.badge}</span>
+                      <span className="market-card-v4__tag">{work.scent_family}</span>
+                    </div>
+                    <SpecimenSvg kind={work.svgKind} color={work.accent} />
+                  </div>
+                  <div className="market-card-v4__body">
+                    <div className="market-card-v4__title-row">
+                      <h2>{work.name}</h2>
+                      <strong className="market-card-v4__price">{work.starting_price_text}</strong>
+                    </div>
+                    <span className="market-card-v4__notes">{work.notes_pyramid.top}</span>
+                    <p>{work.story}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* 4. 第二区块（顺延下沉）：高奢典藏系列 */}
+        {luxuryReserves.length > 0 && (
+          <section className="market-tier-block" aria-label="高奢典藏系列">
+            <div className="market-tier-head">
+              <h2>高奢典藏系列</h2>
+              <span>沙龙进阶定制 · 礼盒典藏</span>
+            </div>
+            <div className="market-gallery">
+              {luxuryReserves.map((work) => (
+                <button
+                  key={work.preset_id}
+                  type="button"
+                  className="market-card-v4"
+                  onClick={() => openSpecimen(work)}
+                >
+                  <div className="market-card-v4__cover" style={{ background: work.gradient }}>
+                    <div className="market-card-v4__cover-top">
+                      <span className="market-card-v4__code">{work.badge}</span>
+                      <span className="market-card-v4__tag">{work.scent_family}</span>
+                    </div>
+                    <SpecimenSvg kind={work.svgKind} color={work.accent} />
+                  </div>
+                  <div className="market-card-v4__body">
+                    <div className="market-card-v4__title-row">
+                      <h2>{work.name}</h2>
+                      <strong className="market-card-v4__price">{work.starting_price_text}</strong>
+                    </div>
+                    <span className="market-card-v4__notes">{work.notes_pyramid.top}</span>
+                    <p>{work.story}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* 4. 底部专题：「经典香材风味志」 */}
         <section className="market-ingredients" aria-label="经典香材风味志">
@@ -459,7 +583,7 @@ export function MarketPage() {
           className="sheet-backdrop"
           role="dialog"
           aria-modal="true"
-          aria-label={`${selectedWork.title} 气味档案详情`}
+            aria-label={`${selectedWork.name} 气味档案详情`}
           onClick={() => setSelectedWork(null)}
         >
           <div className="sheet market-detail-sheet" onClick={(e) => e.stopPropagation()}>
@@ -475,13 +599,38 @@ export function MarketPage() {
               </button>
               <SpecimenSvg kind={selectedWork.svgKind} color={selectedWork.accent} />
               <div className="market-detail__cover-meta">
-                <span>{selectedWork.code} · {selectedWork.category}</span>
-                <h2>{selectedWork.title}</h2>
-                <small>{selectedWork.coreNotes}</small>
+                <span>{selectedWork.preset_id} · {selectedWork.badge} · {selectedWork.scent_family}</span>
+                <h2>{selectedWork.name}</h2>
+                <small>{selectedWork.starting_price_text}</small>
               </div>
             </div>
 
             <p className="market-detail__story">{selectedWork.story}</p>
+
+            {/* 并排可点选规格卡片 */}
+            <div className="market-spec-grid" role="radiogroup" aria-label="选择规格">
+              {Object.entries(selectedWork.price_tiers).map(([spec, price]) => {
+                const active = selectedSpec === spec;
+                return (
+                  <button
+                    key={spec}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    className={`market-spec-card ${active ? 'is-active' : ''}`}
+                    onClick={() => {
+                      setSelectedSpec(spec);
+                      setVoucherOpen(false);
+                      setCopiedCode(false);
+                    }}
+                  >
+                    <span className="market-spec-card__vol">{spec}</span>
+                    <small className="market-spec-card__sub">{specSubtitle(spec)}</small>
+                    <strong className="market-spec-card__price">¥{price}</strong>
+                  </button>
+                );
+              })}
+            </div>
 
             {/* 极细金色菱形分割线 ── ◇ ── */}
             <div className="market-detail__divider" aria-hidden="true">
@@ -493,37 +642,117 @@ export function MarketPage() {
             <div className="market-detail__pyramid">
               <div className="market-detail__tier">
                 <span>前调 · TOP</span>
-                <strong>{selectedWork.pyramid.top}</strong>
+                <strong>{selectedWork.notes_pyramid.top}</strong>
               </div>
               <div className="market-detail__tier">
                 <span>中调 · HEART</span>
-                <strong>{selectedWork.pyramid.heart}</strong>
+                <strong>{selectedWork.notes_pyramid.heart}</strong>
               </div>
               <div className="market-detail__tier">
                 <span>尾调 · BASE</span>
-                <strong>{selectedWork.pyramid.base}</strong>
+                <strong>{selectedWork.notes_pyramid.base}</strong>
               </div>
             </div>
 
-            <div className="market-detail__moods">
-              {selectedWork.moods.map((m) => (
-                <span key={m}>
-                  <Sparkles size={11} aria-hidden="true" /> {m}
-                </span>
-              ))}
+            {/* 3. 24D 气味感觉雷达图 + 气味参数与场景档案 */}
+            <div className="market-radar-card" aria-label="24 维气味感觉画像">
+              <div className="market-radar-card__head">
+                <span>SCENT PORTRAIT · 24 维气味画像</span>
+                <small>{selectedWork.scent_family}</small>
+              </div>
+              <FeelingRadar feeling={selectedWork.feeling_24d} size={210} label={`${selectedWork.name} 24 维气味画像`} />
             </div>
+
+            <div className="market-param-card" aria-label="气味参数与场景档案">
+              <div className="market-param-grid">
+                <div className="market-param-item">
+                  <span>适用空间</span>
+                  <strong>{spaceText(selectedWork.scent_family)}</strong>
+                </div>
+                <div className="market-param-item">
+                  <span>甜度 / 浓淡</span>
+                  <strong>{sweetnessText(selectedWork.sweetness_level)}</strong>
+                </div>
+                <div className="market-param-item">
+                  <span>建议扩香时长</span>
+                  <strong>{durationText(selectedSpec)}</strong>
+                </div>
+                <div className="market-param-item">
+                  <span>香调依据</span>
+                  <strong>{selectedWork.evidence_refs[0] ?? '24 维感官平衡结构'}</strong>
+                </div>
+              </div>
+            </div>
+
+            {/* 4. 星座与五行契合解读 */}
+            <AstroReverseCard
+              scentName={selectedWork.name}
+              scentSignals={selectedWork.moods}
+            />
+
+            {/* 5. 香调映射依据（evidence_refs） */}
+            {selectedWork.evidence_refs.length > 0 && (
+              <div className="market-evidence-card" aria-label="香调映射依据">
+                <span>SCENT BASIS · 香调映射依据</span>
+                <ul className="ss-evidence-refs">
+                  {selectedWork.evidence_refs.map((ref, idx) => (
+                    <li key={idx}>{ref}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {voucherOpen && (
+              <div className="market-voucher-card" role="status">
+                <span className="market-voucher-card__eyebrow">取香 / 下单凭证（已收录至我的作品）</span>
+                <h4>
+                  {selectedWork.preset_id} · {selectedWork.name} · {selectedSpec}（¥{selectedWork.price_tiers[selectedSpec]}）
+                </h4>
+                <p>线下摆摊直接出示此编号即可 30 秒现场装瓶；线上购买可截图发给客服确认制作。</p>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="market-voucher-card__copy"
+                    onClick={() => {
+                      const txt = `${selectedWork.preset_id} ${selectedWork.name} ${selectedSpec} ¥${selectedWork.price_tiers[selectedSpec]}`;
+                      void navigator.clipboard?.writeText(txt).catch(() => {});
+                      setCopiedCode(true);
+                    }}
+                  >
+                    {copiedCode ? '已复制选香编号 ✓' : '复制选香编号'}
+                  </button>
+                  <button
+                    type="button"
+                    className="market-voucher-card__copy"
+                    onClick={() => {
+                      setSelectedWork(null);
+                      navigate(savedWorkId ? `/app/asset/${savedWorkId}` : '/app/me');
+                    }}
+                  >
+                    前往我的作品查看完整档案 →
+                  </button>
+                </div>
+              </div>
+            )}
 
             <div className="market-detail__actions">
               <button
                 type="button"
                 className="app-btn app-btn--primary app-btn--block"
+                onClick={() => savePresetToMyWorks(selectedWork, selectedSpec)}
+              >
+                选定这款香 · ¥{selectedWork.price_tiers[selectedSpec] ?? ''} <ArrowRight size={16} />
+              </button>
+              <button
+                type="button"
+                className="market-detail__custom-link"
                 onClick={() => goMakeWithInspiration({
-                  text: selectedWork.promptText,
+                  text: selectedWork.story,
                   aura: selectedWork.aura,
-                  title: selectedWork.title,
+                  title: selectedWork.name,
                 })}
               >
-                借此灵感去调香 <ArrowRight size={16} />
+                想根据自己的故事重新定制？去调香主页 →
               </button>
             </div>
           </div>

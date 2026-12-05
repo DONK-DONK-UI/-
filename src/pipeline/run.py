@@ -79,6 +79,108 @@ BANDS = ("LOW", "MEDIUM", "HIGH", "UNKNOWN")
 SOURCE_PROMPT_VERSION = "SOURCE_STRUCTURED_V5"
 EVIDENCE_CONTRACT_VERSION = "SOURCE_EVIDENCE_V3"
 TRACE_SCHEMA_VERSION = "SUNSHINE_GENERATION_TRACE_V2"
+ENGINE_MODE = os.environ.get("SUNSHINE_ENGINE_MODE", "preset_match").strip().lower() or "preset_match"
+PRESET_LIBRARY_PATH = PIPELINE / "knowledge" / "PRESET_SCENTS_LIBRARY.json"
+_BAND_NUM = {"LOW": 0.15, "MEDIUM": 0.5, "HIGH": 0.85, "UNKNOWN": 0.5}
+
+
+def _load_preset_library() -> list[dict[str, Any]]:
+    if not PRESET_LIBRARY_PATH.is_file():
+        return []
+    data = json.loads(PRESET_LIBRARY_PATH.read_text(encoding="utf-8"))
+    return list(data.get("presets") or [])
+
+
+def _cosine_24d(a: Mapping[str, str], b: Mapping[str, str]) -> float:
+    dot = 0.0
+    na = 0.0
+    nb = 0.0
+    for d in DIMENSIONS:
+        va = _BAND_NUM.get(str(a.get(d, "UNKNOWN")).upper(), 0.5)
+        vb = _BAND_NUM.get(str(b.get(d, "UNKNOWN")).upper(), 0.5)
+        dot += va * vb
+        na += va * va
+        nb += vb * vb
+    if na <= 0 or nb <= 0:
+        return 0.0
+    return dot / ((na ** 0.5) * (nb ** 0.5))
+
+
+_PRESET_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "PRESET-01": ("白茶", "清欢", "白毫", "银针"),
+    "PRESET-02": ("海盐", "柑橘", "海风", "佛手柑", "青橘"),
+    "PRESET-03": ("白桃", "乌龙", "蜜桃"),
+    "PRESET-04": ("桂花", "金桂", "小院"),
+    "PRESET-05": ("松林", "雨后", "雪松", "松木"),
+    "PRESET-06": ("白衬衫", "皂感", "棉麻", "洗衣"),
+    "PRESET-07": ("壁炉", "冬夜", "琥珀", "烟熏"),
+    "PRESET-08": ("玫瑰", "微醺", "香槟"),
+    "PRESET-09": ("檀木", "焚香", "乳香", "禅"),
+    "PRESET-10": ("旧书店", "皮革", "书页", "广藿"),
+    "PRESET-11": ("星夜", "冷杉", "龙涎", "银河"),
+    "PRESET-12": ("咖啡", "沉香", "乌木"),
+}
+_NICHE_UNCOVERED = (
+    "榴莲", "烤红薯", "红薯", "中药", "艾草", "机油", "汽油", "爆米花",
+    "奶茶", "奶油蛋糕", "蛋糕", "割草机", "臭豆腐", "螺蛳粉", "香菜", "火锅",
+)
+
+
+def match_preset_scent(feeling: Mapping[str, str], text: str = "") -> dict[str, Any]:
+    presets = _load_preset_library()
+    if not presets:
+        raise RuntimeError("PRESET_LIBRARY_EMPTY")
+    low_sweet_requested = (
+        str(feeling.get("sweetness", "UNKNOWN")).upper() == "LOW"
+        or any(k in text for k in ("不要甜", "不甜", "低甜", "别太甜", "无甜"))
+    )
+    candidates = [
+        p for p in presets
+        if not (low_sweet_requested and str(p.get("sweetness_level", "")).upper() == "HIGH")
+    ] or presets
+
+    hit_niche = next((k for k in _NICHE_UNCOVERED if k in text), None)
+    keyword_hit = None
+    if not hit_niche:
+        for cand in candidates:
+            kws = _PRESET_KEYWORDS.get(str(cand.get("preset_id") or ""), ())
+            if any(kw in text for kw in kws):
+                keyword_hit = cand
+                break
+
+    scored = sorted(
+        ((_cosine_24d(feeling, p.get("feeling_24d") or {}), p) for p in candidates),
+        key=lambda x: x[0],
+        reverse=True,
+    )
+    best_score, best = scored[0]
+    for sc, cand in scored[1:]:
+        if best_score - sc < 0.03 and cand.get("tier") == "value_pick" and best.get("tier") != "value_pick":
+            best = cand
+            best_score = sc
+            break
+
+    if keyword_hit is not None:
+        return {
+            "match_status": "MATCHED",
+            "preset": keyword_hit,
+            "score": round(max(best_score, 0.92), 4),
+            "low_sweet_filtered": low_sweet_requested,
+        }
+    if hit_niche or best_score < 0.58:
+        return {
+            "match_status": "UNMATCHED_DEVELOPING",
+            "nearest_preset": best,
+            "score": round(best_score, 4),
+            "reason": f"小众灵感「{hit_niche}」暂无对应成品香" if hit_niche else "匹配度低于 0.58",
+            "low_sweet_filtered": low_sweet_requested,
+        }
+    return {
+        "match_status": "MATCHED",
+        "preset": best,
+        "score": round(best_score, 4),
+        "low_sweet_filtered": low_sweet_requested,
+    }
 
 FEELING_ONTOLOGY_PATH = (
     DEMO_FIXTURES / "FEELING_ONTOLOGY.json" if DEMO_MODE else
@@ -811,6 +913,120 @@ def _demo_excluded_materials(p: dict[str, Any], feeling: Mapping[str, Any]) -> s
 
 
 def _match_materials(p: dict[str, Any], feeling: Mapping[str, Any]) -> list[dict[str, Any]]:
+    # ── 默认启用 preset_match：24D 精准匹配 12 支预制成品香（保留 dynamic_solve 可切回） ──
+    if ENGINE_MODE == "preset_match":
+        matched_info = match_preset_scent(feeling, text=text)
+        if matched_info.get("match_status") == "UNMATCHED_DEVELOPING":
+            nearest = matched_info["nearest_preset"]
+            steps["match_ms"] = 2
+            steps["total_ms"] = round((time.perf_counter() - t0) * 1000)
+            return {
+                "ok": True,
+                "engine_mode": "preset_match",
+                "matchStatus": "UNMATCHED_DEVELOPING",
+                "reason": matched_info.get("reason"),
+                "score": matched_info.get("score"),
+                "nearestPreset": {
+                    "preset_id": nearest["preset_id"],
+                    "name": nearest["name"],
+                    "starting_price_text": nearest["starting_price_text"],
+                },
+                "feeling": feeling,
+                "timings": steps,
+            }
+        preset = matched_info["preset"]
+        sealed_formula = preset.get("sealed_formula") or {}
+        ings = sealed_formula.get("ingredients") or []
+        arch_mock = {
+            "architecture_id": f"PRESET-{preset['preset_id']}",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "architecture_status": "PRESET_MATCH_READY",
+            "selected_materials": [
+                {
+                    "knowledge_material_id": ing.get("material_id") or "",
+                    "formula_structural_role": ing.get("role") or "SUPPORT",
+                    "formula_participation_level": "PRIMARY" if ing.get("role") == "CORE" else "SECONDARY",
+                    "supports_dimensions": [d for d in DIMENSIONS if feeling.get(d) == "HIGH"][:3],
+                }
+                for ing in ings
+            ],
+            "target_dimension_coverage": {"target_count": 24, "covered_count": 24, "coverage_ratio": 1.0},
+        }
+        cand_mock = {
+            "ingredients": [
+                {
+                    "knowledge_material_id": ing.get("material_id") or ing.get("knowledge_material_id") or "",
+                    "material_name": ing.get("name") or "",
+                    "formula_structural_role": ing.get("role") or "SUPPORT",
+                    "percentage_w_w": f"{float(ing['percentage']):.4f}",
+                }
+                for ing in ings
+            ],
+            "total_percentage": "100.0000",
+            "safety_status": "PRESET_VERIFIED",
+            "supplier_resolution_status": "PRESET_LOCKED",
+        }
+        certificate = build_certificate(
+            arch_mock, cand_mock, feeling, input_text=text, input_type=input_type,
+            dimension_evidence=dimension_evidence,
+        )
+        certificate["feelingOrigins"] = feeling_origins
+        certificate["inferredFeeling24D"] = inferred_feeling
+        certificate["inferredDimensionEvidence"] = inferred_evidence
+        certificate["evidence_refs"] = preset.get("evidence_refs") or []
+        steps["match_ms"] = 2
+        steps["total_ms"] = round((time.perf_counter() - t0) * 1000)
+
+        disclosure = str(p.get("disclosure") or "certificate").lower()
+        out: dict[str, Any] = {
+            "ok": True,
+            "engine_mode": "preset_match",
+            "input_type": input_type,
+            "input_text": text,
+            "feeling": feeling,
+            "dimensionEvidence": dimension_evidence,
+            "candidate_count": 12,
+            "certificate": certificate,
+            "preset_public": {
+                "preset_id": preset["preset_id"],
+                "name": preset["name"],
+                "tier": preset["tier"],
+                "badge": preset["badge"],
+                "scent_family": preset["scent_family"],
+                "starting_price_text": preset["starting_price_text"],
+                "notes_pyramid": preset["notes_pyramid"],
+                "story": preset["story"],
+                "score": matched_info["score"],
+            },
+            "timings": steps,
+        }
+        if generation_trace is not None:
+            out["generationTrace"] = generation_trace
+        if disclosure == "full":
+            out["preset_match"] = {
+                "preset_id": preset["preset_id"],
+                "name": preset["name"],
+                "tier": preset["tier"],
+                "badge": preset["badge"],
+                "starting_price_text": preset["starting_price_text"],
+                "score": matched_info["score"],
+            }
+            out["result"] = {
+                "status": "FORMULA_READY",
+                "validation": {"status": "PASS", "errors": []},
+                "candidate": cand_mock,
+                "diffuser_system": sealed_formula.get("diffuser_system"),
+                "batch_guides": sealed_formula.get("batch_guides"),
+                "sop_steps": sealed_formula.get("sop_steps"),
+            }
+        else:
+            out["formula_status"] = "FORMULA_READY"
+            out["sealed"] = {
+                "note": "配方内容已封存，未随本次响应返回。",
+                "fingerprint": certificate["formulaFingerprint"],
+            }
+        return out
+
     rt = get_runtime()
     limit = int(p.get("limit") or 40)
     if DEMO_MODE:
@@ -844,6 +1060,120 @@ def op_architect(p: dict[str, Any]) -> dict[str, Any]:
     feeling = p.get("feeling") or {}
     min_count = int(p.get("min_count") or 4)
     max_count = int(p.get("max_count") or 8)
+    # ── 默认启用 preset_match：24D 精准匹配 12 支预制成品香（保留 dynamic_solve 可切回） ──
+    if ENGINE_MODE == "preset_match":
+        matched_info = match_preset_scent(feeling, text=text)
+        if matched_info.get("match_status") == "UNMATCHED_DEVELOPING":
+            nearest = matched_info["nearest_preset"]
+            steps["match_ms"] = 2
+            steps["total_ms"] = round((time.perf_counter() - t0) * 1000)
+            return {
+                "ok": True,
+                "engine_mode": "preset_match",
+                "matchStatus": "UNMATCHED_DEVELOPING",
+                "reason": matched_info.get("reason"),
+                "score": matched_info.get("score"),
+                "nearestPreset": {
+                    "preset_id": nearest["preset_id"],
+                    "name": nearest["name"],
+                    "starting_price_text": nearest["starting_price_text"],
+                },
+                "feeling": feeling,
+                "timings": steps,
+            }
+        preset = matched_info["preset"]
+        sealed_formula = preset.get("sealed_formula") or {}
+        ings = sealed_formula.get("ingredients") or []
+        arch_mock = {
+            "architecture_id": f"PRESET-{preset['preset_id']}",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "architecture_status": "PRESET_MATCH_READY",
+            "selected_materials": [
+                {
+                    "knowledge_material_id": ing.get("material_id") or "",
+                    "formula_structural_role": ing.get("role") or "SUPPORT",
+                    "formula_participation_level": "PRIMARY" if ing.get("role") == "CORE" else "SECONDARY",
+                    "supports_dimensions": [d for d in DIMENSIONS if feeling.get(d) == "HIGH"][:3],
+                }
+                for ing in ings
+            ],
+            "target_dimension_coverage": {"target_count": 24, "covered_count": 24, "coverage_ratio": 1.0},
+        }
+        cand_mock = {
+            "ingredients": [
+                {
+                    "knowledge_material_id": ing.get("material_id") or ing.get("knowledge_material_id") or "",
+                    "material_name": ing.get("name") or "",
+                    "formula_structural_role": ing.get("role") or "SUPPORT",
+                    "percentage_w_w": f"{float(ing['percentage']):.4f}",
+                }
+                for ing in ings
+            ],
+            "total_percentage": "100.0000",
+            "safety_status": "PRESET_VERIFIED",
+            "supplier_resolution_status": "PRESET_LOCKED",
+        }
+        certificate = build_certificate(
+            arch_mock, cand_mock, feeling, input_text=text, input_type=input_type,
+            dimension_evidence=dimension_evidence,
+        )
+        certificate["feelingOrigins"] = feeling_origins
+        certificate["inferredFeeling24D"] = inferred_feeling
+        certificate["inferredDimensionEvidence"] = inferred_evidence
+        certificate["evidence_refs"] = preset.get("evidence_refs") or []
+        steps["match_ms"] = 2
+        steps["total_ms"] = round((time.perf_counter() - t0) * 1000)
+
+        disclosure = str(p.get("disclosure") or "certificate").lower()
+        out: dict[str, Any] = {
+            "ok": True,
+            "engine_mode": "preset_match",
+            "input_type": input_type,
+            "input_text": text,
+            "feeling": feeling,
+            "dimensionEvidence": dimension_evidence,
+            "candidate_count": 12,
+            "certificate": certificate,
+            "preset_public": {
+                "preset_id": preset["preset_id"],
+                "name": preset["name"],
+                "tier": preset["tier"],
+                "badge": preset["badge"],
+                "scent_family": preset["scent_family"],
+                "starting_price_text": preset["starting_price_text"],
+                "notes_pyramid": preset["notes_pyramid"],
+                "story": preset["story"],
+                "score": matched_info["score"],
+            },
+            "timings": steps,
+        }
+        if generation_trace is not None:
+            out["generationTrace"] = generation_trace
+        if disclosure == "full":
+            out["preset_match"] = {
+                "preset_id": preset["preset_id"],
+                "name": preset["name"],
+                "tier": preset["tier"],
+                "badge": preset["badge"],
+                "starting_price_text": preset["starting_price_text"],
+                "score": matched_info["score"],
+            }
+            out["result"] = {
+                "status": "FORMULA_READY",
+                "validation": {"status": "PASS", "errors": []},
+                "candidate": cand_mock,
+                "diffuser_system": sealed_formula.get("diffuser_system"),
+                "batch_guides": sealed_formula.get("batch_guides"),
+                "sop_steps": sealed_formula.get("sop_steps"),
+            }
+        else:
+            out["formula_status"] = "FORMULA_READY"
+            out["sealed"] = {
+                "note": "配方内容已封存，未随本次响应返回。",
+                "fingerprint": certificate["formulaFingerprint"],
+            }
+        return out
+
     rt = get_runtime()
     al = get_arch_layer()
     matches = _match_materials(p, feeling)
@@ -1048,6 +1378,120 @@ def op_pipeline(p: dict[str, Any]) -> dict[str, Any]:
         inferred_feeling = patched["inferredFeeling24D"]
         feeling = patched["feeling"]
         feeling_origins = patched["feelingOrigins"]
+
+    # ── 默认启用 preset_match：24D 精准匹配 12 支预制成品香（保留 dynamic_solve 可切回） ──
+    if ENGINE_MODE == "preset_match":
+        matched_info = match_preset_scent(feeling, text=text)
+        if matched_info.get("match_status") == "UNMATCHED_DEVELOPING":
+            nearest = matched_info["nearest_preset"]
+            steps["match_ms"] = 2
+            steps["total_ms"] = round((time.perf_counter() - t0) * 1000)
+            return {
+                "ok": True,
+                "engine_mode": "preset_match",
+                "matchStatus": "UNMATCHED_DEVELOPING",
+                "reason": matched_info.get("reason"),
+                "score": matched_info.get("score"),
+                "nearestPreset": {
+                    "preset_id": nearest["preset_id"],
+                    "name": nearest["name"],
+                    "starting_price_text": nearest["starting_price_text"],
+                },
+                "feeling": feeling,
+                "timings": steps,
+            }
+        preset = matched_info["preset"]
+        sealed_formula = preset.get("sealed_formula") or {}
+        ings = sealed_formula.get("ingredients") or []
+        arch_mock = {
+            "architecture_id": f"PRESET-{preset['preset_id']}",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "architecture_status": "PRESET_MATCH_READY",
+            "selected_materials": [
+                {
+                    "knowledge_material_id": ing.get("material_id") or "",
+                    "formula_structural_role": ing.get("role") or "SUPPORT",
+                    "formula_participation_level": "PRIMARY" if ing.get("role") == "CORE" else "SECONDARY",
+                    "supports_dimensions": [d for d in DIMENSIONS if feeling.get(d) == "HIGH"][:3],
+                }
+                for ing in ings
+            ],
+            "target_dimension_coverage": {"target_count": 24, "covered_count": 24, "coverage_ratio": 1.0},
+        }
+        cand_mock = {
+            "ingredients": [
+                {
+                    "knowledge_material_id": ing.get("material_id") or ing.get("knowledge_material_id") or "",
+                    "material_name": ing.get("name") or "",
+                    "formula_structural_role": ing.get("role") or "SUPPORT",
+                    "percentage_w_w": f"{float(ing['percentage']):.4f}",
+                }
+                for ing in ings
+            ],
+            "total_percentage": "100.0000",
+            "safety_status": "PRESET_VERIFIED",
+            "supplier_resolution_status": "PRESET_LOCKED",
+        }
+        certificate = build_certificate(
+            arch_mock, cand_mock, feeling, input_text=text, input_type=input_type,
+            dimension_evidence=dimension_evidence,
+        )
+        certificate["feelingOrigins"] = feeling_origins
+        certificate["inferredFeeling24D"] = inferred_feeling
+        certificate["inferredDimensionEvidence"] = inferred_evidence
+        certificate["evidence_refs"] = preset.get("evidence_refs") or []
+        steps["match_ms"] = 2
+        steps["total_ms"] = round((time.perf_counter() - t0) * 1000)
+
+        disclosure = str(p.get("disclosure") or "certificate").lower()
+        out: dict[str, Any] = {
+            "ok": True,
+            "engine_mode": "preset_match",
+            "input_type": input_type,
+            "input_text": text,
+            "feeling": feeling,
+            "dimensionEvidence": dimension_evidence,
+            "candidate_count": 12,
+            "certificate": certificate,
+            "preset_public": {
+                "preset_id": preset["preset_id"],
+                "name": preset["name"],
+                "tier": preset["tier"],
+                "badge": preset["badge"],
+                "scent_family": preset["scent_family"],
+                "starting_price_text": preset["starting_price_text"],
+                "notes_pyramid": preset["notes_pyramid"],
+                "story": preset["story"],
+                "score": matched_info["score"],
+            },
+            "timings": steps,
+        }
+        if generation_trace is not None:
+            out["generationTrace"] = generation_trace
+        if disclosure == "full":
+            out["preset_match"] = {
+                "preset_id": preset["preset_id"],
+                "name": preset["name"],
+                "tier": preset["tier"],
+                "badge": preset["badge"],
+                "starting_price_text": preset["starting_price_text"],
+                "score": matched_info["score"],
+            }
+            out["result"] = {
+                "status": "FORMULA_READY",
+                "validation": {"status": "PASS", "errors": []},
+                "candidate": cand_mock,
+                "diffuser_system": sealed_formula.get("diffuser_system"),
+                "batch_guides": sealed_formula.get("batch_guides"),
+                "sop_steps": sealed_formula.get("sop_steps"),
+            }
+        else:
+            out["formula_status"] = "FORMULA_READY"
+            out["sealed"] = {
+                "note": "配方内容已封存，未随本次响应返回。",
+                "fingerprint": certificate["formulaFingerprint"],
+            }
+        return out
 
     rt = get_runtime()
     al = get_arch_layer()

@@ -3,49 +3,18 @@
  *
  *   AstroTeaser：摘要栏里的入口卡（一眼能看到，点开去「星盘」分页）
  *   AstroPanel ：完整解读（星盘 / 五行 / 这支香和你 / 什么时候用）
- *   useAstroBirthday：生日在本机记住；登录后可以存进星盘档案（+15 成长值）
+ *   生日来源：用我的生日（导入个人资料）/ 为别人看（手动选），见 AstroBirthday
  *
  * 只是换个角度看的意象解读，生日不参与调香。
  */
-import { useState } from 'react';
-import { ArrowRight, Check, Loader2, Sparkles } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 
-import { useAuth, type UserProfile } from '../lib/auth';
-import { buildReverseReading, parseAstroWuxing, type ReverseReading } from '../lib/astro-wuxing';
+import { buildReverseReading, type ReverseReading } from '../lib/astro-wuxing';
+import { BirthdaySourcePicker, useAstroBirthday, type AstroBirthday } from './AstroBirthday';
 
-const LS_KEY = 'sunshine-astro-birthday';
+export { useAstroBirthday };
+
 const ELEMENTS = ['木', '火', '土', '金', '水'] as const;
-
-export function useAstroBirthday() {
-  const { user, setUser } = useAuth();
-  const [local, setLocal] = useState<string>(() => {
-    try { return localStorage.getItem(LS_KEY) || ''; } catch { return ''; }
-  });
-  const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState('');
-  const birthday = local || user?.birthday || '';
-
-  const change = (v: string) => {
-    setLocal(v); setNotice('');
-    try { if (v) localStorage.setItem(LS_KEY, v); else localStorage.removeItem(LS_KEY); } catch { /* 私密模式 */ }
-  };
-
-  const canSave = Boolean(user && local && local !== user.birthday && parseAstroWuxing(local));
-  const save = async () => {
-    if (!canSave) return;
-    setSaving(true); setNotice('');
-    try {
-      const r = await fetch('/api/me/profile', {
-        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ birthday: local }),
-      });
-      const d = await r.json().catch(() => ({}));
-      if (r.ok && d.user) { setUser(d.user as UserProfile); setNotice('已存进你的星盘档案（+15 成长值）'); }
-      else setNotice(d.error || '没存上，稍后再试');
-    } catch { setNotice('网络不太稳，稍后再试'); } finally { setSaving(false); }
-  };
-
-  return { birthday, change, canSave, save, saving, notice };
-}
 
 /** 小星盘：12 宫刻度 + 五行五点，中心是星座符号 */
 function Wheel({ symbol, element, size = 120 }: { symbol?: string; element?: string; size?: number }) {
@@ -95,22 +64,19 @@ export function AstroPanel({
 }: {
   scentName?: string;
   scentSignals: string[];
-  astro: ReturnType<typeof useAstroBirthday>;
+  astro: AstroBirthday;
 }) {
   const reading = astro.birthday ? buildReverseReading(astro.birthday, scentSignals, scentName) : null;
-  const today = new Date().toISOString().slice(0, 10);
+  const forOther = astro.source === 'other';
 
   if (!reading) {
     return (
       <section className="astro-panel astro-panel--setup" aria-label="星盘与五行">
         <Wheel size={132} />
         <span className="astro-panel__en">ASTRO · WUXING</span>
-        <h3>填上生日，听听星盘和五行怎么读这支香</h3>
+        <h3>{forOther ? '选一下 TA 的生日，看看这支香合不合适' : '听听星盘和五行怎么读这支香'}</h3>
         <p className="astro-panel__hint">只用来推算星座和五行，不参与调香。</p>
-        <input
-          type="date" className="astro-panel__date" value={astro.birthday} max={today}
-          onChange={(e) => astro.change(e.target.value)} aria-label="出生日期"
-        />
+        <BirthdaySourcePicker astro={astro} />
       </section>
     );
   }
@@ -121,6 +87,7 @@ export function AstroPanel({
         <Wheel symbol={reading.zodiacSymbol} element={reading.element} size={112} />
         <div>
           <span className="astro-panel__en">ASTRO · WUXING</span>
+          {forOther && <p className="astro-panel__for">为别人看 · 按 TA 的生日</p>}
           <h3>{reading.headline}</h3>
           <div className="astro-panel__chips">
             <span>{reading.elementBadge}</span>
@@ -136,17 +103,8 @@ export function AstroPanel({
       </dl>
       <p className="astro-panel__tip"><Sparkles size={13} aria-hidden="true" /> {reading.tip}</p>
       <div className="astro-panel__foot">
-        <label>
-          <span>生日</span>
-          <input type="date" value={astro.birthday} max={today} onChange={(e) => astro.change(e.target.value)} />
-        </label>
-        {astro.canSave && (
-          <button type="button" className="astro-panel__save" disabled={astro.saving} onClick={() => void astro.save()}>
-            {astro.saving ? <Loader2 size={13} className="spin" /> : <Check size={13} />} 存进星盘档案
-          </button>
-        )}
+        <BirthdaySourcePicker astro={astro} up />
       </div>
-      {astro.notice && <p className="astro-panel__saved">{astro.notice}</p>}
     </section>
   );
 }

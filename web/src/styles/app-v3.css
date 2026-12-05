@@ -150,15 +150,15 @@
 .v3-quiz-pill {
   display: inline-flex; align-items: center; gap: 6px;
   height: 34px; padding: 0 13px;
-  border-radius: 999px; border: 1px solid rgba(24, 54, 43, 0.16);
-  background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-radius: 999px; border: 1px solid rgba(212, 175, 106, .3);
+  background: rgba(17, 37, 29, .74); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   font-size: 13px; font-weight: 500; letter-spacing: .04em; color: var(--sf-ink-1);
   cursor: pointer; position: relative; white-space: nowrap;
   transition: border-color .2s, box-shadow .2s, transform .2s;
 }
-.v3-quiz-pill:hover { border-color: var(--v3-gold); box-shadow: 0 6px 16px -8px rgba(24, 54, 43, .35); }
+.v3-quiz-pill:hover { border-color: var(--v3-gold); box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .5); }
 .v3-quiz-pill:active { transform: scale(.97); }
-.v3-quiz-pill__dot { position: absolute; top: 5px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--v3-gold); box-shadow: 0 0 0 2px #fff; }
+.v3-quiz-pill__dot { position: absolute; top: 5px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--v3-gold); box-shadow: 0 0 0 2px #0B1913; }
 .v3-demo-tag {
   display: inline-flex; align-items: center; margin-left: 6px; padding: 1px 6px; border-radius: 4px;
   font: 600 9px/1.5 var(--v3-latin); letter-spacing: .18em; color: var(--sf-gold-text, #A88240);
@@ -181,15 +181,15 @@
 .v3-photo img { display: block; width: 100%; height: 104px; object-fit: cover; }
 .v3-photo input {
   display: block; width: 100%; border: 0; border-top: 1px solid var(--sf-line);
-  padding: 8px 9px; font-size: 12.5px; background: #fff; color: var(--sf-ink-1); outline: none;
+  padding: 8px 9px; font-size: 12.5px; background: var(--sf-field); color: var(--sf-ink-1); outline: none;
 }
 .v3-photo input::placeholder { color: var(--sf-ink-4); }
-.v3-photo input:focus { background: #FFFDF6; }
+.v3-photo input:focus { background: rgba(7, 18, 13, .78); }
 .v3-photo__no { position: absolute; left: 7px; top: 7px; padding: 0 6px; border-radius: 6px; font: 600 10px/1.7 var(--v3-latin); letter-spacing: .1em; color: #fff; background: rgba(15, 36, 28, .55); }
 .v3-photo__rm { position: absolute; right: 6px; top: 6px; width: 24px; height: 24px; border-radius: 50%; border: 0; display: flex; align-items: center; justify-content: center; background: rgba(15, 36, 28, .55); color: #fff; cursor: pointer; }
 .v3-photo--add {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-  height: 140px; border: 1px dashed rgba(24, 54, 43, .25); background: rgba(255, 255, 255, .6);
+  height: 140px; border: 1px dashed rgba(212, 175, 106, .36); background: rgba(11, 25, 19, .52);
   color: var(--sf-ink-2); font-size: 12.5px; cursor: pointer;
 }
 .v3-photo--add small { font-size: 11px; color: var(--sf-ink-4); }
@@ -198,7 +198,7 @@
 .v3-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
 .v3-tool {
   display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px;
-  border: 1px solid var(--sf-line-2); background: #fff; color: var(--sf-ink-2); font-size: 12.5px; cursor: pointer;
+  border: 1px solid var(--sf-line-2); background: rgba(11, 25, 19, .72); color: var(--sf-ink-2); font-size: 12.5px; cursor: pointer;
 }
 .v3-tool:disabled { opacity: .5; cursor: not-allowed; }
 .v3-tool em { font-style: normal; font-size: 11px; color: var(--sf-ink-4); }
@@ -207,7 +207,7 @@
 /* 演示模式条 */
 .v3-demo-bar {
   display: flex; align-items: center; gap: 10px; margin: 12px var(--sf-gutter, 16px) 0; padding: 9px 12px;
-  border-radius: 12px; border: 1px solid rgba(200, 164, 93, .4); background: rgba(255, 251, 240, .85);
+  border-radius: 12px; border: 1px solid rgba(200, 164, 93, .4); background: rgba(200, 164, 93, .1);
   font-size: 12.5px; line-height: 1.6; color: var(--sf-ink-2);
 }
 .v3-demo-bar b { font-weight: 600; color: var(--sf-ink-1); }
@@ -215,7 +215,7 @@
 
 /* 嗅觉问卷：自定义 */
 .ss-quiz__opt--custom { border-style: dashed; }
-.v3-custom { display: grid; gap: 8px; margin-top: 2px; padding: 12px; border-radius: 14px; border: 1px solid var(--v3-gold); background: #FFFDF6; animation: v3-rise .35s ease both; }
+.v3-custom { display: grid; gap: 8px; margin-top: 2px; padding: 12px; border-radius: 14px; border: 1px solid var(--v3-gold); background: rgba(7, 18, 13, .58); animation: v3-rise .35s ease both; }
 .v3-custom textarea, .v3-custom textarea:focus, .v3-custom textarea:focus-visible { box-shadow: none !important; outline: none !important; }
 .v3-custom textarea { width: 100%; min-height: 64px; resize: none; border: 0; outline: none; background: transparent; font: inherit; font-size: 14px; line-height: 1.7; color: var(--sf-ink-1); }
 .v3-custom__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--sf-ink-4); }
@@ -227,7 +227,7 @@
 .v3-demo-stamp {
   display: inline-flex; align-items: center; gap: 6px; margin: 10px var(--sf-gutter, 16px) 0; padding: 4px 10px;
   border-radius: 999px; font-size: 11.5px; letter-spacing: .06em; color: var(--sf-ink-2);
-  border: 1px solid rgba(200, 164, 93, .5); background: rgba(255, 251, 240, .9);
+  border: 1px solid rgba(200, 164, 93, .5); background: rgba(200, 164, 93, .14);
 }
 
 /* 衬线字体统一到更有气质的栈（有 Noto Serif SC 时优先） */
@@ -263,7 +263,7 @@
 .v3-brand__flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
 .v3-brand__flow li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 11.5px; line-height: 1.45; color: var(--sf-ink-2); }
 .v3-brand__flow li:not(:last-child)::after { content: ''; position: absolute; top: 15px; left: calc(50% + 18px); right: calc(-50% + 18px); height: 1px; background: linear-gradient(90deg, rgba(200, 164, 93, .7), rgba(200, 164, 93, .2)); }
-.v3-brand__flow i { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 500 13px/1 var(--v3-serif); font-style: normal; color: var(--sf-gold-text, #A88240); border: 1px solid rgba(200, 164, 93, .6); background: #FFFDF6; }
+.v3-brand__flow i { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 500 13px/1 var(--v3-serif); font-style: normal; color: var(--sf-gold-text, #A88240); border: 1px solid rgba(200, 164, 93, .6); background: rgba(11, 25, 19, .72); }
 .v3-brand__note { margin: 14px 0 10px; font-size: 12px; color: var(--sf-ink-3); text-align: center; }
 
 /* ── 个人气味 IP 成长阶梯 ─────────────────────────────── */
@@ -273,9 +273,9 @@
 .v3-ladder__lv { position: relative; display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: start; padding: 8px 0; }
 .v3-ladder__lv:not(:last-child)::before { content: ''; position: absolute; left: 12.5px; top: 32px; bottom: -6px; width: 1px; background: var(--sf-line-2); }
 .v3-ladder__lv.is-done:not(:last-child)::before { background: var(--v3-gold); }
-.v3-ladder__lv i { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 600 12px/1 var(--v3-latin); font-style: normal; border: 1px solid var(--sf-line-2); color: var(--sf-ink-4); background: #fff; }
+.v3-ladder__lv i { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 600 12px/1 var(--v3-latin); font-style: normal; border: 1px solid var(--sf-line-2); color: var(--sf-ink-4); background: rgba(11, 25, 19, .9); }
 .v3-ladder__lv.is-done i { background: var(--v3-gold); border-color: var(--v3-gold); color: var(--v3-forest-deep); }
-.v3-ladder__lv.is-current i { background: var(--v3-forest); border-color: var(--v3-forest); color: var(--v3-gold-hi); box-shadow: 0 0 0 4px rgba(200, 164, 93, .22); }
+.v3-ladder__lv.is-current i { background: #0F241C; border-color: var(--v3-gold); color: var(--v3-gold-hi); box-shadow: 0 0 0 4px rgba(200, 164, 93, .22); }
 .v3-ladder__lv b { display: block; font-size: 13.5px; font-weight: 500; color: var(--sf-ink-1); }
 .v3-ladder__lv small { display: block; margin-top: 1px; font-size: 12px; line-height: 1.55; color: var(--sf-ink-3); }
 .v3-ladder__lv.is-todo b { color: var(--sf-ink-3); }
