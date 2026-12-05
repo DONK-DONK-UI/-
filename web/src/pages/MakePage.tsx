@@ -885,6 +885,8 @@ export function MakePage() {
         />
       )}
       {/* V3.1：6 套高辨识度氛围色板多层 opacity 平滑过渡 + 大范围光晕 + 水滴扩散波纹 */}
+      <div className="make-desktop-grid">
+      <div className="make-desktop-left">
       <section
         className="make-v12-hero make-v2-hero-card"
         style={{ borderColor: aura.palette.borderColor }}
@@ -1008,21 +1010,20 @@ export function MakePage() {
         <h1>把生活线索，酿成<em style={{ color: aura.stroke }}>专属气味</em></h1>
         <p>照片、文字与片刻感受，皆可成香。</p>
 
+        {/* 模式切换重新嵌回 Hero 底部磨砂轨，省出首屏高度 */}
+        <div className="make-v2-hero-card__modes">
+          <ModeSwitch
+            modes={MODES}
+            value={mode}
+            onChange={(m) => {
+              if (m === mode) return;
+              setSlide(m === 'active' ? 'right' : 'left');
+              setMode(m);
+              setError('');
+            }}
+          />
+        </div>
       </section>
-
-      {/* 被动式 / 主动式：两种输入方式，出口是同一条链路。嗅觉问卷在右上角。 */}
-      <div className="v3-switch">
-        <ModeSwitch
-          modes={MODES}
-          value={mode}
-          onChange={(m) => {
-            if (m === mode) return;
-            setSlide(m === 'active' ? 'right' : 'left');
-            setMode(m);
-            setError('');
-          }}
-        />
-      </div>
 
       <ModeHint text={MODES.find((m) => m.id === mode)!.hint} />
       {draftHint && (
@@ -1054,6 +1055,17 @@ export function MakePage() {
         {mode === 'passive' ? (
           <>
             <div className="make-v12-composer">
+              <button
+                type="button"
+                className="make-quiz-bar"
+                onClick={() => void persistDraft(draftRef.current).then(() => navigate('/app/quiz'))}
+              >
+                <span>
+                  <ClipboardList size={14} />
+                  {quiz ? '已同步 15 题嗅觉 DNA（点击重测）' : '测测嗅觉 DNA · 15 题'}
+                </span>
+                <em>{quiz ? '已就绪 →' : '可选，帮 AI 更懂你 →'}</em>
+              </button>
               <section className="make-head">
                 <h2>你想把什么变成香？</h2>
               </section>
@@ -1251,7 +1263,9 @@ export function MakePage() {
         {!priceReady && <p className="make-notice" role="status">价格尚未从服务端确认，暂时不能开始调香。可刷新页面重试，不会使用默认金额。</p>}
         {notice && <p className="make-notice">{notice}</p>}
         {error && <p className="app-error" style={{ whiteSpace: 'pre-line' }}>{error}</p>}
+      </div>
 
+      <div className="make-desktop-right">
         {/* V3：横向滑动「精选气味灵感橱窗」（点击一键填入当前模式并联动 Hero 氛围） */}
         <section className="make-showcase" aria-label="精选气味灵感橱窗">
           <div className="make-showcase__head">
@@ -1316,6 +1330,8 @@ export function MakePage() {
             <p>和家人、朋友各留一段感觉，合成一支共同拥有的香</p>
           </button>
         </section>
+      </div>
+      </div>
 
         {/* 底部入口：作品示例 / 价格与交付 / 资料说明 / 帮助 */}
         <nav className="make-links" aria-label="说明入口">

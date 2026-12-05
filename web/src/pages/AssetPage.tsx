@@ -215,21 +215,10 @@ export function AssetPage() {
           {userSet.length > 0 && (
             <p className="ss-stat">其中 {userSet.map((d) => DIM_CN[d as Dimension]).join('、')} 来自你的设定或修正</p>
           )}
-          <GroupBands feeling={f24} origins={origins} />
         </SsSection>
       ) : (
         <Portrait groups={work.feelingProfile} />
       )}
-
-      {/* ── 为什么是这个气味：创作感受 + 逐维依据 ── */}
-      <WhyThis
-        interpretation={work.interpretation}
-        sourceText={work.sourceText}
-        groups={work.feelingProfile}
-        no={nextNo()}
-        evidence={work.dimensionEvidence ?? []}
-        sources={work.inputSources}
-      />
 
       {/* ── 星盘与五行反向安抚解读 ── */}
       <AstroReverseCard
@@ -248,48 +237,70 @@ export function AssetPage() {
         </SsSection>
       )}
 
-      {/* ── 气味结构：只给层次与数量，不给原料身份、编号与占比 ── */}
-      {roles.length > 0 && (
-        <SsSection no={nextNo()} en="STRUCTURE" title="气味结构">
-          <p className="ss-lead">这支香由几层不同作用的原料搭起来。这里只说每一层在做什么，具体原料与比例由 SUNSHINE 封存。</p>
-          <div className="ss-roles">
-            {roles.map(([role, n]) => {
-              const info = ROLE_CN[role] ?? { label: '其他', hint: '辅助整体平衡' };
-              const dims = [...new Set((work.materialRoles ?? [])
-                .filter((m) => m.role === role)
-                .flatMap((m) => m.supportsDimensions ?? [])
-                .map((d) => DIM_CN[d as Dimension])
-                .filter(Boolean))].slice(0, 5);
-              return (
-                <div key={role} className="ss-role">
-                  <span className="ss-role__name">{info.label}</span>
-                  <span className="ss-role__hint">
-                    {info.hint}
-                    {dims.length > 0 && <small>支撑：{dims.join('、')}</small>}
-                  </span>
-                  <span className="ss-role__count">{n}<small>种</small></span>
-                </div>
-              );
-            })}
-          </div>
-        </SsSection>
-      )}
+      {/* ── 专业技术细节默认折叠手风琴（点击展开 24D 分组条 / 逐维依据 / 气味结构 / 封存边界） ── */}
+      <details className="ss-fold">
+        <summary className="ss-fold__summary">
+          <span>展开专业气味技术档案（24 维分组 / 逐维依据 / 结构分层 / 封存边界）</span>
+          <small>点击查看 ⌄</small>
+        </summary>
+        <div className="ss-fold__body">
+          {f24 && (
+            <SsSection no={nextNo()} en="24D BANDS" title="24 维分组档位">
+              <GroupBands feeling={f24} origins={origins} />
+            </SsSection>
+          )}
 
-      {/* ── 配方与边界 ── */}
-      <SsSection no={nextNo()} en="FORMULA" title="配方与边界">
-        <div className="ss-lock">
-          <Lock size={18} aria-hidden="true" />
-          <div>
-            <strong>执行级配方已封存</strong>
-            <p>原料、比例与工艺不在 App 内展示，也不会随作品转让公开。需要实体制作时，由调香师按这份档案执行。</p>
-          </div>
+          <WhyThis
+            interpretation={work.interpretation}
+            sourceText={work.sourceText}
+            groups={work.feelingProfile}
+            no={nextNo()}
+            evidence={work.dimensionEvidence ?? []}
+            sources={work.inputSources}
+          />
+
+          {roles.length > 0 && (
+            <SsSection no={nextNo()} en="STRUCTURE" title="气味结构">
+              <p className="ss-lead">这支香由几层不同作用的原料搭起来。这里只说每一层在做什么，具体原料与比例由 SUNSHINE 封存。</p>
+              <div className="ss-roles">
+                {roles.map(([role, n]) => {
+                  const info = ROLE_CN[role] ?? { label: '其他', hint: '辅助整体平衡' };
+                  const dims = [...new Set((work.materialRoles ?? [])
+                    .filter((m) => m.role === role)
+                    .flatMap((m) => m.supportsDimensions ?? [])
+                    .map((d) => DIM_CN[d as Dimension])
+                    .filter(Boolean))].slice(0, 5);
+                  return (
+                    <div key={role} className="ss-role">
+                      <span className="ss-role__name">{info.label}</span>
+                      <span className="ss-role__hint">
+                        {info.hint}
+                        {dims.length > 0 && <small>支撑：{dims.join('、')}</small>}
+                      </span>
+                      <span className="ss-role__count">{n}<small>种</small></span>
+                    </div>
+                  );
+                })}
+              </div>
+            </SsSection>
+          )}
+
+          <SsSection no={nextNo()} en="FORMULA" title="配方与边界">
+            <div className="ss-lock">
+              <Lock size={18} aria-hidden="true" />
+              <div>
+                <strong>执行级配方已封存</strong>
+                <p>原料、比例与工艺不在 App 内展示，也不会随作品转让公开。需要实体制作时，由调香师按这份档案执行。</p>
+              </div>
+            </div>
+            <dl className="ss-kv">
+              <dt>作品形态</dt><dd>数字气味作品</dd>
+              <dt>实体制作</dt><dd>规划中</dd>
+              <dt>作品指纹</dt><dd>用于记录识别，不作为版权或所有权证明</dd>
+            </dl>
+          </SsSection>
         </div>
-        <dl className="ss-kv">
-          <dt>作品形态</dt><dd>数字气味作品</dd>
-          <dt>实体制作</dt><dd>规划中</dd>
-          <dt>作品指纹</dt><dd>用于记录识别，不作为版权或所有权证明</dd>
-        </dl>
-      </SsSection>
+      </details>
 
       {/* ── 保存与下一步 ── */}
       <section className="work-next">

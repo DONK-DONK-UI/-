@@ -1,0 +1,548 @@
+/* ==========================================================================
+   Phase 8 · 深林墨绿暗夜高定沙龙风（Dark Luxury Atelier）全局最高优先级覆盖层
+   100% 保留版本 A 与版本 B 所有功能，统一全站暗夜磨砂玻璃质感与响应式双栏布局。
+   ========================================================================== */
+
+:root,
+body.sf-light,
+.app-shell,
+.auth-page,
+.soon {
+  --sf-warm: #0B1913;
+  --sf-bg: #0B1913;
+  --sf-card: rgba(17, 37, 29, 0.74);
+  --sf-card-2: rgba(11, 25, 19, 0.82);
+  --sf-field: rgba(7, 18, 13, 0.58);
+  --sf-ink-1: #F5F0E6;
+  --sf-ink-2: #B5C2BA;
+  --sf-ink-3: #899B91;
+  --sf-ink-4: #7C8F85;
+  --sf-brand: #E6C783;
+  --sf-gold: #E6C783;
+  --sf-gold-text: #E6C783;
+  --sf-gold-soft: rgba(230, 199, 131, 0.22);
+  --sf-nude: rgba(212, 175, 106, 0.22);
+  --sf-line: rgba(212, 175, 106, 0.22);
+  --sf-line-2: rgba(212, 175, 106, 0.34);
+  --sf-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 20px 44px -12px rgba(0, 0, 0, 0.55), 0 4px 12px -2px rgba(0, 0, 0, 0.28);
+  --sf-elev-card: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 20px 44px -12px rgba(0, 0, 0, 0.55), 0 4px 12px -2px rgba(0, 0, 0, 0.28);
+  --sf-elev-card-hover: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 24px 52px -12px rgba(0, 0, 0, 0.65), 0 8px 18px -4px rgba(0, 0, 0, 0.35);
+  --sf-elev-dark: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 22px 48px -12px rgba(0, 0, 0, 0.62);
+  --sf-elev-mini: 0 10px 24px -6px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --logo-ink: #E6C783;
+
+  /* 强接管 TDesign 与 V3 变量 */
+  --td-bg-color-page: #0B1913;
+  --td-bg-color-container: rgba(17, 37, 29, 0.78);
+  --td-bg-color-container-hover: rgba(24, 52, 40, 0.88);
+  --td-bg-color-component: rgba(10, 24, 18, 0.72);
+  --td-text-color-primary: #F5F0E6;
+  --td-text-color-secondary: #B5C2BA;
+  --td-text-color-placeholder: #7C8F85;
+  --td-component-stroke: rgba(212, 175, 106, 0.22);
+  --td-brand-color: #C9A052;
+  --v3-cream: #F5F0E6;
+  --v12-paper: #0B1913;
+  --v12-ivory: rgba(17, 37, 29, 0.78);
+  --v12-text: #F5F0E6;
+  --v12-sub: #B5C2BA;
+  --v12-line: rgba(212, 175, 106, 0.22);
+  --v12-faint: rgba(12, 28, 21, 0.72);
+  color: #F5F0E6;
+}
+
+/* 1. 全屏深林墨玉暗夜流光底 + 弥散光斑 */
+body.sf-light,
+html {
+  background: linear-gradient(155deg, #091510 0%, #0F231B 50%, #0B1913 100%) !important;
+  background-attachment: fixed !important;
+  color: #F5F0E6 !important;
+}
+
+.ambient-mesh {
+  background: linear-gradient(155deg, #091510 0%, #0F231B 50%, #0B1913 100%) !important;
+}
+
+.ambient-mesh__orb {
+  filter: blur(95px) !important;
+  opacity: 0.28 !important;
+}
+
+.app-shell,
+.app-shell:has(.make-v12-hero),
+.auth-page,
+.soon {
+  background: transparent !important;
+  box-shadow: none !important;
+  --sf-shell-width: 720px;
+}
+
+/* 2. 顶栏 & 桌面居中暗金胶囊导航 */
+.app-shell .app-bar,
+.app-shell:has(.make-v12-hero) .app-bar,
+.soon__bar {
+  background: rgba(9, 21, 16, 0.74) !important;
+  backdrop-filter: blur(20px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(135%) !important;
+  border-bottom: 1px solid rgba(212, 175, 106, 0.16) !important;
+}
+
+.app-bar__wordmark {
+  color: #F5F0E6 !important;
+}
+
+.app-bar__brand-copy .app-bar__title,
+.app-bar__back {
+  color: #B5C2BA !important;
+}
+
+.app-guide-btn {
+  background: rgba(17, 37, 29, 0.74) !important;
+  border: 1px solid rgba(212, 175, 106, 0.28) !important;
+  color: #E6C783 !important;
+}
+
+.v3-demo-tag {
+  background: rgba(200, 164, 93, 0.14) !important;
+  border: 1px solid rgba(230, 199, 131, 0.42) !important;
+  color: #E6C783 !important;
+  border-radius: 999px !important;
+  padding: 1px 7px !important;
+}
+
+.app-desktop-nav {
+  display: none;
+}
+
+/* 底部悬浮毛玻璃导航栏（手机端） */
+.app-tabs,
+.app-tabbar {
+  background: rgba(12, 27, 21, 0.84) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+  border: 1px solid rgba(212, 175, 106, 0.24) !important;
+  box-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+.app-tabs a,
+.app-tabbar a {
+  color: #899B91 !important;
+}
+
+.app-tabs a.is-active,
+.app-tabbar a.is-active {
+  color: #E6C783 !important;
+  background: rgba(230, 199, 131, 0.12) !important;
+}
+
+/* 3. 黑金磨砂深绿玻璃悬浮卡片（统一所有卡片，零发黄白框残留） */
+.make-v12-composer,
+.make-specimen,
+.make-ip-card,
+.market-card,
+.market-hero,
+.work-card,
+.me-account-card,
+.me-empty-card,
+.me-order,
+.auth-card-v5,
+.ss-card,
+.ss-section,
+.v3-demo-bar,
+.v3-custom,
+.result-page-v2 .result-story,
+.result-page-v2 .result-structure,
+.result-page-v2 .result-formula,
+.result-page-v2 .result-origin,
+.result-page-v2 .result-purchase,
+.cert-page .cert-card,
+.cert-page .cert-source,
+.cert-page .cert-section,
+.sheet,
+.market-detail__sheet,
+.app-empty {
+  background: rgba(17, 37, 29, 0.74) !important;
+  backdrop-filter: blur(22px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(135%) !important;
+  border: 1px solid rgba(212, 175, 106, 0.22) !important;
+  box-shadow: var(--sf-elev-card) !important;
+  color: #F5F0E6 !important;
+}
+
+.make-draft-hint,
+.v3-demo-stamp,
+.ss-pending {
+  background: rgba(200, 164, 93, 0.14) !important;
+  border: 1px solid rgba(212, 175, 106, 0.36) !important;
+  color: #E8CA86 !important;
+  backdrop-filter: blur(14px) !important;
+}
+
+.make-draft-hint strong,
+.v3-demo-bar b {
+  color: #F5F0E6 !important;
+}
+
+/* 4. 首页 Hero 内嵌切换轨 & 问卷小入口 */
+.make-v2-hero-card__modes {
+  position: relative;
+  z-index: 1;
+  margin-top: 14px;
+}
+
+.make-v2-hero-card .mode-switch {
+  background: rgba(7, 18, 13, 0.56) !important;
+  border: 1px solid rgba(212, 175, 106, 0.24) !important;
+}
+
+.make-v2-hero-card .mode-switch button {
+  color: #B5C2BA !important;
+}
+
+.make-v2-hero-card .mode-switch button.is-active {
+  color: #0C1D16 !important;
+}
+
+.make-v2-hero-card .mode-switch__thumb {
+  background: linear-gradient(135deg, #EBD08E 0%, #C9A052 100%) !important;
+}
+
+.make-quiz-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 13px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: rgba(7, 18, 13, 0.52);
+  border: 1px solid rgba(212, 175, 106, 0.24);
+  color: #E6C783;
+  font-size: 12.5px;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.make-quiz-bar:hover {
+  transform: translateY(-1px);
+  border-color: rgba(230, 199, 131, 0.52);
+}
+
+.make-quiz-bar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.make-quiz-bar em {
+  font-style: normal;
+  font-size: 11.5px;
+  color: #B5C2BA;
+}
+
+/* 5. 输入框、胶囊、照片卡、工具按钮（内凹墨玉底 + 细金框） */
+.make-input,
+.make-input textarea,
+.app-field input,
+.app-field textarea,
+.active-form textarea,
+.active-form input,
+.v3-custom textarea,
+.v3-photo input {
+  background: rgba(7, 18, 13, 0.58) !important;
+  color: #F5F0E6 !important;
+  border-color: rgba(212, 175, 106, 0.24) !important;
+}
+
+.make-input textarea::placeholder,
+.app-field input::placeholder,
+.app-field textarea::placeholder,
+.v3-photo input::placeholder {
+  color: #7C8F85 !important;
+}
+
+.make-inspiration-pill,
+.v3-tool,
+.clue-chip,
+.market-filter,
+.me-tabbar--pill button,
+.me-tabs button,
+.auth-switch--v5 button,
+.active-pick-card,
+.make-upload-tile {
+  background: rgba(11, 25, 19, 0.72) !important;
+  border: 1px solid rgba(212, 175, 106, 0.22) !important;
+  color: #B5C2BA !important;
+}
+
+.make-inspiration-pill.is-active,
+.v3-tool.is-on,
+.market-filter.is-active,
+.me-tabbar--pill button.is-on,
+.me-tabs button.is-on,
+.auth-switch--v5 button.is-active {
+  background: linear-gradient(135deg, rgba(235, 208, 142, 0.22), rgba(201, 160, 82, 0.14)) !important;
+  border-color: rgba(230, 199, 131, 0.58) !important;
+  color: #F5F0E6 !important;
+}
+
+.v3-photo {
+  background: rgba(11, 25, 19, 0.85) !important;
+  border: 1px solid rgba(212, 175, 106, 0.26) !important;
+}
+
+.v3-photo--add {
+  background: rgba(11, 25, 19, 0.52) !important;
+  border: 1px dashed rgba(212, 175, 106, 0.36) !important;
+  color: #E6C783 !important;
+}
+
+/* 6. 烫金主按钮 + 次级按钮 */
+.app-btn--primary,
+.make-v12-cta__btn,
+.atelier-action {
+  background: linear-gradient(135deg, #EBD08E 0%, #C9A052 55%, #B4873B 100%) !important;
+  color: #0C1D16 !important;
+  font-weight: 600 !important;
+  border: 1px solid rgba(246, 224, 168, 0.55) !important;
+  box-shadow: 0 10px 26px -6px rgba(201, 160, 82, 0.42), inset 0 1px 0 rgba(255, 250, 232, 0.6) !important;
+}
+
+.app-btn--primary:hover:not(:disabled),
+.make-v12-cta__btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.app-btn--ghost {
+  background: rgba(17, 37, 29, 0.65) !important;
+  border: 1px solid rgba(212, 175, 106, 0.32) !important;
+  color: #E6C783 !important;
+}
+
+/* 7. 高对比度文字统一（防黑字配黑底） */
+h1, h2, h3, h4,
+.make-head h2,
+.work-title h1,
+.work-desc__poem,
+.ss-section__titles h2,
+.market-card h3,
+.market-detail__tier strong,
+.me-account__body strong,
+.app-row__body strong,
+.ss-role__name,
+.ss-kv dd {
+  color: #F5F0E6 !important;
+}
+
+p,
+.make-lead,
+.mode-hint,
+.work-desc__story,
+.market-detail__story,
+.ss-section__body > p,
+.ss-lead,
+.ss-evidence-refs,
+.app-hint,
+.me-count,
+.app-row__body small,
+.ss-kv dt {
+  color: #B5C2BA !important;
+}
+
+.make-link,
+.ss-section__no,
+.make-v12-eyebrow,
+.market-detail__tier span,
+.app-row__value,
+.astro-reverse-trigger {
+  color: #E6C783 !important;
+}
+
+.astro-reverse-trigger {
+  background: rgba(17, 37, 29, 0.78) !important;
+  border: 1px solid rgba(212, 175, 106, 0.34) !important;
+}
+
+.app-row {
+  border-color: rgba(212, 175, 106, 0.14) !important;
+}
+
+.auth-quota-badge {
+  background: rgba(200, 164, 93, 0.14) !important;
+  border-color: rgba(230, 199, 131, 0.38) !important;
+  color: #F5F0E6 !important;
+}
+
+/* 8. 24D 雷达图（FeelingRadar）& 分组档位条暗底适配 */
+.ss-radar__ring {
+  stroke: rgba(212, 175, 106, 0.22) !important;
+}
+.ss-radar__axis {
+  stroke: rgba(212, 175, 106, 0.16) !important;
+}
+.ss-radar__area {
+  fill: rgba(212, 175, 106, 0.28) !important;
+  stroke: #E6C783 !important;
+  stroke-width: 1.6 !important;
+}
+.ss-radar__dot {
+  fill: #F3DBA2 !important;
+  stroke: #0C1D16 !important;
+}
+.ss-radar text {
+  fill: #D8E0DB !important;
+}
+.ss-highs span,
+.ss-band__chip,
+.work-card__tag,
+.market-detail__moods span {
+  background: rgba(200, 164, 93, 0.14) !important;
+  border: 1px solid rgba(212, 175, 106, 0.28) !important;
+  color: #E6C783 !important;
+}
+
+/* 9. 作品页默认折叠手风琴面板（告别 6 屏长滚动） */
+.ss-fold {
+  margin: 14px var(--sf-gutter, 16px) 0;
+  border-radius: 18px;
+  background: rgba(17, 37, 29, 0.68);
+  border: 1px solid rgba(212, 175, 106, 0.22);
+  overflow: hidden;
+}
+
+.ss-fold__summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 15px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #E6C783;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.ss-fold__summary::-webkit-details-marker {
+  display: none;
+}
+
+.ss-fold__summary small {
+  color: #899B91;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.ss-fold__body {
+  padding: 0 4px 16px;
+}
+
+.ss-fold__body .ss-section {
+  margin-top: 10px !important;
+}
+
+/* 10. 个人页 4 栏胶囊分段器移动端防换行优化 */
+.me-tabbar--pill {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  background: rgba(11, 25, 19, 0.72) !important;
+  border: 1px solid rgba(212, 175, 106, 0.22) !important;
+}
+
+.me-tabbar--pill button {
+  padding: 9px 4px !important;
+  font-size: 12.5px !important;
+  white-space: nowrap !important;
+}
+
+/* 11. 电脑与平板宽屏响应式自适应（>= 1024px） */
+@media (min-width: 1024px) {
+  .app-shell,
+  .app-shell:has(.make-v12-hero) {
+    --sf-shell-width: 1160px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  /* 隐藏底部悬浮 Tab，顶栏居中呈现暗金胶囊导航 */
+  .app-tabs,
+  .app-tabbar {
+    display: none !important;
+  }
+
+  .app-shell .app-main,
+  .app-shell:has(.make-v12-hero) .app-main {
+    padding-bottom: 48px !important;
+  }
+
+  .app-bar {
+    position: relative;
+  }
+
+  .app-desktop-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(17, 37, 29, 0.78);
+    border: 1px solid rgba(212, 175, 106, 0.26);
+  }
+
+  .app-desktop-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: #B5C2BA;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+
+  .app-desktop-nav a:hover {
+    color: #F5F0E6;
+  }
+
+  .app-desktop-nav a.is-active {
+    background: linear-gradient(135deg, #EBD08E 0%, #C9A052 100%);
+    color: #0C1D16;
+    font-weight: 600;
+  }
+
+  /* 调香主页左右双栏（左 7：Hero + 创作台；右 5：近期灵感 + 双 IP 卡） */
+  .make-desktop-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* 气味市集 3 列画廊 */
+  .market-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  /* 个人页左 5 固定黑金护照卡 + 右 7 四栏内容区 */
+  .me-page-v5 {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .me-page-v5 > .me-passport {
+    position: sticky;
+    top: 76px;
+    margin-bottom: 0 !important;
+  }
+
+  .me-desktop-right {
+    min-width: 0;
+  }
+}

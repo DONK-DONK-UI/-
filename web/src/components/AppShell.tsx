@@ -73,7 +73,7 @@ export function AppShell({
   variant = 'default',
   mesh,
   cta,
-  quiz,
+  quiz: _quiz,
 }: AppShellProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -157,20 +157,23 @@ export function AppShell({
                 </span>
               </span>
             </div>
+            {/* 桌面端（>=1024px）顶栏居中暗金胶囊导航 */}
+            {tabs && (
+              <nav className="app-desktop-nav" aria-label="主导航">
+                {TABS.map((t) => {
+                  const Icon = t.icon;
+                  const active = location.pathname.startsWith(t.path);
+                  return (
+                    <Link key={t.path} to={t.path} className={active ? 'is-active' : ''}>
+                      <Icon size={15} />
+                      <span>{t.label}</span>
+                    </Link>
+                  );
+                })}
+              </nav>
+            )}
             {/* 右侧：页面自定义 action 优先；默认展示极简圆形毛玻璃「? 调香指南」按钮 */}
             <div className="app-bar__action v3-bar-actions">
-              {quiz && (
-                <button
-                  type="button"
-                  className="v3-quiz-pill"
-                  onClick={() => (quiz.onOpen ? quiz.onOpen() : navigate('/app/quiz'))}
-                  aria-label={quiz.done ? '嗅觉问卷（已完成）' : '嗅觉问卷'}
-                >
-                  <ClipboardList size={15} aria-hidden="true" />
-                  嗅觉问卷
-                  {quiz.done && <i className="v3-quiz-pill__dot" aria-hidden="true" />}
-                </button>
-              )}
               {action ?? (
                 <button
                   type="button"
