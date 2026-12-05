@@ -84,7 +84,9 @@ def prepare_candidates(
         if not canonical or _up(canonical) == "UNKNOWN":
             canonical = None
 
-        display = canonical or _display_from_catalog(prof, mid)
+        synthetic = prof.get("product_type") == "SYNTHETIC_DEMO"
+        display = prof["supplier_catalog_name"] if synthetic else canonical or _display_from_catalog(prof, mid)
+        source_ref = f"DEMO_FIXTURE:{mid}" if synthetic else f"LIN_YUAN_CATALOG:{mid}"
         details = list(m.get('dimension_assessment') or [])
         excluded = {d['dimension'] for d in details if d.get('used_for_feeling') is False}
 
@@ -110,7 +112,7 @@ def prepare_candidates(
             "persistence_research": prof.get("persistence_research"),
             "archetypes": list(prof.get("archetypes") or []),
             "odor_facets": list(prof.get("odor_facets") or []),
-            "evidence_refs": [f"LIN_YUAN_CATALOG:{mid}"],
+            "evidence_refs": [source_ref],
         })
     return out
 
@@ -471,7 +473,7 @@ def build_architecture(
             "provenance": {
                 "type": "ARCHITECTURE_DECISION",
                 "layer_version": LAYER_VERSION,
-                "source": f"LIN_YUAN_CATALOG:{c['supplier_material_id']}",
+                "source": c["evidence_refs"][0],
             },
         })
 
@@ -640,10 +642,12 @@ def _risks(diagnostics: Mapping[str, Any], materials=(), dimension_evidence=(), 
             "severity": "LOW",
             "detail": "可覆盖的候选已用尽",
         })
+    synthetic = any(candidate.get("product_type") == "SYNTHETIC_DEMO" for candidate in candidates)
     risks.append({
-        "type": "SENSORY_VECTORS_FROM_PUBLIC_REFERENCES",
+        "type": "SYNTHETIC_DEMO_PROFILES" if synthetic else "SENSORY_VECTORS_FROM_PUBLIC_REFERENCES",
         "severity": "MEDIUM",
-        "detail": "感觉向量源自公开文献，非林缘批次实测；同一香型家族向量可能重合。",
+        "detail": "使用虚拟演示画像，仅用于链路验证。" if synthetic else
+                  "感觉向量源自公开文献，非林缘批次实测；同一香型家族向量可能重合。",
     })
     for candidate in candidates:
         excluded = [entry for entry in candidate.get('dimension_assessment') or []

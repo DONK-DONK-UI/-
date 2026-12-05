@@ -20,6 +20,8 @@ import { OrderPage } from '../pages/OrderPage';
 import { PerfumePage } from '../pages/PerfumePage';
 import { SamplePage } from '../pages/SamplePage';
 import { SurveyPage } from '../pages/SurveyPage';
+import { QuizPage } from '../pages/QuizPage';
+import { SharedDetailPage, SharedJoinPage, SharedListPage } from '../pages/SharedPages';
 import { TopupPage } from '../pages/TopupPage';
 
 /**
@@ -42,6 +44,12 @@ export function AppRoutesV2() {
         <Route index element={<Navigate to="/app/make" replace />} />
         <Route path="make" element={<MakePage />} />
         <Route path="sample" element={<SamplePage />} />
+        {/* V2：15 题嗅觉问卷 → 嗅觉 DNA → 带回调香页 */}
+        <Route path="quiz" element={<QuizPage />} />
+        {/* V2：共同创作（共享复配配方） */}
+        <Route path="shared" element={<SharedListPage />} />
+        <Route path="shared/:id" element={<SharedDetailPage />} />
+        <Route path="join/:token" element={<SharedJoinPage />} />
 
         <Route path="me" element={<MePage />} />
         <Route path="login" element={<AuthPage />} />

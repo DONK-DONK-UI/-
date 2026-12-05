@@ -19,12 +19,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  ArrowUpRight, Building2, ChevronDown, Compass, Image as ImageIcon, Loader2, Paperclip, PenLine,
-  Sparkles, UserRound, X,
+  ArrowUpRight, Camera, ChevronDown, ClipboardList, Compass, Eye, Loader2, Paperclip, PenLine,
+  Sparkles, UserRound, Users, X,
 } from 'lucide-react';
 
 import { AppShell } from '../components/AppShell';
-import { ModeSwitch, ModeHint, type ScentMode, type ModeDef } from '../components/ModeSwitch';
+import { ModeHint, ModeSwitch, type ScentMode, type ModeDef } from '../components/ModeSwitch';
+import { Generating } from '../components/v2/Generating';
+import { isDemo } from '../lib/demo-mode';
+import { demoCompose, demoPreview, rememberDemoWork, type DemoInput } from '../lib/demo-engine';
+import { pickWords } from '../lib/scent-lexicon';
+import type { Work } from './AssetPage';
+import { CorrectionSheet, EvidenceList, FeelingRadar, GroupBands } from '../components/v2/ScentReport';
+import { DIM_CN, bandOf, cleanFeeling, highDims, knownCount, type Band, type Dimension, type Evidence, type Feeling24D } from '../lib/dimensions';
 import { CluePicker } from '../components/CluePicker';
 import {
   ActiveForm, EMPTY_ACTIVE, activeFilled, composeActiveText,
@@ -154,6 +161,13 @@ interface InfoBlock { title: string; paragraphs: string[]; qr?: string }
 type InfoKey = 'price' | 'data' | 'help';
 type InfoMap = Record<InfoKey, InfoBlock>;
 
+interface PreviewResult {
+  feeling24D: Feeling24D | null;
+  feelingOrigins: Record<string, string> | null;
+  dimensionEvidence: Evidence[];
+  inputSources: Array<{ sourceId: string; kind: string; name?: string }>;
+}
+
 export function MakePage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -181,7 +195,6 @@ export function MakePage() {
   const [config, setConfig] = useState<{ formulaPrice: string } | null>(null);
   const [info, setInfo] = useState<InfoMap | null>(null);
   const [infoOpen, setInfoOpen] = useState<InfoKey | null>(null);
-  const [brandSheetOpen, setBrandSheetOpen] = useState(false);
   /** 氛围感应：按模式严格隔离，避免被动式与主动式切换时串色残留 */
   const [photoColors, setPhotoColors] = useState<PhotoAuraColors | null>(null);
   const [lastPickedTag, setLastPickedTag] = useState<string>('');
@@ -209,6 +222,21 @@ export function MakePage() {
   const [active, setActive] = useState<ActiveFields>(EMPTY_ACTIVE);
   /** 切换时的过渡方向，用于播放滑入动画。 */
   const [slide, setSlide] = useState<'left' | 'right'>('right');
+  /** 演示模式：不登录、不付款、不调用模型，在本机生成作品 */
+  const demo = isDemo();
+  /** 全屏过场：调香时出现 */
+  const [gen, setGen] = useState<null | { words: string[]; hold: boolean }>(null);
+  const demoWorkRef = useRef<Work | null>(null);
+  /** 问卷带入的显式设定 */
+  const [quiz, setQuiz] = useState<{ explicit: Record<string, string>; name: string; summary: string } | null>(null);
+  /** 预览后的逐维修正 */
+  const [overrides, setOverrides] = useState<Record<string, Band>>({});
+  /** 气味留影：每张照片的一句话 */
+  const [photoNotes, setPhotoNotes] = useState<Record<string, string>>({});
+  const [preview, setPreview] = useState<PreviewResult | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewBusy, setPreviewBusy] = useState(false);
+  const [fixing, setFixing] = useState<Dimension | null>(null);
 
   // 进入创作页时允许保存；结束设备会话或明确退出账号后会立即禁止旧组件回写。
   useEffect(() => { resumeDraftWrites(); }, []);
@@ -230,6 +258,8 @@ export function MakePage() {
   draftRef.current = {
     version: 1, updatedAt: Date.now(), ownerId: user?.id ?? null,
     mode, text, attachments, clues, active, moreOpen, nowOpen,
+    feelingExplicit: quiz?.explicit, quizName: quiz?.name, quizSummary: quiz?.summary,
+    feelingOverrides: overrides, photoNotes,
   };
 
   // 必须先读完草稿再放开表单；否则组件初始空值会覆盖旧草稿。
@@ -248,6 +278,11 @@ export function MakePage() {
         setActive(d.active);
         setMoreOpen(Boolean(d.moreOpen));
         setNowOpen(Boolean(d.nowOpen));
+        if (d.feelingExplicit && Object.keys(d.feelingExplicit).length) {
+          setQuiz({ explicit: cleanFeeling(d.feelingExplicit), name: d.quizName ?? '嗅觉 DNA', summary: d.quizSummary ?? '' });
+        }
+        setOverrides(cleanFeeling(d.feelingOverrides) as Record<string, Band>);
+        setPhotoNotes(d.photoNotes ?? {});
         setDraftHint(recovered.partial
           ? '已恢复文字和线索，但浏览器未能保存附件；请重新添加照片或文件。'
           : '已恢复你之前的创作内容。');
@@ -287,12 +322,24 @@ export function MakePage() {
     navigate(location.pathname, { replace: true, state: null });
   }, [draftReady, location.pathname, location.state, navigate]);
 
+  // 嗅觉问卷做完带回来的结果：作为「你直接告诉我们」的设定进入同一条调香链路。
+  useEffect(() => {
+    if (!draftReady) return;
+    const state = location.state as { quizResult?: { explicit: Record<string, string>; name: string; summary: string } } | null;
+    const incoming = state?.quizResult;
+    if (!incoming?.explicit) return;
+    // 不改用户当前的模式与内容：照片、文字都留在原处。
+    setQuiz({ explicit: cleanFeeling(incoming.explicit), name: incoming.name, summary: incoming.summary });
+    setNotice(`已带入你的嗅觉 DNA「${incoming.name}」。再写一两句想留下的场景或传张照片，会更像你。`);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [draftReady, location.pathname, location.state, navigate]);
+
   // 文字、两种模式、线索、附件和展开状态一起保存；不覆盖读取中的草稿。
   useEffect(() => {
     if (!draftReady) return;
     const timer = window.setTimeout(() => { void persistDraft(draftRef.current); }, 250);
     return () => window.clearTimeout(timer);
-  }, [draftReady, mode, text, attachments, clues, active, moreOpen, nowOpen, user?.id]);
+  }, [draftReady, mode, text, attachments, clues, active, moreOpen, nowOpen, quiz, overrides, photoNotes, user?.id]);
 
   // 查看示例、切换主导航时也要写入，不能依赖定时保存恰好触发。
   useEffect(() => () => {
@@ -355,15 +402,26 @@ export function MakePage() {
    * 两边都拼过一次的后果已经踩到了 —— 提交文本里「附件：…」和每个文件的
    * 正文整整出现两遍，白白占 prompt 预算，还会让模型以为用户强调了两遍。
    */
-  const buildPayload = () => {
+  const buildPayload = (withOverrides = true) => {
+    // 问卷与修正都是用户明确说出的设定，和文字一起交给同一条链路。
+    const feeling = {
+      ...(quiz && Object.keys(quiz.explicit).length ? { feelingExplicit: quiz.explicit } : {}),
+      ...(withOverrides && Object.keys(overrides).length ? { feelingOverrides: overrides } : {}),
+    };
+    const quizLine = quiz?.summary ? `\n${quiz.summary}` : '';
     if (mode === 'active') {
-      return { text: composeActiveText(active), attachments: [] };
+      return { text: composeActiveText(active) + quizLine, attachments: [], ...feeling };
     }
     const images = attachments.filter((a) => a.base64);
+    // 气味留影：每张照片的一句话按顺序拼在正文后，与照片编号对应。
+    const notes = images.map((a, i) => (photoNotes[a.id]?.trim() ? `第 ${i + 1} 张照片：${photoNotes[a.id].trim()}` : ''))
+      .filter(Boolean).join('\n');
+    const body = [text.trim(), notes].filter(Boolean).join('\n');
     return {
-      text: mergeClues(text, clues),
+      text: mergeClues(body, clues) + quizLine,
       ...(images[0] ? { image_base64: images[0].base64 } : {}),
       attachments: toPayload(attachments),
+      ...feeling,
     };
   };
 
@@ -375,31 +433,114 @@ export function MakePage() {
    */
   const canSubmit = mode === 'active'
     ? activeFilled(active)
-    : Boolean(text.trim() || attachments.length || clueCount(clues) > 0);
+    : Boolean(text.trim() || attachments.length || clueCount(clues) > 0 || quiz);
 
   /**
    * 一步完成：调香 + 下单。
    *
    * 不再有「先看画像再下单」的第二步 —— 客户反馈过「为什么要按两次」。
    */
+  /** 未登录时先把草稿（含照片、问卷、修正）落盘，再去登录；登录后回到这里。 */
+  const goLoginSafely = async () => {
+    setAuthSaving(true); setError('');
+    try {
+      const status = await persistDraft(draftRef.current);
+      if (status === 'failed' || (status === 'partial' && attachments.length > 0)) {
+        setError('草稿尚未完整保存，无法安全跳转登录。请检查浏览器存储空间后重试，避免丢失照片或文件。');
+        return;
+      }
+      markAuthDraftHandoff();
+      navigate('/app/login?returnTo=%2Fapp%2Fmake');
+    } finally { setAuthSaving(false); }
+  };
+
+  /**
+   * 免费预览：只跑感觉解译，不生成配方、不建订单。
+   * 是可选的一步 —— 主按钮仍然一步完成（客户反馈过「为什么要按两次」）。
+   */
+  /** 演示模式的输入：与正式提交同样的内容，只是交给本机的演示引擎。 */
+  const demoInput = (withOverrides: boolean): DemoInput => {
+    const images = attachments.filter((a) => a.base64);
+    const docs = attachments.map((a) => a.textContent ?? '').filter(Boolean).join('\n');
+    const body = mode === 'active' ? composeActiveText(active) : mergeClues(text.trim(), clues);
+    return {
+      text: [body, docs].filter(Boolean).join('\n'),
+      photos: mode === 'active' ? [] : images.map((a) => ({ base64: a.base64!, note: photoNotes[a.id], name: a.name })),
+      explicit: quiz?.explicit,
+      overrides: withOverrides ? overrides : undefined,
+    };
+  };
+
+  /** 过场里飘向中心的词：从你写的内容里读到的。 */
+  const genWords = () => {
+    const src = [mode === 'active' ? composeActiveText(active) : text, ...Object.values(photoNotes)].join('，');
+    const words = pickWords(src, 6);
+    if (words.length < 3 && quiz) words.push(...Object.keys(quiz.explicit).filter((d) => quiz.explicit[d] === 'HIGH').map((d) => DIM_CN[d as Dimension]).slice(0, 3 - words.length));
+    if (words.length < 3 && attachments.some((a) => a.base64)) words.push('照片里的光');
+    return words;
+  };
+
+  const doDemoMake = () => {
+    if (gen || !canSubmit) return;
+    setError('');
+    demoWorkRef.current = null;
+    setGen({ words: genWords(), hold: false });
+    void demoCompose(demoInput(true)).then((w) => { rememberDemoWork(w); demoWorkRef.current = w; })
+      .catch(() => { setGen(null); setError('演示生成失败，请换一段内容再试。'); });
+  };
+
+  const finishDemo = () => {
+    const go = () => {
+      const w = demoWorkRef.current;
+      if (w) { navigate(`/app/asset/${w.id}`, { state: { fresh: true } }); return; }
+      window.setTimeout(go, 120);
+    };
+    go();
+  };
+
+  const doPreview = async () => {
+    if (previewBusy || busy || fileBusy || !canSubmit) return;
+    if (demo) {
+      setPreviewBusy(true); setError('');
+      try {
+        const p = await demoPreview(demoInput(false));
+        setPreview(p);
+        setPreviewOpen(true);
+      } finally { setPreviewBusy(false); }
+      return;
+    }
+    if (!user) { await goLoginSafely(); return; }
+    setPreviewBusy(true); setError('');
+    try {
+      const r = await fetch('/api/app/preview', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(buildPayload(false)),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) throw new Error(d.error || '这次没能读出感觉画像，请稍后再试');
+      setPreview({
+        feeling24D: d.feeling24D ?? null,
+        feelingOrigins: d.feelingOrigins ?? null,
+        dimensionEvidence: Array.isArray(d.dimensionEvidence) ? d.dimensionEvidence : [],
+        inputSources: Array.isArray(d.inputSources) ? d.inputSources : [],
+      });
+      setPreviewOpen(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '预览失败');
+    } finally { setPreviewBusy(false); }
+  };
+
   const doMake = async () => {
+    if (demo) { doDemoMake(); return; }
     if (fileBusy || authSaving || !draftReady || !pendingReady || busy || submittingRef.current || orderUncertain) return;
     if (!user) {
       // 登录前确保照片（压缩后的 base64）、文件正文、文字与全部线索已实际写入本地。
-      setAuthSaving(true); setError('');
-      try {
-        const status = await persistDraft(draftRef.current);
-        if (status === 'failed' || (status === 'partial' && attachments.length > 0)) {
-          setError('草稿尚未完整保存，无法安全跳转登录。请检查浏览器存储空间后重试，避免丢失照片或文件。');
-          return;
-        }
-        markAuthDraftHandoff();
-        navigate('/app/login?returnTo=%2Fapp%2Fmake');
-      } finally { setAuthSaving(false); }
+      await goLoginSafely();
       return;
     }
     submittingRef.current = true;
     setBusy(true); setError('');
+    setGen({ words: genWords(), hold: true });
     try {
       const reservation = await reserveMakeRequest(user.id);
       if (!reservation.created) {
@@ -469,6 +610,7 @@ export function MakePage() {
     } finally {
       submittingRef.current = false;
       setBusy(false);
+      setGen(null);
     }
   };
 
@@ -619,6 +761,8 @@ export function MakePage() {
   const priceReady = Boolean(config?.formulaPrice && /^\d+(?:\.\d{1,2})?$/.test(String(config.formulaPrice)));
   /** 图片与文件各自还剩多少名额。 */
   const left = remaining(attachments);
+  const images = attachments.filter((a) => a.base64);
+  const docs = attachments.filter((a) => !a.base64);
 
   const renderChip = (c: ClueDef) => {
     const Icon = c.icon;
@@ -669,21 +813,38 @@ export function MakePage() {
   };
 
   const ctaBusy = busy || authSaving || fileBusy;
-  const ctaDisabled = !canSubmit || !priceReady || !draftReady || !pendingReady || orderUncertain || busy;
+  const ctaDisabled = demo
+    ? !canSubmit || Boolean(gen)
+    : !canSubmit || !priceReady || !draftReady || !pendingReady || orderUncertain || busy;
   const ctaLabel = busy
     ? '正在调香…'
     : authSaving
       ? '正在保存草稿…'
       : fileBusy
         ? '正在处理附件…'
-        : priceReady
+        : priceReady || demo
           ? '开始调香'
           : '正在准备调香…';
 
   /** Phase 6：将「开始调香」大按钮收进主调香台卡片最底部，消除底部双重悬浮遮挡 */
+  const overrideCount = Object.keys(overrides).length;
   const makeActionBlock = (
     <div className="make-inline-cta">
-      <p className="make-inline-cta__hint">生成专属数字气味档案 · 含 24 维感觉画像</p>
+      {quiz && (
+        <div className="ss-carry" role="status">
+          <ClipboardList size={15} aria-hidden="true" />
+          <span>已带入嗅觉 DNA <strong>「{quiz.name}」</strong>：{Object.keys(quiz.explicit).map((d) => DIM_CN[d as Dimension]).filter(Boolean).join('、') || '偏好均衡'}</span>
+          <button type="button" onClick={() => setQuiz(null)}>不带入</button>
+        </div>
+      )}
+      {overrideCount > 0 && (
+        <div className="ss-carry" role="status">
+          <Eye size={15} aria-hidden="true" />
+          <span>你修正了 <strong>{overrideCount}</strong> 个方向：{Object.entries(overrides).map(([d, b]) => `${DIM_CN[d as Dimension]}${b === 'HIGH' ? '↑' : b === 'LOW' ? '↓' : '·'}`).join(' ')}</span>
+          <button type="button" onClick={() => setOverrides({})}>清除</button>
+        </div>
+      )}
+      <p className="make-inline-cta__hint">{demo ? '演示模式 · 本机生成，不登录、不付款' : '生成专属数字气味档案 · 含 24 维感觉画像'}</p>
       <button
         type="button"
         className="app-btn app-btn--primary app-btn--block"
@@ -693,13 +854,36 @@ export function MakePage() {
         {ctaBusy && <span className="app-spinner" />}
         {ctaLabel}
       </button>
+      <button
+        type="button"
+        className="ss-preview-btn"
+        disabled={!canSubmit || previewBusy || ctaBusy || orderUncertain}
+        onClick={() => void doPreview()}
+      >
+        {previewBusy ? <Loader2 size={14} className="spin" /> : <Eye size={14} />}
+        {previewBusy ? '正在读你的内容…' : '先免费看看读到了什么（可选，不扣费）'}
+      </button>
     </div>
   );
 
   const totalExtraClues = nowSelected + moreSelected;
 
   return (
-    <AppShell title="阳光调香师" mesh={aura.mesh}>
+    <AppShell
+      title="阳光调香师"
+      mesh={aura.mesh}
+      quiz={{ done: Boolean(quiz), onOpen: () => { void persistDraft(draftRef.current).then(() => navigate('/app/quiz')); } }}
+    >
+      {gen && (
+        <Generating
+          words={gen.words}
+          hold={gen.hold}
+          minMs={gen.hold ? 7200 : 5600}
+          onDone={finishDemo}
+          onHide={gen.hold ? () => setGen(null) : undefined}
+          foot={demo ? '演示模式 · 本机生成' : '请不要关闭页面，完成后需要你确认付款'}
+        />
+      )}
       {/* V3.1：6 套高辨识度氛围色板多层 opacity 平滑过渡 + 大范围光晕 + 水滴扩散波纹 */}
       <section
         className="make-v12-hero make-v2-hero-card"
@@ -824,22 +1008,22 @@ export function MakePage() {
         <h1>把生活线索，酿成<em style={{ color: aura.stroke }}>专属气味</em></h1>
         <p>照片、文字与片刻感受，皆可成香。</p>
 
-        {/* 模式切换：直接融入 Hero 底部磨砂胶囊轨 */}
-        <div className="make-v2-hero-card__modes">
-          <ModeSwitch
-            modes={MODES}
-            value={mode}
-            onChange={(m) => {
-              if (m === mode) return;
-              setSlide(m === 'active' ? 'right' : 'left');
-              setMode(m);
-              setError('');
-            }}
-          />
-        </div>
       </section>
 
-      {/* 仅在主动式或特殊状态时展示一行轻提示，保持首屏极简 */}
+      {/* 被动式 / 主动式：两种输入方式，出口是同一条链路。嗅觉问卷在右上角。 */}
+      <div className="v3-switch">
+        <ModeSwitch
+          modes={MODES}
+          value={mode}
+          onChange={(m) => {
+            if (m === mode) return;
+            setSlide(m === 'active' ? 'right' : 'left');
+            setMode(m);
+            setError('');
+          }}
+        />
+      </div>
+
       <ModeHint text={MODES.find((m) => m.id === mode)!.hint} />
       {draftHint && (
         <div className="make-draft-hint" role="status">
@@ -874,6 +1058,29 @@ export function MakePage() {
                 <h2>你想把什么变成香？</h2>
               </section>
 
+              <div className="make-input">
+                <textarea
+                  ref={textRef}
+                  value={text}
+                  onChange={(e) => {
+                    const nextVal = e.target.value.slice(0, MAX_CHARS);
+                    setText(nextVal);
+                    setLockedAuraByMode((prev) => ({ ...prev, passive: null }));
+                    setLastPickedTag('');
+                  }}
+                  maxLength={MAX_CHARS}
+                  aria-label="输入你想变成香的内容"
+                  placeholder="一段经历、一个人、一座城市、一首歌，或此刻的心情……"
+                />
+              </div>
+              <div className="make-v12-composer__meta">
+                <button type="button" className="make-link make-link--fill" onClick={() => {
+                  setText(SAMPLE_TEXT);
+                  setNotice('已填入一段示例，可以自由改写。');
+                }}>试试示例 ↗</button>
+                <span className="make-input__count">{text.length} / {MAX_CHARS}</span>
+              </div>
+
               {/* 单行可横向滑动灵感标签胶囊（不折行、不挤占首屏） */}
               <div className="make-inspirations scrollbar-hide" aria-label="灵感标签">
                 {INSPIRATION_TAGS.map((tag) => (
@@ -893,177 +1100,117 @@ export function MakePage() {
                   </button>
                 ))}
               </div>
-
-              <div className="make-input">
-                <textarea
-                  ref={textRef}
-                  value={text}
-                  onChange={(e) => {
-                    const nextVal = e.target.value.slice(0, MAX_CHARS);
-                    setText(nextVal);
-                    setLockedAuraByMode((prev) => ({ ...prev, passive: null }));
-                    setLastPickedTag('');
-                  }}
-                  maxLength={MAX_CHARS}
-                  aria-label="输入你想变成香的内容"
-                  placeholder="写下一段雨后街头、一个人、一座城或此刻的心情……"
-                />
-              </div>
-              <div className="make-v12-composer__meta">
-                <button type="button" className="make-link make-link--fill" onClick={() => {
-                  setText(SAMPLE_TEXT);
-                  setNotice('已填入一段示例，可以自由改写。');
-                }}>试试示例 ↗</button>
-                <span className="make-input__count">{text.length} / {MAX_CHARS}</span>
-              </div>
               {text.trim().length > 0 && text.trim().length < 20 && (
                 <p className="make-lead make-lead--nudge" role="status">
                   再补两句场景、味道或感受，更容易匹配到完整配方。
                 </p>
               )}
-              <div className="make-v12-attachment-area">
-            <input
-              ref={fileRef}
-              type="file"
-              multiple
-              accept={IMAGE_ACCEPT}
-              data-upload="image"
-              style={{ display: 'none' }}
-              onChange={(e) => void onFiles(e.target.files)}
-            />
-            <input
-              ref={docRef}
-              type="file"
-              multiple
-              data-upload="file"
-              style={{ display: 'none' }}
-              onChange={(e) => void onFiles(e.target.files)}
-            />
 
-            {attachments.length > 0 && (
-              <ul className="file-list">
-                {attachments.map((a) => (
-                  <li key={a.id}>
-                    {a.base64 ? (
-                      <img className="file-list__thumb" src={`data:image/jpeg;base64,${a.base64}`} alt="" />
-                    ) : (
-                      <span className="file-list__ext">{a.ext.toUpperCase()}</span>
+              <input
+                ref={fileRef}
+                type="file"
+                multiple
+                accept={IMAGE_ACCEPT}
+                data-upload="image"
+                style={{ display: 'none' }}
+                onChange={(e) => void onFiles(e.target.files)}
+              />
+              <input
+                ref={docRef}
+                type="file"
+                multiple
+                data-upload="file"
+                style={{ display: 'none' }}
+                onChange={(e) => void onFiles(e.target.files)}
+              />
+
+              {/* 气味留影：照片并入被动式，每张照片下面可以写一句话 */}
+              {images.length > 0 && (
+                <div className="v3-photos" aria-label="气味留影">
+                  <div className="v3-photos__row scrollbar-hide">
+                    {images.map((a, i) => (
+                      <div key={a.id} className="v3-photo">
+                        <img src={`data:image/jpeg;base64,${a.base64}`} alt={`第 ${i + 1} 张照片`} />
+                        <span className="v3-photo__no">{String(i + 1).padStart(2, '0')}</span>
+                        <button type="button" className="v3-photo__rm" onClick={() => removeAttachment(a.id)} aria-label={`移除第 ${i + 1} 张照片`}>
+                          <X size={13} />
+                        </button>
+                        <input
+                          aria-label={`第 ${i + 1} 张照片的一句话`}
+                          value={photoNotes[a.id] ?? ''}
+                          maxLength={60}
+                          placeholder="这一刻是…"
+                          onChange={(e) => setPhotoNotes((n) => ({ ...n, [a.id]: e.target.value }))}
+                        />
+                      </div>
+                    ))}
+                    {left.images > 0 && (
+                      <button type="button" className="v3-photo v3-photo--add" onClick={() => fileRef.current?.click()} disabled={fileBusy} aria-label="再加一张照片">
+                        {fileBusy ? <Loader2 size={18} className="spin" /> : <Camera size={18} />}
+                        再加一张
+                        <small>{left.usedImages}/{MAX_IMAGES}</small>
+                      </button>
                     )}
-                    <span className="file-list__body">
-                      <strong>{a.name}</strong>
-                      <small>
-                        {kindLabel(a.kind)} · {humanSize(a.size)}
-                        {a.sentSize ? ` → ${humanSize(a.sentSize)}` : ''}
-                      </small>
-                      {a.readWarning && <small role="status">{a.readWarning}</small>}
-                    </span>
-                    <button type="button" onClick={() => removeAttachment(a.id)} aria-label="移除">
-                      <X size={15} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            <div className="make-uploads">
-              <button
-                type="button"
-                className="make-upload make-upload-card make-upload-card--photo"
-                onClick={() => fileRef.current?.click()}
-                disabled={left.images <= 0 || fileBusy}
-              >
-                <span className="make-upload-card__icon" aria-hidden="true">
-                  <ImageIcon size={17} />
-                </span>
-                <span className="make-upload-card__copy">
-                  <strong>上传照片</strong>
-                  <small>感应画面色与氛围</small>
-                </span>
-                <span className={`make-upload-card__badge ${left.usedImages > 0 ? 'is-filled' : ''}`}>
-                  {left.usedImages}/{MAX_IMAGES}
-                </span>
-              </button>
-              <button
-                type="button"
-                className="make-upload make-upload-card make-upload-card--file"
-                onClick={() => docRef.current?.click()}
-                disabled={left.others <= 0 || fileBusy}
-              >
-                <span className="make-upload-card__icon" aria-hidden="true">
-                  <Paperclip size={17} />
-                </span>
-                <span className="make-upload-card__copy">
-                  <strong>添加文件</strong>
-                  <small>日记、歌词或文档</small>
-                </span>
-                <span className={`make-upload-card__badge ${left.usedOthers > 0 ? 'is-filled' : ''}`}>
-                  {left.usedOthers}/{MAX_OTHERS}
-                </span>
-              </button>
-            </div>
-            <details className="make-upload-help">
-              <summary>上传说明 · 图片最多 {MAX_IMAGES} 张，文件最多 {MAX_OTHERS} 个</summary>
-              <p>图片会自动压缩；单个文件不超过 50MB。docx/xlsx 正文解析限 8MB 文件、单段解压 1MB、总量 2MB、3 秒；超限只记录文件名并提示。txt/md 支持正文提取，PDF 和压缩包目前仅记录文件名。</p>
-            </details>
-
-            {/* Phase 6：干掉独立白框，收纳为一行极轻快捷栏（保留全部原线索能力） */}
-            <div className="make-inline-clues">
-              <button
-                type="button"
-                className="make-v12-now-btn"
-                onClick={() => void fillAllNow()}
-                disabled={clueBusy || busy}
-              >
-                {clueBusy ? <Loader2 size={13} className="spin" /> : <Sparkles size={13} />}
-                带入此刻
-              </button>
-              <button
-                type="button"
-                className={`make-inline-clues__toggle ${nowOpen ? 'is-open' : ''}`}
-                aria-expanded={nowOpen}
-                aria-controls="make-inline-clues-panel"
-                onClick={() => setNowOpen((v) => !v)}
-              >
-                <span>
-                  更多线索（可选）
-                  {totalExtraClues > 0 && <em className="make-inline-clues__count">{totalExtraClues}</em>}
-                </span>
-                <ChevronDown size={14} className={`make-v12-chevron ${nowOpen ? 'is-open' : ''}`} />
-              </button>
-            </div>
-
-            {nowOpen && (
-              <div id="make-inline-clues-panel" className="make-inline-clues__panel">
-                <div className="make-v12-group-label" style={{ marginTop: 4 }}>此刻状态</div>
-                <div className="clue-row">{COMMON_CLUES.map(renderChip)}</div>
-
-                <details
-                  className="clue-more"
-                  open={moreOpen}
-                  onToggle={(e) => setMoreOpen((e.target as HTMLDetailsElement).open)}
-                >
-                  <summary>
-                    <span>
-                      场景、个人与东方线索
-                      <small>{moreSelected ? `已选 ${moreSelected} 项` : '按需补充，不填亦可成香'}</small>
-                    </span>
-                    <ChevronDown size={15} className="clue-more__chevron" />
-                  </summary>
-                  <div className="make-v12-more-content">
-                    <div className="make-v12-group-label">场景与季节</div>
-                    <div className="clue-row clue-row--deep">{MORE_CLUES.filter((c) => ['occasion','season','outfit'].includes(c.id)).map(renderChip)}</div>
-                    <div className="make-v12-group-label">个人创作线索</div>
-                    <div className="clue-row clue-row--deep">{MORE_CLUES.filter((c) => ['birthday','mbti','zodiac','lucky'].includes(c.id)).map(renderChip)}</div>
-                    <div className="make-v12-group-label">东方线索</div>
-                    <div className="clue-row clue-row--deep">{MORE_CLUES.filter((c) => c.id === 'bazi').map(renderChip)}</div>
                   </div>
-                </details>
-              </div>
-            )}
+                  <p className="v3-photos__hint">气味留影：给每张照片配一句话（可选），SUNSHINE 会逐张读画面里的光、色、温度与质地。</p>
+                </div>
+              )}
 
-            {/* 主调香台卡片底部内嵌「开始调香」大按钮 */}
-            {makeActionBlock}
+              {docs.length > 0 && (
+                <ul className="file-list">
+                  {docs.map((a) => (
+                    <li key={a.id}>
+                      <span className="file-list__ext">{a.ext.toUpperCase()}</span>
+                      <span className="file-list__body">
+                        <strong>{a.name}</strong>
+                        <small>{kindLabel(a.kind)} · {humanSize(a.size)}</small>
+                        {a.readWarning && <small role="status">{a.readWarning}</small>}
+                      </span>
+                      <button type="button" onClick={() => removeAttachment(a.id)} aria-label="移除">
+                        <X size={15} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {/* 一行工具：照片 / 文件 / 带入此刻 / 更多线索 */}
+              <div className="v3-tools">
+                {images.length === 0 && (
+                  <button type="button" className="v3-tool" onClick={() => fileRef.current?.click()} disabled={left.images <= 0 || fileBusy}>
+                    {fileBusy ? <Loader2 size={14} className="spin" /> : <Camera size={14} />} 气味留影 <em>传照片</em>
+                  </button>
+                )}
+                <button type="button" className="v3-tool" onClick={() => docRef.current?.click()} disabled={left.others <= 0 || fileBusy} title={`日记、歌词或文档，最多 ${MAX_OTHERS} 个`}>
+                  <Paperclip size={14} /> 文件 {left.usedOthers > 0 && <em>{left.usedOthers}/{MAX_OTHERS}</em>}
+                </button>
+                <button type="button" className="v3-tool" onClick={() => void fillAllNow()} disabled={clueBusy || busy}>
+                  {clueBusy ? <Loader2 size={14} className="spin" /> : <Sparkles size={14} />} 带入此刻
+                </button>
+                <button
+                  type="button"
+                  className={`v3-tool ${nowOpen ? 'is-on' : ''}`}
+                  aria-expanded={nowOpen}
+                  aria-controls="make-inline-clues-panel"
+                  onClick={() => setNowOpen((v) => !v)}
+                >
+                  更多线索 {totalExtraClues > 0 && <em>{totalExtraClues}</em>}
+                  <ChevronDown size={13} className={`make-v12-chevron ${nowOpen ? 'is-open' : ''}`} />
+                </button>
               </div>
+
+              {nowOpen && (
+                <div id="make-inline-clues-panel" className="make-inline-clues__panel">
+                  <div className="make-v12-group-label" style={{ marginTop: 4 }}>此刻状态</div>
+                  <div className="clue-row">{COMMON_CLUES.map(renderChip)}</div>
+                  <div className="make-v12-group-label">场景与季节</div>
+                  <div className="clue-row clue-row--deep">{MORE_CLUES.filter((c) => ['occasion', 'season', 'outfit'].includes(c.id)).map(renderChip)}</div>
+                  <div className="make-v12-group-label">个人与东方线索</div>
+                  <div className="clue-row clue-row--deep">{MORE_CLUES.filter((c) => ['birthday', 'mbti', 'zodiac', 'lucky', 'bazi'].includes(c.id)).map(renderChip)}</div>
+                </div>
+              )}
+
+              {makeActionBlock}
             </div>
 
             {/*
@@ -1135,7 +1282,7 @@ export function MakePage() {
         </section>
 
         {/* 首屏下方：双联卡承接「个人气味 IP」与「企业气味 IP」 */}
-        <section className="make-ip-grid" aria-label="气味 IP 服务">
+        <section className="make-ip-grid" aria-label="个人气味 IP 与共同创作">
           <button
             type="button"
             className="make-ip-card make-ip-card--personal"
@@ -1152,20 +1299,21 @@ export function MakePage() {
             <p>沉淀你的专属气味档案</p>
           </button>
 
+          {/* 产品定义 V1.0：企业气味 IP 不在 MVP 范围；这里换成共享复配配方（共同创作）。 */}
           <button
             type="button"
             className="make-ip-card make-ip-card--brand"
-            onClick={() => setBrandSheetOpen(true)}
+            onClick={() => navigate('/app/shared')}
           >
             <div className="make-ip-card__top">
-              <span className="make-ip-card__eyebrow">BRAND IP</span>
+              <span className="make-ip-card__eyebrow">TOGETHER</span>
               <ArrowUpRight size={15} className="make-ip-card__arrow" aria-hidden="true" />
             </div>
             <div className="make-ip-card__title">
-              <Building2 size={15} aria-hidden="true" />
-              <strong>企业气味 IP</strong>
+              <Users size={15} aria-hidden="true" />
+              <strong>共同创作</strong>
             </div>
-            <p>空间与品牌的定制嗅觉名片</p>
+            <p>和家人、朋友各留一段感觉，合成一支共同拥有的香</p>
           </button>
         </section>
 
@@ -1216,17 +1364,6 @@ export function MakePage() {
           </section>
         )}
 
-        {/* 结果预览不再是必经一步；这里只提示已经交出去什么，避免重复点 */}
-        {busy && (
-          <p className="make-working">
-            <Loader2 size={14} className="spin" /> 正在读你的内容、配这一支…
-          </p>
-        )}
-        {!busy && canSubmit && (
-          <p className="make-ready">
-            <Sparkles size={13} /> 点下面的按钮开始，完成后不会自动扣费，需要你确认付款。
-          </p>
-        )}
       </div>
 
       {sheet && (
@@ -1250,57 +1387,69 @@ export function MakePage() {
           onQuick={() => quickValue(sheet)}
         />
       )}
-      {brandSheetOpen && (
-        <div
-          className="sheet-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label="企业气味 IP 定制说明"
-          onClick={() => setBrandSheetOpen(false)}
-        >
-          <div className="sheet make-brand-sheet" onClick={(e) => e.stopPropagation()}>
+      {previewOpen && preview && (
+        <div className="sheet-backdrop" role="dialog" aria-modal="true" aria-label="感觉画像预览" onClick={() => setPreviewOpen(false)}>
+          <div className="sheet ss-preview" onClick={(e) => e.stopPropagation()}>
             <div className="sheet__handle" aria-hidden="true" />
-            <div className="make-brand-sheet__head">
+            <div className="ss-sheet__head ss-preview__head">
               <div>
-                <span className="make-brand-sheet__eyebrow">SUNSHINE · BRAND SCENT IP</span>
-                <h2>企业气味 IP 定制</h2>
+                <span className="ss-section__en">FREE PREVIEW · 不扣费</span>
+                <h2>SUNSHINE 从你的内容里读到了</h2>
               </div>
-              <button
-                type="button"
-                className="picker__close"
-                onClick={() => setBrandSheetOpen(false)}
-                aria-label="关闭"
-              >
-                <X size={18} />
-              </button>
+              <button type="button" className="picker__close" onClick={() => setPreviewOpen(false)} aria-label="关闭"><X size={18} /></button>
             </div>
-            <p className="make-brand-sheet__desc">
-              将品牌基因、空间气质与文化符号转译为独一无二的嗅觉资产，为访客建立长期的感官记忆锚点。
-            </p>
-            <div className="make-brand-sheet__tags">
-              <span>商业空间扩香</span>
-              <span>酒店与展厅香氛</span>
-              <span>品牌联名伴手礼</span>
-              <span>专属香型版权档案</span>
-            </div>
-            <div className="make-brand-sheet__box">
-              <strong>定制流程</strong>
-              <p>品牌气味诊断 → 24 维感觉画像建档 → 专属配方打样 → 空间与礼赠落地</p>
-            </div>
-            <div className="make-brand-sheet__actions">
+            <FeelingRadar
+              feeling={{ ...(preview.feeling24D ?? {}), ...overrides }}
+              compare={overrideCount ? preview.feeling24D : null}
+            />
+            {highDims({ ...(preview.feeling24D ?? {}), ...overrides }).length > 0 && (
+              <div className="ss-highs">
+                {highDims({ ...(preview.feeling24D ?? {}), ...overrides }).map((d) => <span key={d}>{DIM_CN[d]}</span>)}
+              </div>
+            )}
+            <p className="ss-stat">读到 {knownCount(preview.feeling24D)} / 24 个方向 · 点任一方向可以修正</p>
+            <GroupBands
+              feeling={preview.feeling24D}
+              origins={preview.feelingOrigins}
+              changed={overrides}
+              onPick={(d) => setFixing(d)}
+            />
+            {preview.dimensionEvidence.length > 0 && (
+              <>
+                <h3 className="ss-sub">每个感觉的依据</h3>
+                <EvidenceList evidence={preview.dimensionEvidence} sources={preview.inputSources} limit={5} />
+              </>
+            )}
+            <div className="ss-preview__foot">
+              <p>这是感觉画像，不是配方；正式调香会按这个画像{overrideCount ? '（含你的修正）' : ''}选料与配比。</p>
               <button
                 type="button"
                 className="app-btn app-btn--primary app-btn--block"
-                onClick={() => {
-                  setBrandSheetOpen(false);
-                  setInfoOpen('help');
-                }}
+                disabled={ctaDisabled || ctaBusy}
+                onClick={() => { setPreviewOpen(false); void doMake(); }}
               >
-                联系商务与客服咨询
+                按这个画像开始调香
               </button>
             </div>
           </div>
         </div>
+      )}
+      {fixing && preview && (
+        <CorrectionSheet
+          dim={fixing}
+          original={bandOf(preview.feeling24D, fixing)}
+          current={overrides[fixing] ?? bandOf(preview.feeling24D, fixing)}
+          onSet={(b) => {
+            setOverrides((o) => {
+              const next = { ...o };
+              if (b === bandOf(preview.feeling24D, fixing)) delete next[fixing]; else next[fixing] = b;
+              return next;
+            });
+            setFixing(null);
+          }}
+          onReset={() => { setOverrides((o) => { const n = { ...o }; delete n[fixing]; return n; }); setFixing(null); }}
+          onClose={() => setFixing(null)}
+        />
       )}
     </AppShell>
   );

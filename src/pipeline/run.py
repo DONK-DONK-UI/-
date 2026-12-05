@@ -32,10 +32,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
 
-MODULES = Path(os.environ.get("SUNSHINE_MODULES") or Path(__file__).resolve().parents[1] / '_modules_src')
+DEMO_MODE = os.environ.get("SUNSHINE_LIBRARY_MODE") == "demo"
+MODULES_OVERRIDE = None if DEMO_MODE else os.environ.get("SUNSHINE_MODULES")
+MODULES = Path(MODULES_OVERRIDE or Path(__file__).resolve().parents[1] / '_modules_src')
 LY = MODULES / "林缘_20260916" / "LIN_YUAN_FINAL_20260916"
 GEN = MODULES / "配比" / "PROFESSIONAL_FORMULA_GENERATOR_V1_0_1_FINAL"
 PIPELINE = Path(__file__).resolve().parent
+DEMO_FIXTURES = PIPELINE / "fixtures" / "diffuser-demo"
 
 sys.path.insert(0, str(LY / "runtime_integration"))
 sys.path.insert(0, str(GEN))
@@ -77,7 +80,10 @@ SOURCE_PROMPT_VERSION = "SOURCE_STRUCTURED_V5"
 EVIDENCE_CONTRACT_VERSION = "SOURCE_EVIDENCE_V3"
 TRACE_SCHEMA_VERSION = "SUNSHINE_GENERATION_TRACE_V2"
 
-FEELING_ONTOLOGY_PATH = LY / "data" / "evidence" / "original_feeling" / "FEELING_ONTOLOGY.json"
+FEELING_ONTOLOGY_PATH = (
+    DEMO_FIXTURES / "FEELING_ONTOLOGY.json" if DEMO_MODE else
+    LY / "data" / "evidence" / "original_feeling" / "FEELING_ONTOLOGY.json"
+)
 try:
     with FEELING_ONTOLOGY_PATH.open("r", encoding="utf-8") as ontology_file:
         FEELING_ONTOLOGY = json.load(ontology_file)
@@ -109,7 +115,10 @@ def get_runtime():
     global _rt
     if _rt is None:
         from lin_yuan_runtime import LinYuanRuntime
-        _rt = LinYuanRuntime()
+        _rt = (
+            LinYuanRuntime(library_path=DEMO_FIXTURES / "DEMO_DIFFUSER_LIBRARY.json")
+            if DEMO_MODE else LinYuanRuntime()
+        )
     return _rt
 
 
@@ -691,11 +700,15 @@ def op_health(_: dict[str, Any]) -> dict[str, Any]:
         out["architecture_layer"] = {"loaded": True}
     except Exception as exc:  # noqa: BLE001
         out["architecture_layer"] = {"error": f"{type(exc).__name__}: {exc}"}
-    try:
-        base, _key, model = cpa_config()
-        out["cpa"] = {"base_url": base, "model": model}
-    except Exception as exc:  # noqa: BLE001
-        out["cpa"] = {"error": str(exc)}
+    if DEMO_MODE:
+        out["library_mode"] = "demo"
+        out["cpa"] = {"status": "disabled"}
+    else:
+        try:
+            base, _key, model = cpa_config()
+            out["cpa"] = {"base_url": base, "model": model}
+        except Exception as exc:  # noqa: BLE001
+            out["cpa"] = {"error": str(exc)}
     out["ok"] = all("error" not in v for v in out.values() if isinstance(v, dict))
     return out
 
@@ -764,6 +777,8 @@ def feeling_profile(feeling: Mapping[str, str]) -> list[dict[str, Any]]:
 
 
 def op_interpret(p: dict[str, Any]) -> dict[str, Any]:
+    if DEMO_MODE:
+        return {"ok": False, "error": "DEMO_REQUIRES_FEELING_VECTOR"}
     text = str(p.get("text") or "").strip()
     images = _normalized_images(p)
     if not text and not images and not p.get('documents'):
@@ -774,22 +789,64 @@ def op_interpret(p: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _demo_excluded_materials(p: dict[str, Any], feeling: Mapping[str, Any]) -> set[str]:
+    if not DEMO_MODE:
+        return set()
+    tags = p.get("avoid_tags", [])
+    if not isinstance(tags, list) or any(not isinstance(tag, str) or not tag.strip() for tag in tags):
+        raise ValueError("AVOID_TAGS_INVALID")
+    avoided = {tag.strip().lower() for tag in tags}
+    sweetness = feeling.get("sweetness")
+    if "dimensions" in feeling:
+        sweetness = next((entry.get("value") for entry in feeling["dimensions"]
+                          if entry.get("dimension") == "sweetness"), None)
+    low_sweetness = str(sweetness).upper() == "LOW" or bool(
+        re.search(r"不要甜|不甜|低甜", str(p.get("text") or ""))
+    )
+    return {
+        mid for mid, material in get_runtime().catalog.items()
+        if (low_sweetness and material["sweetness_level"] == "HIGH")
+        or avoided.intersection(material["avoid_tags"])
+    }
+
+
+def _match_materials(p: dict[str, Any], feeling: Mapping[str, Any]) -> list[dict[str, Any]]:
+    rt = get_runtime()
+    limit = int(p.get("limit") or 40)
+    if DEMO_MODE:
+        return rt.match(feeling, limit=limit, excluded_materials=_demo_excluded_materials(p, feeling))
+    return rt.match(feeling, mode="formula_research", limit=limit)
+
+
+def _demo_constraints(p: dict[str, Any], arch: dict[str, Any], targets: Mapping[str, Any]) -> list[dict[str, Any]]:
+    excluded = _demo_excluded_materials(p, targets)
+    catalog = get_runtime().catalog
+    constraints = []
+    for material in arch.get("selected_materials", []):
+        mid = material["knowledge_material_id"]
+        if mid not in catalog or mid in excluded:
+            raise ValueError("DEMO_MATERIAL_NOT_ELIGIBLE")
+        minimum, maximum = catalog[mid]["demo_pct_bounds"]
+        constraints.append({
+            "constraint_id": f"DEMO-BOUND-{mid}", "type": "HARD_BOUND", "members": [mid],
+            "minimum": minimum, "maximum": maximum,
+        })
+    return constraints
+
+
 def op_match(p: dict[str, Any]) -> dict[str, Any]:
     feeling = p.get("feeling") or {}
-    limit = int(p.get("limit") or 40)
-    rt = get_runtime()
-    matches = rt.match(feeling, mode="formula_research", limit=limit)
+    matches = _match_materials(p, feeling)
     return {"count": len(matches), "matches": matches}
 
 
 def op_architect(p: dict[str, Any]) -> dict[str, Any]:
     feeling = p.get("feeling") or {}
-    limit = int(p.get("limit") or 40)
     min_count = int(p.get("min_count") or 4)
     max_count = int(p.get("max_count") or 8)
     rt = get_runtime()
     al = get_arch_layer()
-    matches = rt.match(feeling, mode="formula_research", limit=limit)
+    matches = _match_materials(p, feeling)
     arch = al.build_architecture(
         feeling, matches, rt.catalog,
         design_intent=str(p.get("intent") or ""),
@@ -817,6 +874,8 @@ def op_formulate(p: dict[str, Any]) -> dict[str, Any]:
     targets = {item['dimension_id']: item['band'] for item in
                (arch.get('target_feeling_summary') or {}).get('shared_targets', [])
                if item.get('dimension_id') in DIMENSIONS and item.get('band') in BANDS}
+    if DEMO_MODE:
+        req["numeric_overrides"] = {"hard_constraints": _demo_constraints(p, arch, targets)}
     preliminary = assess_structure(arch, targets, None)
     if preliminary['decision'] == 'BLOCKED':
         return {'ok': False, 'status': 'FORMULA_BLOCKED', 'stage': 'assessment',
@@ -958,6 +1017,8 @@ def op_pipeline(p: dict[str, Any]) -> dict[str, Any]:
     inferred_evidence: list[dict[str, Any]] = []
     generation_trace: dict[str, Any] | None = None
     if not isinstance(feeling, dict) or not feeling:
+        if DEMO_MODE:
+            return {"ok": False, "error": "DEMO_REQUIRES_FEELING_VECTOR"}
         if text or images or p.get('documents'):
             t = time.perf_counter()
             interp = apply_user_feeling(interpret_sources(
@@ -993,7 +1054,7 @@ def op_pipeline(p: dict[str, Any]) -> dict[str, Any]:
     from formula_generator import engine
 
     t = time.perf_counter()
-    matches = rt.match(feeling, mode="formula_research", limit=int(p.get("limit") or 40))
+    matches = _match_materials(p, feeling)
     steps["match_ms"] = round((time.perf_counter() - t) * 1000)
 
     t = time.perf_counter()
@@ -1029,11 +1090,14 @@ def op_pipeline(p: dict[str, Any]) -> dict[str, Any]:
                 'formulaAssessment': preliminary_assessment, 'architecture': arch,
                 'executionAudit': execution_audit(arch, {}, rt, p.get('taskId')),
                 **({'generationTrace': generation_trace} if generation_trace else {})}
-    result = engine.generate_formula({
+    request = {
         "generation_mode": str(p.get("generation_mode") or "RESEARCH"),
         "architecture": arch,
         "handoff": {"handoff_id": arch["source_handoff_id"], "handoff_version": "1.0.0"},
-    })
+    }
+    if DEMO_MODE:
+        request["numeric_overrides"] = {"hard_constraints": _demo_constraints(p, arch, feeling)}
+    result = engine.generate_formula(request)
     steps["formulate_ms"] = round((time.perf_counter() - t) * 1000)
 
     # A solver/validator failure is a failed pipeline. Never build or expose a
@@ -1093,6 +1157,8 @@ def op_pipeline(p: dict[str, Any]) -> dict[str, Any]:
     certificate["inferredFeeling24D"] = inferred_feeling
     certificate['inferredDimensionEvidence'] = inferred_evidence
     certificate['formulaAssessment'] = assessment
+    if DEMO_MODE:
+        certificate["boundary"]["libraryMode"] = "demo"
 
     disclosure = str(p.get("disclosure") or "certificate").lower()
     out: dict[str, Any] = {
@@ -1107,11 +1173,15 @@ def op_pipeline(p: dict[str, Any]) -> dict[str, Any]:
     }
     if generation_trace is not None:
         out["generationTrace"] = generation_trace
+    if DEMO_MODE:
+        out["library_mode"] = "demo"
     if disclosure == "full":
         # 内部/管理端：附完整链路与配方
         out["architecture"] = arch
         out["result"] = result
         out['executionAudit'] = execution_audit(arch, result, rt, p.get('taskId'))
+        if DEMO_MODE:
+            out["diffuser_readiness"] = {"status": "demo_only", "batch_guides": []}
     else:
         # 对外：只给凭证 + 求解状态，不给配方内容
         out["formula_status"] = result.get("status")
@@ -1149,7 +1219,13 @@ def main() -> None:
         return
 
     try:
-        out = fn(payload)
+        if DEMO_MODE and op in {"formulate", "pipeline"}:
+            if str(payload.get("generation_mode") or "RESEARCH").upper() != "RESEARCH":
+                out = {"ok": False, "error": "DEMO_RESEARCH_ONLY"}
+            else:
+                out = fn({**payload, "generation_mode": "RESEARCH"})
+        else:
+            out = fn(payload)
         out.setdefault("ok", True)
         out["op"] = op
         print(json.dumps(out, ensure_ascii=False, default=str))

@@ -34,6 +34,16 @@ export interface MakeDraft {
   active: ActiveFields;
   moreOpen: boolean;
   nowOpen: boolean;
+  /** V2 创作入口：写一段 / 气味留影（照片）。主动式仍由 mode 表示。 */
+  entry?: 'text' | 'photo';
+  /** 15 题嗅觉问卷带入的显式设定（维度 → 档位） */
+  feelingExplicit?: Record<string, string>;
+  quizName?: string;
+  quizSummary?: string;
+  /** 免费预览后用户逐维修正（维度 → 档位） */
+  feelingOverrides?: Record<string, string>;
+  /** 气味留影：每张照片的一句话（附件 id → 文字） */
+  photoNotes?: Record<string, string>;
 }
 
 export type DraftSaveStatus = 'full' | 'partial' | 'failed';

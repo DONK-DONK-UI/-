@@ -41,13 +41,17 @@ class LinYuanRuntime:
         self,
         package_root: str | Path | None = None,
         library: str | None = None,
+        *,
+        library_path: Path | None = None,
     ):
         root = Path(package_root) if package_root else Path(__file__).resolve().parents[1]
         self.root = root
         # 优先级：构造参数 > 环境变量 > 默认
         name = library or os.environ.get('SUNSHINE_LIBRARY') or DEFAULT_LIBRARY
-        path = root / 'data' / name
+        path = library_path if library_path is not None else root / 'data' / name
         if not path.exists():
+            if library_path is not None:
+                raise FileNotFoundError(f'LIBRARY_MISSING: {path}')
             if name == DEFAULT_LIBRARY:
                 # Never undo an adoption review by silently restoring the older HIGHs.
                 raise FileNotFoundError(f'CORE_LIBRARY_MISSING_NO_HISTORICAL_FALLBACK: {path}')
@@ -57,6 +61,7 @@ class LinYuanRuntime:
                 raise FileNotFoundError(f'原料库不存在: {path}')
             path = fallback
         self.library_file = path.name
+        self.library_path = path
         payload = json.loads(path.read_text(encoding='utf-8'))
         self.summary = payload['summary']
         self.profiles: Dict[str,dict] = payload['profiles']
@@ -105,7 +110,8 @@ class LinYuanRuntime:
     def get(self, supplier_material_id: str) -> dict | None:
         return self.profiles.get(supplier_material_id)
 
-    def match(self, feeling: Mapping[str,Any] | Mapping[str,str], *, mode: str='formula_research', limit: int=40) -> List[dict]:
+    def match(self, feeling: Mapping[str,Any] | Mapping[str,str], *, mode: str='formula_research',
+              limit: int=40, excluded_materials: Iterable[str]=()) -> List[dict]:
         """Rank supplier materials against 24D Feeling bands.
 
         `feeling` accepts either {dimension: LOW|MEDIUM|HIGH} or the standard
@@ -131,8 +137,11 @@ class LinYuanRuntime:
         else:
             raise ValueError('mode must be formula_research, sensory, functional, or context')
 
+        excluded = set(excluded_materials)
         out=[]
         for mid,p in pool.items():
+            if mid in excluded:
+                continue
             vec=p['feeling_24d']; score=0.0; used=0; matched=[]; conflicts=[]; unknown=[]; pending=[]; details=[]
             for dim,target in targets.items():
                 obs=vec.get(dim) or {}

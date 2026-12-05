@@ -22,7 +22,10 @@ export function AuthPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   // 只允许内部已知目标，避免通过 URL 参数制造开放重定向。
-  const returnTo = params.get('returnTo') === '/app/make' ? '/app/make' : '/app/me';
+  // 只允许回到站内这几类页面（共同创作邀请链接需要登录后回到原处），防止开放重定向。
+  const rawReturn = params.get('returnTo') ?? '';
+  const returnTo = /^\/app\/(make|quiz|shared(\/[A-Za-z0-9_-]{1,64})?|join\/[A-Za-z0-9_-]{1,64})$/.test(rawReturn)
+    ? rawReturn : '/app/me';
   const { config, register, login, sendRegisterCode, user } = useAuth();
 
   const [mode, setMode] = useState<'login' | 'register'>(

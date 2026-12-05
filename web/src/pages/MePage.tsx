@@ -14,13 +14,40 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight, Calendar, ChevronRight, ClipboardList, LogOut, Mail, MapPin,
-  Plus, Sparkles, Star, Loader2, CheckCircle2, ShoppingBag,
+  Plus, Sparkles, Star, Loader2, CheckCircle2, ShoppingBag, Users, Lock,
 } from 'lucide-react';
+import { FeelingRadar, PendingBadge } from '../components/v2/ScentReport';
+import { DIM_CN, DIMENSIONS, BAND_LEVEL, bandOf, highDims, type Band, type Feeling24D } from '../lib/dimensions';
+import type { SharedSummary } from '../lib/shared-api';
+
+/**
+ * 个人气味 IP 的解锁规则（产品定义 V1.0 §5.2）甲方尚未最终确认。
+ * 这里按文档的方向做演示：与他人共同确认的共享配方达到一定数量后，
+ * 才具备生成「核心个人气味」的条件 —— 页面上一律标注「演示规则 · 待产品确认」，
+ * 且不显示「已解锁」，核心配方本身也不开放。
+ */
+const DEMO_RULE = { requiredShared: 3, minParticipants: 2 };
+
+/** 多件作品的平均档位，用于「气味轨迹」总览（只用于画图）。 */
+function averageFeeling(list: Array<Feeling24D | null | undefined>): Feeling24D | null {
+  const known = list.filter((f): f is Feeling24D => Boolean(f));
+  if (!known.length) return null;
+  const out: Feeling24D = {};
+  for (const d of DIMENSIONS) {
+    const vals = known.map((f) => bandOf(f, d)).filter((b) => b !== 'UNKNOWN');
+    if (!vals.length) continue;
+    const avg = vals.reduce((s, b) => s + BAND_LEVEL[b], 0) / vals.length;
+    out[d] = (avg >= 0.8 ? 'HIGH' : avg >= 0.45 ? 'MEDIUM' : 'LOW') as Band;
+  }
+  return out;
+}
 
 import { AppShell, AppLoading } from '../components/AppShell';
 import { WorkCard } from '../components/WorkCard';
 import { useAuth, type UserProfile } from '../lib/auth';
 import { computeGrowthProfile, parseAstroWuxing } from '../lib/astro-wuxing';
+import { isDemo } from '../lib/demo-mode';
+import { listDemoWorks } from '../lib/demo-engine';
 
 interface Asset {
   id: string;
@@ -33,6 +60,7 @@ interface Asset {
   createdAt: string;
   /** 作品卡上的感受小标签，取自画像的 high 值。 */
   feelings?: string[];
+  feeling24D?: Feeling24D | null;
 }
 
 interface Order {
@@ -88,9 +116,10 @@ export function MePage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [shared, setShared] = useState<SharedSummary[] | null>(null);
 
   useEffect(() => {
-    if (!loading && !user) navigate('/app/login', { replace: true });
+    if (!loading && !user && !isDemo()) navigate('/app/login', { replace: true });
   }, [loading, user, navigate]);
 
   const loadAssets = () => {
@@ -115,10 +144,12 @@ export function MePage() {
       .then((r) => r.json())
       .then((d) => setHasSurvey(Boolean(d?.submitted)))
       .catch(() => setHasSurvey(false));
+    fetch('/api/shared', { cache: 'no-store' })
+      .then((r) => r.json()).then((d) => setShared(d.projects ?? [])).catch(() => setShared([]));
   }, [user]);
 
   if (loading) return <AppShell><AppLoading label="正在读取账号" /></AppShell>;
-  if (!user) return null;
+  if (!user) return isDemo() ? <DemoMe /> : null;
 
   /** 第一步：发验证码。 */
   const sendEmailCode = async (email: string) => {
@@ -226,7 +257,6 @@ export function MePage() {
   const shownOrders = byTab(tab);
 
   const worksCount = assets?.length ?? 0;
-  const ordersCount = allOrders.length;
   const confirmedOrdersCount = allOrders.filter(
     (o) => o.paymentStage === 'REVIEW' || o.paymentStage === 'DONE',
   ).length;
@@ -237,6 +267,10 @@ export function MePage() {
     confirmedOrdersCount,
     hasSurvey,
   });
+  // 计入解锁的共享配方：已共同确认、至少 2 人留下线索、且我也留下了线索。
+  const countedShared = (shared ?? []).filter((x) =>
+    x.status === 'confirmed' && x.contributorsCount >= DEMO_RULE.minParticipants && x.iContributed).length;
+  const trajectory = averageFeeling((assets ?? []).map((a) => a.feeling24D));
   const passportCode = user.uid ? `NO. ${user.uid}` : 'NO. SP-0001';
 
   return (
@@ -306,8 +340,8 @@ export function MePage() {
               <strong>{worksCount}</strong>
             </div>
             <div className="me-passport__stat">
-              <span>调香订单</span>
-              <strong>{ordersCount}</strong>
+              <span>共同确认</span>
+              <strong>{countedShared}</strong>
             </div>
             <div className="me-passport__stat">
               <span>成长值</span>
@@ -338,7 +372,46 @@ export function MePage() {
             >
               <i style={{ width: `${growth.progressPercent}%` }} />
             </div>
+            <div style={{ marginTop: 8 }}><PendingBadge /></div>
           </div>
+        </section>
+
+        {/* V2：个人气味 IP —— 轨迹（单人作品）+ 解锁条件（共享配方），规则待确认 */}
+        <section className="ss-card" aria-label="个人气味 IP">
+          <div className="ss-row ss-row--between">
+            <h3>我的气味轨迹</h3>
+            <span className="ss-meta">{(assets ?? []).filter((a) => a.feeling24D).length} 件作品</span>
+          </div>
+          {trajectory ? (
+            <>
+              <FeelingRadar feeling={trajectory} size={200} label="所有作品的平均气味方向" />
+              {highDims(trajectory).length > 0 && (
+                <p className="ss-stat">你的作品反复出现：{highDims(trajectory).slice(0, 5).map((d) => DIM_CN[d]).join('、')}</p>
+              )}
+              <div className="ss-traj" aria-label="每件作品的气味方向">
+                {(assets ?? []).filter((a) => a.feeling24D).map((a) => (
+                  <button key={a.id} type="button" className="ss-traj__item" onClick={() => navigate(`/app/asset/${a.id}`)}>
+                    <FeelingRadar feeling={a.feeling24D} size={120} label={a.name} />
+                    <strong>{a.name}</strong>
+                    <small>{fmtDay(a.createdAt)}</small>
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p>留下第一件作品后，这里会画出你偏好的气味方向，并随作品增多慢慢成形。</p>
+          )}
+          <ol className="ss-ip-steps">
+            <li className={`ss-ip-step ${worksCount > 0 ? 'is-done' : ''}`}><i>{worksCount > 0 ? '✓' : '1'}</i>
+              <span><b>留下个人作品</b> · 形成气味轨迹（已有 {worksCount} 件）</span></li>
+            <li className={`ss-ip-step ${countedShared > 0 ? 'is-done' : ''}`}><i>{countedShared > 0 ? '✓' : '2'}</i>
+              <span><b>与他人共同创作并确认</b> · 至少 {DEMO_RULE.minParticipants} 人留下线索（{countedShared} / {DEMO_RULE.requiredShared}）</span></li>
+            <li className="ss-ip-step"><i><Lock size={11} /></i>
+              <span><b>核心个人气味</b> · 解锁方式与是否开放核心配方，待产品确认</span></li>
+          </ol>
+          <button type="button" className="app-btn app-btn--ghost app-btn--block" style={{ marginTop: 12 }} onClick={() => navigate('/app/shared')}>
+            <Users size={15} /> 共同创作{shared && shared.length ? ` · ${shared.length} 个进行中/已完成` : ''}
+          </button>
         </section>
 
         {/* 2. 三栏暖宣纸圆角胶囊分段器 */}
@@ -881,5 +954,43 @@ function EditSheet({
         )}
       </div>
     </div>
+  );
+}
+
+/** 演示模式、未登录时的「我的」：只展示本机生成的演示作品与气味轨迹。 */
+function DemoMe() {
+  const navigate = useNavigate();
+  const works = listDemoWorks();
+  const avg = averageFeeling(works.map((w) => w.feeling24D));
+  return (
+    <AppShell title="我的" quiz={{}}>
+      <div className="v3-reveal">
+        <p className="v3-demo-stamp">演示模式 · 作品只保存在这台设备上</p>
+        <section className="ss-card">
+          <h3>我的气味轨迹</h3>
+          {avg ? (
+            <>
+              <FeelingRadar feeling={avg} label="所有作品叠加后的六组强度" />
+              <p className="ss-lead">把这台设备上 {works.length} 件作品叠在一起：{highDims(avg).slice(0, 5).map((d) => DIM_CN[d]).join('、') || '还在形成中'}。</p>
+            </>
+          ) : <p className="ss-lead">还没有作品。去调一支，轨迹会从第一件作品开始。</p>}
+          <p className="ss-meta" style={{ marginTop: 8 }}>核心个人 IP：共同确认的共享配方 0 / {DEMO_RULE.requiredShared} <PendingBadge /></p>
+        </section>
+        <div style={{ display: 'grid', gap: 12, margin: '12px var(--sf-gutter, 16px) 0' }}>
+          {works.map((w) => (
+            <WorkCard
+              key={w.id}
+              work={{ ...w, feelings: w.interpretation?.feelings?.slice(0, 3) }}
+              onOpen={() => navigate(`/app/asset/${w.id}`)}
+            />
+          ))}
+        </div>
+        <div style={{ margin: '16px var(--sf-gutter, 16px)' }}>
+          <button type="button" className="app-btn app-btn--primary app-btn--block" onClick={() => navigate('/app/make')}>
+            再调一支
+          </button>
+        </div>
+      </div>
+    </AppShell>
   );
 }

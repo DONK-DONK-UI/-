@@ -12,23 +12,14 @@
  *   /api/engine/*   真实推理链路（林缘 473 画像 + 配比求解）
  */
 import type { Express } from "express";
-import { type CertificatePublic } from "./certificate-store.js";
+import { type CertificatePublic, type CertificateSealed } from "./certificate-store.js";
 /**
  * 从 Python 返回的完整结果里抽出「可公开的凭证」与「必须封存的配方」。
  *
  * 这个函数是唯一的拆分点 —— 之后所有对外响应都只走 certificate，
  * sealed 只能传给 certificate-store。
  */
-export interface SealedFormula {
-    ingredients: Array<{
-        materialId: string;
-        name: string;
-        percentage: number;
-        role?: string;
-    }>;
-    totalPercentage: number;
-    designIntent: string;
-}
+export type SealedFormula = CertificateSealed;
 /**
  * 导出给 app-routes 复用。
  *

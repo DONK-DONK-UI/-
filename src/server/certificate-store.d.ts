@@ -79,6 +79,7 @@ export interface CertificatePublic {
         statement: string;
     };
     boundary: {
+        libraryMode?: 'demo';
         productionEligible: boolean;
         safetyStatus: string;
         supplierResolution: string;
@@ -98,7 +99,13 @@ export interface CertificateSealed {
     totalPercentage: number;
     /** 供预售下单时构造交付快照。 */
     designIntent: string;
+    diffuser_readiness?: DemoDiffuserReadiness;
 }
+type DemoDiffuserReadiness = {
+    status: 'demo_only';
+    batch_guides: [];
+};
+export declare function readDemoDiffuserReadiness(value: unknown): DemoDiffuserReadiness | undefined;
 export interface CertificateRecord {
     certificate: CertificatePublic;
     sealed: CertificateSealed;
@@ -125,3 +132,4 @@ export declare function getGenerationTrace(certificateId: string): Record<string
 export declare function getExecutionAudit(certificateId: string): Record<string, unknown> | undefined;
 export declare function listCertificates(): CertificatePublic[];
 export declare function certificateCount(): number;
+export {};

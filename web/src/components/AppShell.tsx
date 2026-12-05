@@ -18,11 +18,12 @@
  * 挂载时给 body 加 .sf-light —— 只影响 App，旧品牌页不受影响。
  */
 import { useEffect, useState } from 'react';
-import { ArrowLeft, HelpCircle, Plus, Sparkles, Store, User, X } from 'lucide-react';
+import { ArrowLeft, ClipboardList, HelpCircle, Plus, Sparkles, Store, User, X } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { Logo } from './Logo';
 import { DEFAULT_MESH, type AuraMesh } from '../lib/scent-aura';
+import { isDemo, setDemo } from '../lib/demo-mode';
 
 const TABS = [
   { path: '/app/make', label: '调香', icon: Sparkles },
@@ -38,6 +39,8 @@ export interface AppShellProps {
   back?: boolean;
   /** 顶栏右侧自定义内容。 */
   action?: React.ReactNode;
+  /** 右上角显示「嗅觉问卷」入口；done = 已完成（显示金点）。 */
+  quiz?: { done?: boolean; onOpen?: () => void };
   /** 是否显示底部 Tab（沉浸式页面可关掉）。 */
   tabs?: boolean;
   /** 右下角悬浮按钮。 */
@@ -70,6 +73,7 @@ export function AppShell({
   variant = 'default',
   mesh,
   cta,
+  quiz,
 }: AppShellProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -134,13 +138,39 @@ export function AppShell({
               <span className="app-bar__brand">
                 <Logo size={32} tone="auto" />
                 <span className="app-bar__brand-copy">
-                  <span className="app-bar__wordmark">SUNSHINE</span>
+                  <span className="app-bar__wordmark">
+                    SUNSHINE
+                    {isDemo() && (
+                      <button
+                        type="button"
+                        className="v3-demo-tag"
+                        title="演示模式：调香在本机完成，不登录、不付款。点击退出演示"
+                        onClick={() => {
+                          if (window.confirm('当前是演示模式：调香在本机完成，不登录、不付款。\n要退出演示模式吗？')) {
+                            setDemo(false); window.location.reload();
+                          }
+                        }}
+                      >DEMO</button>
+                    )}
+                  </span>
                   {title && <h1 className="app-bar__title">{title}</h1>}
                 </span>
               </span>
             </div>
             {/* 右侧：页面自定义 action 优先；默认展示极简圆形毛玻璃「? 调香指南」按钮 */}
-            <div className="app-bar__action">
+            <div className="app-bar__action v3-bar-actions">
+              {quiz && (
+                <button
+                  type="button"
+                  className="v3-quiz-pill"
+                  onClick={() => (quiz.onOpen ? quiz.onOpen() : navigate('/app/quiz'))}
+                  aria-label={quiz.done ? '嗅觉问卷（已完成）' : '嗅觉问卷'}
+                >
+                  <ClipboardList size={15} aria-hidden="true" />
+                  嗅觉问卷
+                  {quiz.done && <i className="v3-quiz-pill__dot" aria-hidden="true" />}
+                </button>
+              )}
               {action ?? (
                 <button
                   type="button"
@@ -244,7 +274,7 @@ export function AppShell({
               <span className="app-guide-steps__no">01</span>
               <div>
                 <strong>投递生活线索</strong>
-                <p>写下片刻记忆、情绪或偏好，也可上传照片、文档与此刻的时间天气。</p>
+                <p>被动式：写一段、传几张照片并各配一句话；主动式：直接说出想要的气味。右上角的嗅觉问卷 15 题，也能带进来。</p>
               </div>
             </li>
             <li>
@@ -258,7 +288,7 @@ export function AppShell({
               <span className="app-guide-steps__no">03</span>
               <div>
                 <strong>生成专属气味档案</strong>
-                <p>收获专属气味名称、气味描述与数字作品档案，积累满 3 支解锁核心个人 IP。</p>
+                <p>收获专属气味名称、气味描述与数字作品档案；读到的每个感觉都写明依据，不对可以修正。个人气味 IP 的解锁规则仍在确认中。</p>
               </div>
             </li>
           </ol>

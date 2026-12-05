@@ -15,6 +15,7 @@ import { registerScentRoutes } from "./scent.js";
 import { registerEngineRoutes } from "./engine.js";
 import { registerAuthRoutes } from "./auth.js";
 import { registerAppRoutes } from "./app-routes.js";
+import { registerSharedRoutes } from "./shared.js";
 import { registerAppPaymentRoutes } from "./app-payment.js";
 import { database } from "./storage.js";
 import { checkPipelineHealth, type PipelineResponse } from "./pipeline-bridge.js";
@@ -120,6 +121,7 @@ registerEngineRoutes(app);
 registerAuthRoutes(app);
 // 移动端 App 业务：制作、订单、资产、市场
 registerAppRoutes(app);
+registerSharedRoutes(app);
 // App 订单的支付宝支付（手机网站支付）
 registerAppPaymentRoutes(app);
 
