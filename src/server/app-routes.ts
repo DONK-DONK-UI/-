@@ -568,6 +568,8 @@ function creationFailureMessage(code: unknown): string {
       return '这次创作没能完成，请补充内容后重试。';
     case 'GENERATION_FAILED':
       return '这次生成没有成功，请稍后重试。';
+    case 'PRESET_UNMATCHED_DEVELOPING':
+      return '这段气味还没有现成配方，我们已为你开启新香研发。';
     default:
       return '这次创作没有完成，请调整内容后重试。';
   }
@@ -604,7 +606,8 @@ const submit = async (req: Request, res: Response) => {
         const current = getCreationJob(job.id, user.id)!;
         if (current.status === 'READY') return res.status(201).json(current.response);
         if (['FAILED','INTERRUPTED'].includes(current.status))
-          return res.status(422).json({ ok: false, code: current.errorCode, creationId: job.id, error: creationFailureMessage(current.errorCode) });
+          return res.status(422).json({ ok: false, code: current.errorCode, creationId: job.id,
+            error: creationFailureMessage(current.errorCode), nearestPreset: current.nearestPreset ?? null });
         await new Promise(resolve => setTimeout(resolve, 300));
       }
     }

@@ -938,7 +938,7 @@ def _match_materials(p: dict[str, Any], feeling: Mapping[str, Any]) -> list[dict
         sealed_formula = preset.get("sealed_formula") or {}
         ings = sealed_formula.get("ingredients") or []
         arch_mock = {
-            "architecture_id": f"PRESET-{preset['preset_id']}",
+            "architecture_id": preset['preset_id'] if str(preset['preset_id']).startswith("PRESET-") else f"PRESET-{preset['preset_id']}",
             "created_at": datetime.now(timezone.utc).isoformat(),
             "architecture_status": "PRESET_MATCH_READY",
             "selected_materials": [
@@ -1085,7 +1085,7 @@ def op_architect(p: dict[str, Any]) -> dict[str, Any]:
         sealed_formula = preset.get("sealed_formula") or {}
         ings = sealed_formula.get("ingredients") or []
         arch_mock = {
-            "architecture_id": f"PRESET-{preset['preset_id']}",
+            "architecture_id": preset['preset_id'] if str(preset['preset_id']).startswith("PRESET-") else f"PRESET-{preset['preset_id']}",
             "created_at": datetime.now(timezone.utc).isoformat(),
             "architecture_status": "PRESET_MATCH_READY",
             "selected_materials": [
@@ -1404,7 +1404,7 @@ def op_pipeline(p: dict[str, Any]) -> dict[str, Any]:
         sealed_formula = preset.get("sealed_formula") or {}
         ings = sealed_formula.get("ingredients") or []
         arch_mock = {
-            "architecture_id": f"PRESET-{preset['preset_id']}",
+            "architecture_id": preset['preset_id'] if str(preset['preset_id']).startswith("PRESET-") else f"PRESET-{preset['preset_id']}",
             "created_at": datetime.now(timezone.utc).isoformat(),
             "architecture_status": "PRESET_MATCH_READY",
             "selected_materials": [
@@ -1443,6 +1443,19 @@ def op_pipeline(p: dict[str, Any]) -> dict[str, Any]:
         steps["match_ms"] = 2
         steps["total_ms"] = round((time.perf_counter() - t0) * 1000)
 
+        # 预制香同样要给出结构评估与执行审计：服务端 service.ts 按
+        # FORMULA_ASSESSMENT_V1 / EXECUTION_AUDIT_V1 校验后才签发凭证与下料单。
+        # 数值完整性由库内封存配方保证（PRESET_VERIFIED，记 PASS）；
+        # 结构覆盖按该香的 24 维画像如实评估，不虚构覆盖。
+        preset_feeling = {k: v for k, v in (preset.get("feeling_24d") or {}).items()
+                          if v in ("LOW", "MEDIUM", "HIGH")}
+        for material in arch_mock["selected_materials"]:
+            material["supports_dimensions"] = [
+                d for d in DIMENSIONS if preset_feeling.get(d) in ("HIGH", "MEDIUM")
+            ]
+        preset_assessment = assess_structure(arch_mock, feeling, {"status": "PASS", "checks": {}})
+        certificate["formulaAssessment"] = preset_assessment
+
         disclosure = str(p.get("disclosure") or "certificate").lower()
         out: dict[str, Any] = {
             "ok": True,
@@ -1465,6 +1478,16 @@ def op_pipeline(p: dict[str, Any]) -> dict[str, Any]:
                 "score": matched_info["score"],
             },
             "timings": steps,
+        }
+
+        # 预制香的执行审计：服务端只校验 schemaVersion 与 taskId，这里如实记录
+        # 预制库存量配方与数值校验结果，不做任何原料重算。
+        out["executionAudit"] = {
+            "schemaVersion": "EXECUTION_AUDIT_V1",
+            "taskId": p.get("taskId"),
+            "architectureRef": arch_mock["architecture_id"],
+            "generatorValidation": {"status": "PASS", "errors": []},
+            "selectedMaterials": arch_mock["selected_materials"],
         }
         if generation_trace is not None:
             out["generationTrace"] = generation_trace

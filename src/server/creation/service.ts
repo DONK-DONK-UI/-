@@ -19,6 +19,15 @@ export async function processCreation(job: CreationJob): Promise<void> {
     taskId: job.id,
     images: input.images ?? [], documents: input.documents ?? [],
     feelingExplicit: input.feelingExplicit ?? {}, feelingOverrides: input.feelingOverrides ?? {} });
+  // 未匹配任何预制香：不签凭证、不建单，转入「新香研发中」许愿流程。
+  // pipeline 在解读阶段已真实调用模型，这里只做分流，不额外消耗 token。
+  if (String((out as Record<string, unknown>).matchStatus || '') === 'UNMATCHED_DEVELOPING') {
+    const nearest = (out as Record<string, unknown>).nearestPreset as CreationJob['nearestPreset'] | undefined;
+    transaction(() => {
+      updateClaim(job, { status: 'FAILED', errorCode: 'PRESET_UNMATCHED_DEVELOPING', nearestPreset: nearest });
+    });
+    return;
+  }
   const rawTrace = out.generationTrace;
   if (rawTrace && typeof rawTrace === 'object' && !Array.isArray(rawTrace)) {
     recordPipelineAttempts(job.id, rawTrace as Record<string, unknown>);

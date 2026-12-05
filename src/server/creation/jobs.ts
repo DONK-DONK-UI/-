@@ -10,6 +10,8 @@ export interface CreationJob {
   orderId?: string; errorCode?: string; attempts: number; leaseUntil?: number; leaseToken?: string;
   response?: Record<string, unknown>;
   formulaAssessment?: FormulaAssessment;
+  /** 未匹配时给用户看的最近预制香（仅公开字段，供许愿弹窗使用）。 */
+  nearestPreset?: { preset_id?: string; name?: string; starting_price_text?: string };
 }
 export const jobs = new PersistentMap<CreationJob>('jobs', process.env.SUNSHINE_CREATION_JOB_FILE
   || path.join(process.cwd(), 'data', 'creation-jobs.json'));

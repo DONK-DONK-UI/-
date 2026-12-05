@@ -96,6 +96,10 @@ export function splitCertificate(out: Record<string, any>): {
       ),
       designIntent: String(arch.design_intent?.statement ?? out.input_text ?? "").slice(0, 600),
       ...(diffuser ? { diffuser_readiness: diffuser } : {}),
+      // 命中的预制香公开档案（编号/名称/价位），供后台下料单标注本单香型；
+      // 只含公开字段，配方内容仍在 ingredients 内部闭环。
+      ...(out.preset_match && typeof out.preset_match === "object"
+        ? { preset_match: out.preset_match } : {}),
     },
   };
 }

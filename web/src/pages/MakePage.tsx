@@ -25,7 +25,7 @@ import {
 
 import { AppShell } from '../components/AppShell';
 import { ScentWishModal } from '../components/ScentWishModal';
-import { matchPresetByFeeling, type PresetScentPublic } from '../lib/preset-scents';
+import { PRESET_SCENTS_PUBLIC, matchPresetByFeeling, type PresetScentPublic } from '../lib/preset-scents';
 import { ModeHint, ModeSwitch, type ScentMode, type ModeDef } from '../components/ModeSwitch';
 import { resolveGenMood, type GenMood } from '../lib/gen-mood';
 import { Generating } from '../components/v2/Generating';
@@ -609,6 +609,19 @@ export function MakePage() {
       // 服务端会把「读不出信息」这类可修复的失败连同一句怎么改一起给回来，
       // 原样显示；其余情况才用兜底文案
       if (!r.ok || !d.order || typeof d.order.id !== 'string' || !d.order.id) {
+        // 未匹配任何预制香：转入「新香研发中」许愿问卷，不算创作失败。
+        if (r.status === 422 && d.code === 'PRESET_UNMATCHED_DEVELOPING') {
+          await finishMakeRequest(user.id, requestId);
+          const nearestRaw = d.nearestPreset as { preset_id?: string } | null | undefined;
+          const matched = nearestRaw?.preset_id
+            ? PRESET_SCENTS_PUBLIC.find((p) => p.preset_id === nearestRaw.preset_id)
+            : undefined;
+          setWishModal({
+            promptText: text.trim(),
+            nearestPreset: matched ?? PRESET_SCENTS_PUBLIC[0],
+          });
+          return;
+        }
         // 仅兼容后端明确发生在建单前的拒绝；408/409 等不能据此认定没建单。
         if ([400, 401, 403, 413, 415, 422, 429].includes(r.status)) {
           await finishMakeRequest(user.id, requestId);
