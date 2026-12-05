@@ -225,3 +225,75 @@
     max-width: 800px; margin-left: auto !important; margin-right: auto !important;
   }
 }
+
+/* ── 星盘与五行：独立入口卡 + 完整解读 ─────────────────────── */
+.v4-panel--bare { padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+.astro-wheel__outer { fill: none; stroke: rgba(233, 211, 161, .55); stroke-width: .8; }
+.astro-wheel__inner { fill: rgba(233, 211, 161, .05); stroke: rgba(233, 211, 161, .25); stroke-width: .6; stroke-dasharray: 2 3; }
+.astro-wheel__tick { stroke: rgba(233, 211, 161, .6); stroke-width: .8; }
+.astro-wheel__star { fill: none; stroke: rgba(233, 211, 161, .18); stroke-width: .6; }
+.astro-wheel__el { fill: #1E3E31; stroke: rgba(233, 211, 161, .5); stroke-width: .7; }
+.astro-wheel__el.is-on { fill: #C8A45D; stroke: #F3DFAE; filter: drop-shadow(0 0 4px rgba(233, 211, 161, .8)); }
+.astro-wheel__el-t { font: 500 6.5px/1 var(--v3-serif); fill: rgba(247, 243, 236, .85); }
+.astro-wheel__sym { font: 26px/1 var(--v3-serif); fill: #F3DFAE; }
+.astro-wheel { flex: none; animation: astro-turn 60s linear infinite; }
+.astro-wheel .astro-wheel__sym, .astro-wheel .astro-wheel__el-t { animation: astro-turn 60s linear infinite reverse; transform-box: fill-box; transform-origin: center; }
+@keyframes astro-turn { to { transform: rotate(360deg); } }
+
+.astro-teaser {
+  display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 14px; padding: 14px 16px; text-align: left;
+  border: 1px solid rgba(200, 164, 93, .45); border-radius: 16px; cursor: pointer; color: #F7F3EC;
+  background:
+    radial-gradient(80% 120% at 0% 0%, rgba(200, 164, 93, .26), transparent 60%),
+    linear-gradient(135deg, #1F4535, #13291F);
+  box-shadow: 0 14px 30px -14px rgba(15, 36, 28, .55);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.astro-teaser:hover { transform: translateY(-1px); box-shadow: 0 18px 34px -14px rgba(15, 36, 28, .65); }
+.astro-teaser__copy { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.astro-teaser__copy small { font: 500 10.5px/1.4 var(--v3-latin); letter-spacing: .28em; color: #E9D3A1; }
+.astro-teaser__copy strong { font: 500 15px/1.5 var(--v3-serif); letter-spacing: .04em; }
+.astro-teaser__copy em { font-style: normal; font-size: 12px; color: rgba(247, 243, 236, .65); }
+.astro-teaser__go { flex: none; color: #E9D3A1; }
+
+.astro-panel {
+  position: relative; overflow: hidden; padding: 24px 22px; border-radius: 18px; color: #F7F3EC;
+  background:
+    radial-gradient(70% 60% at 100% 0%, rgba(200, 164, 93, .22), transparent 60%),
+    radial-gradient(60% 50% at 0% 100%, rgba(80, 130, 105, .35), transparent 70%),
+    linear-gradient(160deg, #1F4535, #142C22 60%, #0E2019);
+  box-shadow: 0 20px 44px -18px rgba(15, 36, 28, .6);
+  animation: v3-rise .45s cubic-bezier(.2, .7, .2, 1) both;
+}
+.astro-panel__head { display: flex; gap: 18px; align-items: center; }
+.astro-panel__en { font: 500 10.5px/1.6 var(--v3-latin); letter-spacing: .3em; color: #E9D3A1; }
+.astro-panel h3 { margin: 4px 0 10px; font: 500 20px/1.5 var(--v3-serif); letter-spacing: .04em; color: #FFFDF8; }
+.astro-panel__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.astro-panel__chips span { padding: 3px 10px; border-radius: 999px; font-size: 12px; color: #F3DFAE; border: 1px solid rgba(233, 211, 161, .4); background: rgba(255, 255, 255, .04); }
+.astro-panel__rows { display: grid; gap: 0; margin: 20px 0 0; }
+.astro-panel__rows > div { display: grid; grid-template-columns: 58px 1fr; gap: 12px; padding: 13px 0; border-top: 1px solid rgba(233, 211, 161, .14); }
+.astro-panel__rows dt { font: 500 13px/1.8 var(--v3-serif); letter-spacing: .12em; color: #E9D3A1; }
+.astro-panel__rows dd { margin: 0; font-size: 14px; line-height: 1.85; color: rgba(247, 243, 236, .9); }
+.astro-panel__tip { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; padding: 11px 14px; border-radius: 12px; font-size: 13px; color: #F3DFAE; background: rgba(233, 211, 161, .08); }
+.astro-panel__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(233, 211, 161, .14); }
+.astro-panel__foot label { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: rgba(247, 243, 236, .7); }
+.astro-panel input[type=date] {
+  min-height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(233, 211, 161, .35);
+  background: rgba(255, 255, 255, .06); color: #F7F3EC; font: inherit; color-scheme: dark;
+}
+.astro-panel__save { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; cursor: pointer; font-size: 12.5px; color: #13291F; background: #E9D3A1; }
+.astro-panel__saved { margin: 10px 0 0; font-size: 12px; color: #E9D3A1; }
+.astro-panel--setup { display: grid; justify-items: center; text-align: center; gap: 6px; padding: 30px 22px; }
+.astro-panel--setup h3 { margin: 6px 0 0; }
+.astro-panel__hint { margin: 0 0 8px; font-size: 12.5px; color: rgba(247, 243, 236, .6); }
+.astro-panel__date { min-width: 200px; }
+@media (max-width: 420px) {
+  .astro-panel__head { flex-direction: column; align-items: flex-start; }
+  .astro-panel__rows > div { grid-template-columns: 1fr; gap: 2px; }
+}
+@media (min-width: 1024px) {
+  .astro-panel { padding: 30px 32px; }
+  .astro-panel h3 { font-size: 22px; }
+}
+/* 分页条吸顶时不再透出下面的字 */
+.v4-tabs { background: rgba(250, 251, 249, .96); }

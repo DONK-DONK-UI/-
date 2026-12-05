@@ -85,14 +85,6 @@ const WUXING_MAP: Record<WuxingElement, {
   },
 };
 
-const ELEMENT_SCENT_DIRECTION: Record<WuxingElement, string> = {
-  木: '森境木质',
-  火: '暖辛花果',
-  土: '琥珀大地',
-  金: '冷冽柑橘',
-  水: '海风白茶',
-};
-
 /** 依据出生年份天干 + 出生月份地支做确定性五行气场映射。 */
 function deriveWuxing(year: number, month: number): WuxingElement {
   // 年干五行：甲乙(4,5)木、丙丁(6,7)火、戊己(8,9)土、庚辛(0,1)金、壬癸(2,3)水
@@ -151,14 +143,84 @@ export function parseAstroWuxing(birthday?: string | null): AstroWuxingProfile |
 }
 
 export interface ReverseReading {
+  /** 一句话标题，按「补 / 像 / 新」三种情况变化 */
   headline: string;
+  /** 星盘：一句像朋友说的话 */
+  zodiacLine: string;
+  /** 五行：主气是什么样的 */
+  elementLine: string;
+  /** 这支香和你：补上了什么、哪里像你，或者为什么陌生 */
+  relationLine: string;
+  /** 什么时候用它 */
+  tip: string;
+  /** 三段连起来（旧组件用） */
   body: string;
   scentDirection: string;
   elementBadge: string;
+  relation: 'balance' | 'echo' | 'new';
+  /** 这支香自己偏哪一行（读不出时为 null） */
+  scentElement: WuxingElement | null;
+  zodiacName: string;
+  zodiacSymbol: string;
+  element: WuxingElement;
 }
 
+/** 星座：说人话的一句 */
+const ZODIAC_LINE: Record<string, string> = {
+  摩羯座: '做事有章法，情绪也收得整整齐齐，很少让人看见你累。',
+  水瓶座: '脑子里总有新念头，喜欢留一点距离，不爱被黏住。',
+  双鱼座: '心软，容易被别人的情绪带着走，需要一个能托住自己的地方。',
+  白羊座: '想到就去做，热乎乎的，偶尔也需要停下来喘口气。',
+  金牛座: '慢热、念旧，认准了一样东西会用很久。',
+  双子座: '好奇心旺盛，一天能换好几种心情。',
+  巨蟹座: '很顾家，对熟悉的人和味道格外依恋。',
+  狮子座: '习惯站在光里照顾别人，一个人的时候反而想安静些。',
+  处女座: '对分寸很讲究，喜欢干净、利落、刚刚好。',
+  天秤座: '总在替身边的人找平衡，偶尔也该只顾自己。',
+  天蝎座: '看起来很安静，心里其实什么都记得。',
+  射手座: '向往远方和风，不喜欢被框住。',
+};
+
+const ELEMENT_LINE: Record<WuxingElement, string> = {
+  木: '像一棵正在长的树，想得多、总往上走，也容易绷着。',
+  火: '热情、外放，能量来得快，去得也快。',
+  土: '稳、靠得住，只是心事常常压着不说。',
+  金: '理性、利落，标准高，对自己也不太放松。',
+  水: '敏感、流动，情绪会跟着环境起伏。',
+};
+
+/** 每一行气质对应的感觉词（与作品页的 24 维中文词一致） */
+const ELEMENT_WORDS: Record<WuxingElement, string[]> = {
+  木: ['绿意', '木质', '清新', '开阔'],
+  火: ['温暖', '明亮', '甜感', '张力', '花香'],
+  土: ['泥土', '厚重', '丰厚', '柔和', '暗沉'],
+  金: ['锐利', '通透', '清冷', '干爽', '轻盈'],
+  水: ['湿润', '平静', '朦胧', '清冷', '距离'],
+};
+
+/** 平时容易顾不上的那一面 */
+const LACK: Record<WuxingElement, string> = {
+  木: '想得多，很少真正松下来',
+  火: '一直在往外给',
+  土: '习惯什么都自己扛着',
+  金: '对自己要求太紧',
+  水: '容易被情绪带着走',
+};
+
+/** 相对的一行：水火、金木相对，土被水润开 */
+const OPPOSITE: Record<WuxingElement, WuxingElement> = { 水: '火', 火: '水', 木: '金', 金: '木', 土: '水' };
+
+const TIP: Record<WuxingElement, string> = {
+  木: '适合在想透口气的下午，喷一点在围巾上。',
+  火: '适合要出门见朋友、想提提精神的时候。',
+  土: '适合忙乱的日子，出门前在手腕点一下。',
+  金: '适合需要清醒做决定的早上。',
+  水: '适合睡前，或者想一个人待着的晚上。',
+};
+
 /**
- * 「觉得不太像平时的自己？」反向心理安抚解读。
+ * 「觉得不太像平时的自己？」——换个角度看的意象解读。
+ * 不说「因为你的星座，所以这样调」：配方由内容决定，这里只是另一种读法。
  */
 export function buildReverseReading(
   birthday: string,
@@ -167,15 +229,52 @@ export function buildReverseReading(
 ): ReverseReading | null {
   const profile = parseAstroWuxing(birthday);
   if (!profile) return null;
-  const signalsText = scentSignals.filter(Boolean).slice(0, 3).join('、') || '克制、清透、留白';
-  const workTitle = scentName ? `「${scentName}」` : '这支香';
-  // 只做「换个角度看」的意象解读：配方本身由你的内容决定，生日不参与调香，
-  // 文案里不说「因为你的星座/五行，所以这样调」。
+  const signals = scentSignals.filter(Boolean).slice(0, 4);
+  const name = scentName ? `「${scentName}」` : '这支香';
+  const primary = profile.wuxing.primary;
+  const lack = profile.wuxing.balanceElement;
+  const hit = (el: WuxingElement) => signals.filter((w) => ELEMENT_WORDS[el].includes(w));
+  // 这支香自己偏哪一行：命中词最多的那个
+  const ranked = (['木', '火', '土', '金', '水'] as WuxingElement[])
+    .map((el) => ({ el, hits: hit(el) }))
+    .sort((a, b) => b.hits.length - a.hits.length);
+  const top = ranked[0].hits.length ? ranked[0] : null;
+  const scentElement = top?.el ?? null;
+
+  let relation: ReverseReading['relation'];
+  let headline: string;
+  let relationLine: string;
+  let tip: string;
+  if (top && (top.el === lack || top.el === OPPOSITE[primary])) {
+    relation = 'balance';
+    headline = '它刚好补上了你平时顾不上的那一面';
+    relationLine = `${name}里最明显的是${top.hits.join('、')}，带着「${top.el}」的气质。你平时${LACK[primary]}，它像是把另一面轻轻递到你手边。`;
+    tip = TIP[top.el];
+  } else if (top && top.el === primary) {
+    relation = 'echo';
+    headline = '难怪觉得亲切，它和你本来的样子很像';
+    relationLine = `${name}的${top.hits.join('、')}和你身上的「${primary}」很合拍，所以第一次闻就有点熟悉，像在说你自己。`;
+    tip = TIP[primary];
+  } else {
+    relation = 'new';
+    headline = '不太像平时的你？那正好，换个自己待一会儿';
+    relationLine = `${name}走的是${signals.slice(0, 3).join('、') || '清透、留白'}的路子${scentElement ? `，偏「${scentElement}」` : ''}，和你平时的「${primary}」不太一样。第一次闻觉得陌生很正常，过一阵再闻，它可能就成了你另一种状态的样子。`;
+    tip = '先放在桌边闻几天，再决定喜不喜欢。';
+  }
+
+  const zodiacLine = `${profile.zodiac.name}的人，${ZODIAC_LINE[profile.zodiac.name] ?? profile.zodiac.temperament}`;
+  const elementLine = `五行里你偏「${primary}」，${ELEMENT_LINE[primary]}`;
   return {
-    headline: '和平时的自己不太一样？也许它刚好补上了你平时顾不上的那一面。',
-    body: `从星盘和五行的意象看，${profile.zodiac.name}常被形容为「${profile.zodiac.keywords}」，${profile.zodiac.temperament}。五行里，你的主气落在「${profile.wuxing.primary}（${ELEMENT_SCENT_DIRECTION[profile.wuxing.primary]}）」，${profile.wuxing.balanceNote}${workTitle}最突出的是「${signalsText}」，和你习惯的方向未必一致。头一次闻觉得陌生很正常，放在桌边待上一会儿，再决定喜不喜欢。`,
-    scentDirection: `${profile.wuxing.balanceElement} · ${profile.wuxing.scentDirection}`,
-    elementBadge: `${profile.zodiac.symbol} ${profile.sealText}`,
+    headline, zodiacLine, elementLine, relationLine, tip,
+    body: `${zodiacLine}${elementLine}${relationLine}`,
+    scentDirection: `${lack} · ${profile.wuxing.scentDirection}`,
+    // \uFE0E：星座符号按文字显示，不变成彩色 emoji
+    elementBadge: `${profile.zodiac.symbol}\uFE0E ${profile.sealText}`,
+    relation,
+    scentElement,
+    zodiacName: profile.zodiac.name,
+    zodiacSymbol: `${profile.zodiac.symbol}\uFE0E`,
+    element: primary,
   };
 }
 

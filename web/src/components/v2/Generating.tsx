@@ -41,6 +41,80 @@ const PARTICLES = Array.from({ length: 28 }, (_, i) => {
   return { x: r(1) * 100, s: r(2), d: r(3), delay: -r(4) * 12, drift: (r(5) - 0.5) * 2 };
 });
 
+/** 每种心情的「圈」长得不一样：花是五瓣、雪是六角、海是波纹、木是年轮…… */
+function radiusAt(key: string | undefined, a: number, seed: number): number {
+  switch (key) {
+    case 'floral': return 88 + 12 * Math.cos(5 * a);
+    case 'snow': { const k = Math.PI / 3; const t = ((a % k) + k) % k - Math.PI / 6; return 100 * Math.cos(Math.PI / 6) / Math.cos(t); }
+    case 'sea': return 100 + 6 * Math.sin(8 * a + seed * 6);
+    case 'wood': return 100 + 5 * Math.sin(3 * a + seed * 6) + 3 * Math.sin(7 * a);
+    case 'night': return 100;
+    default: return 100;
+  }
+}
+
+function ringPath(key: string | undefined, seed: number): string {
+  const pts = Array.from({ length: 121 }, (_, i) => {
+    const a = (Math.PI * 2 * i) / 120 - Math.PI / 2;
+    const r = radiusAt(key, a, seed);
+    return `${(120 + Math.cos(a) * r).toFixed(2)} ${(120 + Math.sin(a) * r).toFixed(2)}`;
+  });
+  return `M${pts.join(' L')}`;
+}
+
+/** 舞台中间的点缀：每种心情一套小图形 */
+function Motif({ k }: { k?: string }) {
+  switch (k) {
+    case 'rain':
+      return <g className="gen-m gen-m--ripple">{[0, 1, 2].map((i) => <circle key={i} cx="120" cy="120" r="28" style={{ animationDelay: `${i * 1.1}s` }} />)}</g>;
+    case 'sea':
+      return (
+        <g className="gen-m gen-m--waves">
+          <path d="M-60 176 Q-45 168 -30 176 T0 176 T30 176 T60 176 T90 176 T120 176 T150 176 T180 176 T210 176 T240 176 T270 176 T300 176" />
+          <path d="M-60 188 Q-45 181 -30 188 T0 188 T30 188 T60 188 T90 188 T120 188 T150 188 T180 188 T210 188 T240 188 T270 188 T300 188" />
+        </g>
+      );
+    case 'warm':
+      return <g className="gen-m gen-m--hearth"><circle cx="120" cy="120" r="52" /><circle cx="120" cy="120" r="34" /></g>;
+    case 'floral':
+      return <g className="gen-m gen-m--petals">{[0, 1, 2, 3, 4].map((i) => <ellipse key={i} cx="120" cy="84" rx="15" ry="36" transform={`rotate(${i * 72} 120 120)`} />)}</g>;
+    case 'snow':
+      return (
+        <g className="gen-m gen-m--flake">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <g key={i} transform={`rotate(${i * 60} 120 120)`}>
+              <line x1="120" y1="120" x2="120" y2="60" />
+              <line x1="120" y1="78" x2="110" y2="68" /><line x1="120" y1="78" x2="130" y2="68" />
+            </g>
+          ))}
+        </g>
+      );
+    case 'night':
+      return (
+        <g className="gen-m gen-m--night">
+          <path d="M196 30 a18 18 0 1 0 14 30 a14 14 0 1 1 -14 -30z" />
+          <polyline points="46,70 70,52 98,60 84,86" /><polyline points="150,186 176,170 196,182" />
+        </g>
+      );
+    case 'dusk':
+      return <g className="gen-m gen-m--dusk"><path d="M70 158 A50 50 0 0 1 170 158 Z" /><line x1="20" y1="158" x2="220" y2="158" /></g>;
+    case 'bright':
+      return <g className="gen-m gen-m--rays">{Array.from({ length: 16 }, (_, i) => <line key={i} x1="120" y1="6" x2="120" y2="-8" transform={`rotate(${i * 22.5} 120 120)`} />)}</g>;
+    case 'wood':
+      return <g className="gen-m gen-m--rings"><ellipse cx="122" cy="118" rx="62" ry="56" /><ellipse cx="118" cy="121" rx="44" ry="40" /><ellipse cx="121" cy="119" rx="26" ry="23" /></g>;
+    case 'forest':
+      return (
+        <g className="gen-m gen-m--leaves">
+          {[[-38, 64], [142, 176], [214, 70]].map(([rot, x], i) => (
+            <path key={i} d={`M${x} 120 q14 -22 0 -44 q-14 22 0 44 M${x} 120 l0 -44`} transform={`rotate(${rot} 120 120)`} />
+          ))}
+        </g>
+      );
+    default:
+      return null;
+  }
+}
+
 function hexRgb(hex: string): string {
   const h = hex.replace('#', '');
   const n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h, 16);
@@ -88,10 +162,15 @@ export function Generating({
     return () => { document.body.style.overflow = prev; };
   }, []);
 
+  const seed = mood?.seed ?? 0;
+  const shape = mood?.key;
   const dots = useMemo(() => Array.from({ length: 24 }, (_, i) => {
     const a = (Math.PI * 2 * i) / 24 - Math.PI / 2;
-    return { x: 120 + Math.cos(a) * 100, y: 120 + Math.sin(a) * 100, delay: (i * minMs * 0.62) / 24 };
-  }), [minMs]);
+    // 夜：点像星座一样散开；其余沿各自的形状排
+    const r = shape === 'night' ? 74 + ((Math.sin(i * 12.9898 + seed * 78.2) + 1) / 2) * 36 : radiusAt(shape, a, seed);
+    return { x: 120 + Math.cos(a) * r, y: 120 + Math.sin(a) * r, delay: (i * minMs * 0.62) / 24 };
+  }), [minMs, shape, seed]);
+  const ring = useMemo(() => ringPath(shape, seed), [shape, seed]);
 
   const floating = words.slice(0, 6).map((w, i) => {
     const a = (Math.PI * 2 * i) / Math.max(3, Math.min(6, words.length)) - Math.PI / 3;
@@ -107,21 +186,34 @@ export function Generating({
     ['--gen-bg2' as string]: mood.bg[1],
     ['--gen-bg3' as string]: mood.bg[2],
     ['--gen-haze' as string]: mood.haze,
+    // 同一种心情也不一样：光晕位置、椭圆倾角、整体起笔方向随描述而变
+    ['--gen-gx' as string]: `${(22 + seed * 56).toFixed(1)}%`,
+    ['--gen-gy' as string]: `${(18 + ((seed * 7) % 1) * 22).toFixed(1)}%`,
+    ['--gen-tilt' as string]: `${(-30 + seed * 60).toFixed(1)}deg`,
+    ['--gen-hue' as string]: `${(-14 + ((seed * 13) % 1) * 28).toFixed(1)}deg`,
+    ['--gen-rot' as string]: `${Math.round(seed * 360)}deg`,
   } : undefined;
 
   return (
     <div
-      className={`gen ${bloom ? 'is-bloom' : ''} ${mood ? `gen--${mood.key}` : ''}`}
+      className={`gen ${bloom ? 'is-bloom' : ''} ${mood ? `gen--${mood.key} has-mood` : ''} ${mood?.light ? 'is-light' : ''}`}
       style={moodStyle}
-      role="status" aria-live="polite" aria-label={title}
+      role="status" aria-live="polite" aria-label={mood?.title ?? title}
     >
+      {mood?.secondary && (
+        <div className={`gen__fx gen__fx--${mood.secondary} gen__fx--soft`} aria-hidden="true">
+          {PARTICLES.slice(18, 26).map((p, i) => (
+            <i key={i} style={{ left: `${((p.x + seed * 37) % 100).toFixed(2)}%`, ['--s' as string]: p.s.toFixed(3), ['--d' as string]: p.d.toFixed(3), ['--drift' as string]: p.drift.toFixed(3), animationDelay: `${p.delay.toFixed(2)}s` }} />
+          ))}
+        </div>
+      )}
       {mood && (
         <div className={`gen__fx gen__fx--${mood.particle}`} aria-hidden="true">
           {PARTICLES.slice(0, mood.particle === 'rain' ? 28 : 18).map((p, i) => (
             <i
               key={i}
               style={{
-                left: `${p.x.toFixed(2)}%`,
+                left: `${((p.x + seed * 61) % 100).toFixed(2)}%`,
                 ['--s' as string]: p.s.toFixed(3),
                 ['--d' as string]: p.d.toFixed(3),
                 ['--drift' as string]: p.drift.toFixed(3),
@@ -139,14 +231,17 @@ export function Generating({
       <div className="gen__inner">
         <div className="gen__stage" aria-hidden="true">
           <svg viewBox="0 0 240 240" className="gen__orbit">
-            <circle cx="120" cy="120" r="100" className="gen__ring" style={{ animationDuration: `${minMs}ms` }} />
+            {mood && <Motif k={mood.key} />}
+            {mood && mood.key !== 'forest'
+              ? <path d={ring} pathLength={629} className="gen__ring gen__ring--shape" style={{ animationDuration: `${minMs}ms` }} />
+              : <circle cx="120" cy="120" r="100" className="gen__ring" style={{ animationDuration: `${minMs}ms` }} />}
             <circle cx="120" cy="120" r="78" className="gen__ring2" />
             <ellipse cx="120" cy="120" rx="112" ry="38" className="gen__ellipse" />
             {dots.map((d, i) => (
               <circle key={i} cx={d.x} cy={d.y} r={i % 4 === 0 ? 3 : 2} className="gen__dot" style={{ animationDelay: `${d.delay}ms` }} />
             ))}
           </svg>
-          <div className="gen__logo"><Logo size={46} tone="white" /></div>
+          <div className="gen__logo"><Logo size={46} tone={mood?.light ? 'black' : 'white'} /></div>
           {floating.map((f) => (
             <span
               key={f.w}
@@ -155,11 +250,8 @@ export function Generating({
             >{f.w}</span>
           ))}
         </div>
-        {mood && (
-          <p className="gen__mood"><i aria-hidden="true" />这一次的颜色 · {mood.label}</p>
-        )}
         <p className="gen__eyebrow">{eyebrow}</p>
-        <h2 className="gen__title">{title}</h2>
+        <h2 className="gen__title">{mood?.title ?? title}</h2>
         <ol className="gen__steps">
           {steps.map((s, i) => {
             const state = step > i ? 'done' : step === i ? 'doing' : 'todo';

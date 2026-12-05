@@ -92,7 +92,6 @@ export function AstroReverseCard({ scentName, scentSignals }: AstroReverseCardPr
               </div>
               <h3 className="astro-reverse-card__headline">{reading.headline}</h3>
               <p className="astro-reverse-card__text">{reading.body}</p>
-              <p className="astro-reverse-card__hint">这是一种换个角度看的意象解读：配方由你写下的内容与照片决定，生日不参与调香。</p>
 
               <div className="astro-reverse-card__foot">
                 <label className="astro-reverse-card__date-inline">

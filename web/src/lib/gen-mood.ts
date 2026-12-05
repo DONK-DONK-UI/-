@@ -27,19 +27,27 @@ export interface GenMood {
   /** 底部雾光 rgb */
   haze: string;
   particle: GenParticle;
+  /** 浅色底（晴光、初雪）：文字与图形换成深色 */
+  light?: boolean;
+  /** 过场标题（按心情写的一句话） */
+  title: string;
+  /** 0–1，由描述文字算出的变化种子：同一种心情，不同的话也长得不一样 */
+  seed?: number;
+  /** 第二强的心情的粒子，少量混进来 */
+  secondary?: GenParticle;
 }
 
 export const GEN_MOODS: Record<string, GenMood> = {
-  forest: { key: 'forest', label: '林间绿', bg: ['#1B3D30', '#18362B', '#0F241C'], accent: '#C8A45D', accentHi: '#E9D3A1', haze: '64, 112, 88', particle: 'fireflies' },
-  rain: { key: 'rain', label: '雨雾青', bg: ['#2A3B44', '#1F2E36', '#121D23'], accent: '#9FC0CF', accentHi: '#DCEBF2', haze: '96, 140, 160', particle: 'rain' },
-  sea: { key: 'sea', label: '海风蓝', bg: ['#174257', '#103346', '#0A2130'], accent: '#7FCFDF', accentHi: '#D3F1F6', haze: '58, 150, 176', particle: 'bubbles' },
-  warm: { key: 'warm', label: '暖金', bg: ['#4A2F19', '#382313', '#22150B'], accent: '#E3B26B', accentHi: '#F7DDB0', haze: '196, 128, 60', particle: 'embers' },
-  floral: { key: 'floral', label: '花信粉', bg: ['#4A2A3A', '#3A1F2D', '#24131C'], accent: '#E9A9BC', accentHi: '#F8DCE4', haze: '196, 110, 140', particle: 'petals' },
-  snow: { key: 'snow', label: '初雪白', bg: ['#26364F', '#1C2A40', '#111A2A'], accent: '#C9DCF2', accentHi: '#F1F7FF', haze: '140, 168, 210', particle: 'snow' },
-  night: { key: 'night', label: '夜色紫', bg: ['#22244A', '#181A38', '#0D0E22'], accent: '#C3B5EE', accentHi: '#ECE6FF', haze: '110, 96, 190', particle: 'stars' },
-  dusk: { key: 'dusk', label: '黄昏橘', bg: ['#4D2C2A', '#3A201F', '#211212'], accent: '#F0B08A', accentHi: '#FBE0CC', haze: '214, 120, 86', particle: 'embers' },
-  bright: { key: 'bright', label: '晴光金', bg: ['#33401F', '#283318', '#18200E'], accent: '#EED36F', accentHi: '#FBF0C2', haze: '190, 176, 70', particle: 'motes' },
-  wood: { key: 'wood', label: '木质褐', bg: ['#3A2E22', '#2C2219', '#1A140E'], accent: '#CFA676', accentHi: '#EED8B8', haze: '150, 112, 72', particle: 'motes' },
+  forest: { key: 'forest', label: '林间绿', bg: ['#1B3D30', '#18362B', '#0F241C'], accent: '#C8A45D', accentHi: '#E9D3A1', haze: '64, 112, 88', particle: 'fireflies', title: '从林间收一点绿意' },
+  rain: { key: 'rain', label: '雨雾青', bg: ['#2A3B44', '#1F2E36', '#121D23'], accent: '#9FC0CF', accentHi: '#DCEBF2', haze: '96, 140, 160', particle: 'rain', title: '把那场雨，慢慢收进瓶里' },
+  sea: { key: 'sea', label: '海风蓝', bg: ['#174257', '#103346', '#0A2130'], accent: '#7FCFDF', accentHi: '#D3F1F6', haze: '58, 150, 176', particle: 'bubbles', title: '先让海风吹进来' },
+  warm: { key: 'warm', label: '暖金', bg: ['#4A2F19', '#382313', '#22150B'], accent: '#E3B26B', accentHi: '#F7DDB0', haze: '196, 128, 60', particle: 'embers', title: '把那份暖，一点点煨进香里' },
+  floral: { key: 'floral', label: '花信粉', bg: ['#4A2A3A', '#3A1F2D', '#24131C'], accent: '#E9A9BC', accentHi: '#F8DCE4', haze: '196, 110, 140', particle: 'petals', title: '等花香一层一层开' },
+  snow: { key: 'snow', label: '初雪白', light: true, bg: ['#F4F7FB', '#E2EAF3', '#C9D6E6'], accent: '#6A8DB8', accentHi: '#33557F', haze: '150, 178, 214', particle: 'snow', title: '把冷冽的空气封存起来' },
+  night: { key: 'night', label: '夜色紫', bg: ['#22244A', '#181A38', '#0D0E22'], accent: '#C3B5EE', accentHi: '#ECE6FF', haze: '110, 96, 190', particle: 'stars', title: '在夜色里慢慢调' },
+  dusk: { key: 'dusk', label: '黄昏橘', bg: ['#7A4430', '#4A2740', '#1C1228'], accent: '#F2B183', accentHi: '#FCE2CF', haze: '226, 128, 92', particle: 'embers', title: '留住傍晚的余温' },
+  bright: { key: 'bright', label: '晴光金', light: true, bg: ['#FBF5E2', '#F2E6C3', '#E3CF96'], accent: '#C2912E', accentHi: '#7E5A12', haze: '230, 196, 110', particle: 'motes', title: '把阳光装进瓶子' },
+  wood: { key: 'wood', label: '木质褐', bg: ['#38342E', '#29261F', '#161411'], accent: '#C8B596', accentHi: '#EDE2CC', haze: '130, 116, 94', particle: 'motes', title: '让木头的气息慢慢沉下来' },
 };
 
 /** 每种颜色看哪些维度（权重） */
@@ -95,7 +103,37 @@ function moodFromRgb(rgb: string): string | null {
   return 'night';
 }
 
+const GENERIC_TITLE = '正在把感觉转换成气味';
+
+/** 同一种心情准备几句标题，按描述挑一句，避免每次都一样 */
+const TITLES: Record<string, string[]> = {
+  forest: ['从林间收一点绿意', '让树荫先落下来', '把那片绿，慢慢收进瓶里'],
+  rain: ['把那场雨，慢慢收进瓶里', '等雨声安静下来', '收集雨后的水汽'],
+  sea: ['先让海风吹进来', '把海的声音装进瓶子', '等潮水退一退，再慢慢调'],
+  warm: ['把那份暖，一点点煨进香里', '让炉火再旺一点', '把熟悉的温度留下来'],
+  floral: ['等花香一层一层开', '把花开的那一刻留住', '让花瓣慢慢落进瓶里'],
+  snow: ['把冷冽的空气封存起来', '让雪先下一会儿', '留住那一口干净的冷'],
+  night: ['在夜色里慢慢调', '借一点月光', '等星星一颗颗亮起来'],
+  dusk: ['留住傍晚的余温', '趁天还没黑透', '把晚霞收进瓶子'],
+  bright: ['把阳光装进瓶子', '让光再亮一点', '收集晒过太阳的空气'],
+  wood: ['让木头的气息慢慢沉下来', '翻开那本旧书', '让木纹一圈圈展开'],
+};
+
+function hashSeed(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return ((h >>> 0) % 1000) / 1000;
+}
+
 export function resolveGenMood(text: string, aura?: { key?: AuraKey; fromPhoto?: boolean; glowRgb?: string }): GenMood {
+  const base = pickMood(text, aura);
+  const seed = hashSeed(text || base.mood.key);
+  const list = TITLES[base.mood.key] ?? [base.mood.title];
+  const title = base.matched ? list[Math.floor(seed * list.length) % list.length] : GENERIC_TITLE;
+  return { ...base.mood, title, seed, secondary: base.secondary };
+}
+
+function pickMood(text: string, aura?: { key?: AuraKey; fromPhoto?: boolean; glowRgb?: string }): { mood: GenMood; matched: boolean; secondary?: GenParticle } {
   const src = text.trim();
   const scores: Record<string, number> = {};
   if (src) {
@@ -105,12 +143,17 @@ export function resolveGenMood(text: string, aura?: { key?: AuraKey; fromPhoto?:
     }
     for (const [re, mood, add] of CUES) if (re.test(src)) scores[mood] = (scores[mood] ?? 0) + add;
   }
-  const best = Object.entries(scores).sort((a, b) => b[1] - a[1])[0];
-  if (best && best[1] >= 1.2) return GEN_MOODS[best[0]];
+  const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  const [best, second] = ranked;
+  if (best && best[1] >= 1.2) {
+    const sec = second && second[1] >= 1 && GEN_MOODS[second[0]].particle !== GEN_MOODS[best[0]].particle
+      ? GEN_MOODS[second[0]].particle : undefined;
+    return { mood: GEN_MOODS[best[0]], matched: true, secondary: sec };
+  }
   if (aura?.fromPhoto && aura.glowRgb) {
     const m = moodFromRgb(aura.glowRgb);
-    if (m) return GEN_MOODS[m];
+    if (m) return { mood: GEN_MOODS[m], matched: true };
   }
   const m = aura?.key ? AURA_TO_MOOD[aura.key] : undefined;
-  return GEN_MOODS[m ?? 'forest'];
+  return { mood: GEN_MOODS[m ?? 'forest'], matched: Boolean(m) };
 }

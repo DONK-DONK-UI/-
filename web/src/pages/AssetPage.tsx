@@ -30,7 +30,8 @@ import {
 } from 'lucide-react';
 
 import { AppShell, AppLoading } from '../components/AppShell';
-import { AstroReverseCard } from '../components/AstroReverseCard';
+import { AstroPanel, AstroTeaser, useAstroBirthday } from '../components/AstroPanel';
+import { buildReverseReading } from '../lib/astro-wuxing';
 import { useAuth } from '../lib/auth';
 import { displayCover } from '../lib/cover-style';
 import { glossOf, GROUP_GLOSS } from '../lib/feeling-glossary';
@@ -81,7 +82,7 @@ export interface Work {
   evidence_refs?: string[];
 }
 
-type AssetTab = 'scent' | 'portrait' | 'why' | 'archive';
+type AssetTab = 'scent' | 'portrait' | 'why' | 'astro' | 'archive';
 
 function fmtDate(iso: string): string {
   if (!iso) return '';
@@ -101,6 +102,7 @@ export function AssetPage() {
   const [pickingCover, setPickingCover] = useState(false);
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState<AssetTab>('scent');
+  const astro = useAstroBirthday();
 
   const isDemoWork = Boolean(assetId?.startsWith('demo_'));
 
@@ -182,9 +184,21 @@ export function AssetPage() {
     { id: 'scent', label: '气味', show: true },
     { id: 'portrait', label: '画像', show: hasPortrait },
     { id: 'why', label: '依据', show: hasWhy },
+    { id: 'astro', label: '星盘', show: true },
     { id: 'archive', label: '档案', show: true },
   ];
   const activeTab = TABS.find((t) => t.id === tab && t.show) ? tab : 'scent';
+  const astroReading = astro.birthday ? buildReverseReading(astro.birthday, keywords.slice(0, 4), work.name) : null;
+  const openTab = (id: AssetTab) => {
+    setTab(id);
+    // 在长分页里往下读过、或在手机上从摘要点过来时，回到分页开头
+    window.setTimeout(() => {
+      const el = document.querySelector('.v4-asset__detail');
+      if (!el) return;
+      const top = el.getBoundingClientRect().top;
+      if (top < 0 || top > window.innerHeight * 0.6) window.scrollTo({ top: window.scrollY + top - 84, behavior: 'smooth' });
+    }, 30);
+  };
 
   return (
     <AppShell title="作品档案" back>
@@ -225,6 +239,8 @@ export function AssetPage() {
             </button>
           )}
         </div>
+        {/* 星盘与五行：独立的一张入口卡，点开去「星盘」分页 */}
+        <AstroTeaser reading={astroReading} onOpen={() => openTab('astro')} />
         {/* 「已保存」只在真的拿到了作品数据时显示：能渲染到这里说明作品确实存在 */}
         <p className="work-next__saved v4-asset__saved">
           <CheckCircle2 size={14} /> {isDemoWork ? '已保存在这台设备（演示）' : '已保存到「我的作品」'}
@@ -243,18 +259,12 @@ export function AssetPage() {
               aria-selected={activeTab === t.id}
               aria-controls={`asset-panel-${t.id}`}
               className={`v4-tab ${activeTab === t.id ? 'is-on' : ''}`}
-              onClick={() => {
-                setTab(t.id);
-                // 在长分页里往下读过时，切换后回到这一页的开头
-                const el = document.querySelector('.v4-asset__detail');
-                const top = el ? el.getBoundingClientRect().top : 0;
-                if (top < 0) window.scrollTo({ top: window.scrollY + top - 84, behavior: 'smooth' });
-              }}
+              onClick={() => openTab(t.id)}
             >{t.label}</button>
           ))}
         </div>
 
-        <div key={activeTab} className="v4-panel" role="tabpanel" id={`asset-panel-${activeTab}`} aria-labelledby={`asset-tab-${activeTab}`}>
+        <div key={activeTab} className={`v4-panel ${activeTab === 'astro' ? 'v4-panel--bare' : ''}`} role="tabpanel" id={`asset-panel-${activeTab}`} aria-labelledby={`asset-tab-${activeTab}`}>
           {activeTab === 'scent' && (
             <>
               {work.description && <p className="work-desc__story v4-panel__lead">{work.description}</p>}
@@ -316,6 +326,10 @@ export function AssetPage() {
             />
           )}
 
+          {activeTab === 'astro' && (
+            <AstroPanel scentName={work.name} scentSignals={keywords.slice(0, 4)} astro={astro} />
+          )}
+
           {activeTab === 'archive' && (
             <>
               <div className="ss-lock">
@@ -374,9 +388,6 @@ export function AssetPage() {
             </>
           )}
         </div>
-
-        {/* 星盘与五行：默认收起的一行入口，想看再点开 */}
-        <AstroReverseCard scentName={work.name} scentSignals={keywords.slice(0, 4)} />
 
         {error && <p className="app-error">{error}</p>}
       </div>
