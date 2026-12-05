@@ -81,6 +81,15 @@ interface DiffuserSystem {
   note?: string;
 }
 
+interface PresetMatchMeta {
+  preset_id: string;
+  name: string;
+  tier: string;
+  badge: string;
+  starting_price_text: string;
+  score?: number;
+}
+
 /** 配方明细 —— 客服照着这个下料。只从管理端接口取。 */
 interface FormulaDetail {
   certificateId: string;
@@ -88,6 +97,7 @@ interface FormulaDetail {
   materialCount: number;
   totalPercentage: number;
   designIntent: string;
+  preset_match?: PresetMatchMeta | null;
   ingredients: Array<{
     materialId: string;
     name: string;
@@ -679,6 +689,23 @@ function FormulaBatchPanel({
 
   return (
     <div className="adm-formula__body adm-batch-panel">
+      {formula.preset_match && (
+        <div
+          style={{
+            marginBottom: 10,
+            padding: '8px 12px',
+            borderRadius: 10,
+            background: 'rgba(24, 54, 43, 0.08)',
+            border: '1px solid rgba(200, 164, 93, 0.45)',
+            color: '#18362B',
+            fontSize: 13,
+            fontWeight: 600,
+          }}
+        >
+          命中预制香型：[{formula.preset_match.preset_id}] {formula.preset_match.name}
+          （{formula.preset_match.tier === 'value_pick' ? '高性价比推荐' : '高奢典藏'} · 参考价 {formula.preset_match.starting_price_text}）
+        </div>
+      )}
       <div className="adm-batch-head">
         <div className="adm-batch-tabs" role="tablist" aria-label="无火香薰瓶型规格">
           {BATCH_SIZES.map((sz) => (

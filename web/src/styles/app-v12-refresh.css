@@ -2436,3 +2436,16 @@
     padding: 14px 12px 44px;
   }
 }
+
+
+/* Phase 9: 市集分层推荐榜标题与前置标价 */
+.market-tier-block { margin-top: 16px; }
+.market-tier-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.market-tier-head h2 { margin: 0; font-family: var(--sf-serif); font-size: 17px; font-weight: 600; color: #18362B; }
+.market-tier-head span { font-size: 11.5px; color: #68706A; }
+.market-card-v4__code--top { background: linear-gradient(135deg, #E8C97E, #C8A45D) !important; color: #18362B !important; font-weight: 700 !important; }
+.market-card-v4__title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.market-card-v4__price { font-size: 13.5px; font-weight: 700; color: #18362B; white-space: nowrap; }
+.market-detail__prices { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.market-detail__price-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 10px; background: #F2F5F2; border: 1px solid rgba(24, 54, 43, 0.12); font-size: 12px; color: #4A544E; }
+.market-detail__price-chip strong { color: #18362B; font-weight: 700; }

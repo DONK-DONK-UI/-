@@ -995,6 +995,7 @@ export function registerAppRoutes(app) {
             materialCount: sortedIngredients.length,
             totalPercentage: sealed.totalPercentage,
             designIntent: sealed.designIntent,
+            preset_match: sealedExt.preset_match ?? null,
             // 原料与配比 —— 仅供制作使用
             ingredients: sortedIngredients,
             diffuser_system: hasEngineGuides ? sealedExt.diffuser_system : fallbackDiffuserSystem,
