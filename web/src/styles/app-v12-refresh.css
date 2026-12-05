@@ -1902,3 +1902,475 @@
     height: 126px;
   }
 }
+
+
+/* ==========================================================================
+   Phase Integration V1: 每日注册名额徽章 / 星盘五行印章与成长体系 / 反向解读卡 / 后台下料单
+   ========================================================================== */
+
+/* 1. 注册页每日限量名额徽章 */
+.auth-quota-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 12px;
+  background: rgba(24, 54, 43, 0.06);
+  border: 1px solid rgba(200, 164, 93, 0.35);
+  color: #18362b;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.auth-quota-badge__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #2f7d5b;
+  box-shadow: 0 0 0 3px rgba(47, 125, 91, 0.18);
+  flex-shrink: 0;
+}
+
+.auth-quota-badge.is-full {
+  background: rgba(186, 76, 48, 0.08);
+  border-color: rgba(186, 76, 48, 0.28);
+  color: #8f2f1a;
+}
+
+.auth-quota-badge.is-full .auth-quota-badge__dot {
+  background: #c84b31;
+  box-shadow: 0 0 0 3px rgba(200, 75, 49, 0.18);
+}
+
+/* 2. 个人护照卡：4 级等级徽章 + 烫金星盘五行印章 */
+.me-passport__name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.me-passport__lv-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(230, 199, 131, 0.28), rgba(200, 164, 93, 0.14));
+  border: 1px solid rgba(230, 199, 131, 0.55);
+  color: #f3dfb0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.me-passport__seal-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.me-passport__seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(235, 206, 140, 0.22), rgba(181, 141, 69, 0.16));
+  border: 1px solid rgba(230, 199, 131, 0.62);
+  color: #f7e7be;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.me-passport__seal:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, rgba(235, 206, 140, 0.34), rgba(181, 141, 69, 0.24));
+}
+
+.me-passport__seal--empty {
+  border-style: dashed;
+  opacity: 0.92;
+}
+
+.me-passport__motto {
+  font-size: 12px;
+  color: rgba(250, 247, 240, 0.68);
+}
+
+.astro-sheet-preview {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(24, 54, 43, 0.94), rgba(34, 70, 56, 0.92));
+  color: #f7f1e3;
+  border: 1px solid rgba(230, 199, 131, 0.45);
+}
+
+.astro-sheet-preview strong {
+  display: block;
+  color: #f3dfb0;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.astro-sheet-preview p {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: rgba(250, 247, 240, 0.88);
+}
+
+.astro-sheet-preview small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgba(250, 247, 240, 0.72);
+}
+
+/* 3. 结果页：星盘与五行反向安抚解读互动卡 */
+.astro-reverse-wrap {
+  margin: 18px 0;
+}
+
+.astro-reverse-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(200, 164, 93, 0.42);
+  color: #18362b;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 8px 24px -10px rgba(18, 42, 33, 0.12);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.astro-reverse-trigger:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px -10px rgba(18, 42, 33, 0.16);
+}
+
+.astro-reverse-trigger__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.astro-reverse-trigger__icon {
+  color: #b68a3a;
+  flex-shrink: 0;
+}
+
+.astro-reverse-card {
+  margin-top: 10px;
+  padding: 18px 18px 16px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(20, 45, 36, 0.96), rgba(30, 62, 50, 0.94));
+  color: #faf7f0;
+  border: 1px solid rgba(230, 199, 131, 0.36);
+  box-shadow: 0 20px 40px -14px rgba(14, 34, 26, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.astro-reverse-card__eyebrow {
+  margin: 0 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: #e6c783;
+}
+
+.astro-reverse-card__setup h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.astro-reverse-card__hint {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  color: rgba(250, 247, 240, 0.72);
+}
+
+.astro-reverse-card__picker input,
+.astro-reverse-card__date-inline input {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(230, 199, 131, 0.45);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 13px;
+}
+
+.astro-reverse-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.astro-reverse-card__seal {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(230, 199, 131, 0.18);
+  border: 1px solid rgba(230, 199, 131, 0.55);
+  color: #f4e0b1;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.astro-reverse-card__dir {
+  font-size: 12px;
+  color: rgba(250, 247, 240, 0.78);
+}
+
+.astro-reverse-card__headline {
+  margin: 0 0 8px;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: #fff9ec;
+  font-weight: 600;
+}
+
+.astro-reverse-card__text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: rgba(250, 247, 240, 0.86);
+}
+
+.astro-reverse-card__foot {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.astro-reverse-card__date-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: rgba(250, 247, 240, 0.72);
+}
+
+.astro-reverse-card__save {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(230, 199, 131, 0.65);
+  background: rgba(230, 199, 131, 0.22);
+  color: #fff5dc;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.astro-reverse-card__saved {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #a9e4c5;
+}
+
+/* 4. 管理后台：10ml/30ml/50ml 无火香薰下料单 + 5 步 SOP */
+.adm-lab-panel {
+  margin: 12px 0 18px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(24, 54, 43, 0.1);
+  box-shadow: 0 8px 24px -12px rgba(18, 42, 33, 0.12);
+}
+
+.adm-lab-panel__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 12px;
+}
+
+.adm-lab-panel__head strong {
+  font-size: 14px;
+  color: #18362b;
+}
+
+.adm-lab-panel__head small {
+  font-size: 12px;
+  color: #6b7670;
+}
+
+.adm-lab-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.adm-lab-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f7f9f7;
+  border: 1px solid rgba(24, 54, 43, 0.08);
+}
+
+.adm-lab-item__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.adm-batch-panel {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(24, 54, 43, 0.1);
+}
+
+.adm-batch-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.adm-batch-tabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: #eef2ef;
+  gap: 4px;
+}
+
+.adm-batch-tabs button {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #3c4d45;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.adm-batch-tabs button.is-on {
+  background: #18362b;
+  color: #fff;
+}
+
+.adm-batch-fallback-tag {
+  font-size: 11.5px;
+  color: #8b6a28;
+  background: rgba(200, 164, 93, 0.16);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.adm-batch-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.adm-batch-summary > div {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f4f7f5;
+  border: 1px solid rgba(24, 54, 43, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.adm-batch-summary span {
+  font-size: 11px;
+  color: #66736c;
+}
+
+.adm-batch-summary strong {
+  font-size: 14px;
+  color: #18362b;
+}
+
+.adm-batch-carrier {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: #35473f;
+}
+
+.adm-batch-table-wrap {
+  overflow-x: auto;
+  margin-bottom: 10px;
+}
+
+.adm-batch-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.adm-batch-table th,
+.adm-batch-table td {
+  padding: 7px 8px;
+  text-align: left;
+  border-bottom: 1px solid rgba(24, 54, 43, 0.08);
+}
+
+.adm-batch-table th {
+  color: #5b6962;
+  font-weight: 600;
+  background: #f6f8f6;
+}
+
+.adm-sop {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f7f8f5;
+  border: 1px solid rgba(200, 164, 93, 0.28);
+}
+
+.adm-sop h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: #18362b;
+}
+
+.adm-sop ol {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #2f3e37;
+}

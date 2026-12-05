@@ -93,9 +93,9 @@ interface CpaResult {
  *
  * 给得比以前大：deepseek-flash / deepseek-v4-pro 是推理模型，
  * 会先写一段 reasoning_content 再给正文，max_tokens 是两者之和。
- * 沿用旧的 900 时正文经常是空的（实测 1200 都被推理吃光）。
+ * 沿用旧的 900 / 1500 时正文容易被推理过程吃光，现提升兜底值至 6000。
  */
-const DEFAULT_MAX_TOKENS = Number(process.env.CPA_MAX_TOKENS ?? "") || 1500;
+const DEFAULT_MAX_TOKENS = Number(process.env.CPA_MAX_TOKENS ?? "") || 6000;
 
 /** 这个错误值不值得换端点重试。 */
 function worthRetry(message: string): boolean {
@@ -164,10 +164,12 @@ async function callOnce(
         调用方只能降级成模板，表现是「名字突然变土了」，
         真正的原因（预算不够）在日志里看不出来。
       */
-      throw new Error(
-        `CPA_EMPTY_CONTENT: finish=${choice?.finish_reason ?? "?"} `
-        + `reasoning=${choice?.message?.reasoning_content?.length ?? 0} tokens=${tokens}`,
+      const errMsg = `CPA_EMPTY_CONTENT: finish=${choice?.finish_reason ?? "?"} `
+        + `reasoning=${choice?.message?.reasoning_content?.length ?? 0} tokens=${tokens}`;
+      console.warn(
+        `[cpa] 模型返回空正文，可能触发 max_tokens 截断或需退回模板 (${options.operation || "other"} / ${options.model || target.model}): ${errMsg}`,
       );
+      throw new Error(errMsg);
     }
     const usage = data.usage && typeof data.usage === 'object'
       ? Object.fromEntries(['prompt_tokens', 'completion_tokens', 'total_tokens'].flatMap((key) => {

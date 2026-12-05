@@ -14,6 +14,7 @@ export interface UserProfile {
   username: string;
   email: string | null;
   avatar: string | null;
+  birthday?: string | null;
   address: { receiver?: string; phone?: string; detail?: string } | null;
   balanceCents: number;
   balance: string;
@@ -30,6 +31,10 @@ export interface AuthConfig {
   /** 邮件服务是否可用 —— 不可用时注册要禁用，避免用户填完才发现发不出码。 */
   mailAvailable?: boolean;
   userCount: number;
+  /** 每日限量注册名额（东八区自然日）。 */
+  dailyRegisterLimit?: number;
+  todayRegisteredCount?: number;
+  remainingRegisterQuota?: number;
 }
 
 interface AuthState {

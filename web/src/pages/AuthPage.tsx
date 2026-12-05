@@ -60,6 +60,9 @@ export function AuthPage() {
   const emailReady = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
   /** 邮件服务不可用时不让走注册，避免用户填完才发现发不出码。 */
   const mailOff = config ? config.mailAvailable === false : false;
+  const dailyLimit = config?.dailyRegisterLimit ?? 5;
+  const remainingQuota = config?.remainingRegisterQuota ?? dailyLimit;
+  const quotaFull = remainingQuota <= 0;
 
   const doSendCode = async () => {
     setBusy(true); setError('');
@@ -171,6 +174,16 @@ export function AuthPage() {
           </div>
 
           <form className="auth-form auth-form--v5" onSubmit={submit}>
+            {mode === 'register' && (
+              <div className={`auth-quota-badge ${quotaFull ? 'is-full' : ''}`} role="status">
+                <span className="auth-quota-badge__dot" aria-hidden="true" />
+                <span>
+                  {quotaFull
+                    ? `今日 ${dailyLimit} 个 AI 调香体验名额已满，明日 0 点开放新名额`
+                    : `今日剩余体验名额：${remainingQuota} / ${dailyLimit}`}
+                </span>
+              </div>
+            )}
             {/* 老账号可用用户名登录；邮箱格式仅约束注册。 */}
             <label className="app-field">
               <span><Mail size={13} /> {mode === 'register' ? '邮箱' : '邮箱或用户名'}</span>
@@ -208,7 +221,7 @@ export function AuthPage() {
                 <button
                   type="button"
                   className="auth-code__btn"
-                  disabled={busy || !emailReady || countdown > 0 || mailOff}
+                  disabled={busy || !emailReady || countdown > 0 || mailOff || quotaFull}
                   onClick={() => void doSendCode()}
                 >
                   {countdown > 0 ? `${countdown}s` : sent ? '重发' : '获取验证码'}
@@ -274,10 +287,18 @@ export function AuthPage() {
 
             {error && <p className="app-error">{error}</p>}
 
-            <button type="submit" className="app-btn app-btn--primary app-btn--block" disabled={busy}>
+            <button
+              type="submit"
+              className="app-btn app-btn--primary app-btn--block"
+              disabled={busy || (mode === 'register' && quotaFull)}
+            >
               {busy ? <Loader2 size={17} className="spin" /> : null}
-              {busy ? '请稍候' : mode === 'register' ? '注册' : '登录'}
-              {!busy && <ArrowRight size={16} />}
+              {busy
+                ? '请稍候'
+                : mode === 'register'
+                  ? (quotaFull ? '今日名额已满' : '注册')
+                  : '登录'}
+              {!busy && !(mode === 'register' && quotaFull) && <ArrowRight size={16} />}
             </button>
           </form>
 

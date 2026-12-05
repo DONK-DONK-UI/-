@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 
 import { AppShell, AppLoading } from '../components/AppShell';
+import { AstroReverseCard } from '../components/AstroReverseCard';
 import { useAuth } from '../lib/auth';
 import { displayCover } from '../lib/cover-style';
 import { glossOf, GROUP_GLOSS } from '../lib/feeling-glossary';
@@ -170,6 +171,12 @@ export function AssetPage() {
         interpretation={work.interpretation}
         sourceText={work.sourceText}
         groups={work.feelingProfile}
+      />
+
+      {/* ── 星盘与五行反向安抚解读 ── */}
+      <AstroReverseCard
+        scentName={work.name}
+        scentSignals={(work.feelingProfile ?? []).flatMap((g) => g.high ?? []).slice(0, 4)}
       />
 
       {/* ── ⑤ 保存与下一步 ── */}

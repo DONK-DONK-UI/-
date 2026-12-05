@@ -999,6 +999,9 @@ const submit = async (req: Request, res: Response) => {
         structureSummary: certificate?.structureSummary ?? {},
         dimensionCoverage: certificate?.dimensionCoverage ?? {},
         formulaAssessment: certificate?.formulaAssessment ?? null,
+        evidence_refs: Array.isArray((certificate as unknown as Record<string, unknown> | undefined)?.evidence_refs)
+          ? (certificate as unknown as Record<string, unknown>).evidence_refs
+          : [],
         supplementalReviews: publicCertificateReviews(a.certificateId, a.id),
       });
     }
@@ -1018,16 +1021,79 @@ const submit = async (req: Request, res: Response) => {
       const sealed = sealedRecord(req.params.certificateId);
       if (!sealed) return res.status(404).json({ error: "没有这个配方的记录" });
       const cert = publicRecord(req.params.certificateId);
+      const sortedIngredients = sealed.ingredients
+        .slice()
+        .sort((a, b) => b.percentage - a.percentage);
+
+      const sealedExt = sealed as unknown as Record<string, unknown>;
+      const hasEngineGuides = Boolean(
+        sealedExt.batch_guides && typeof sealedExt.batch_guides === "object"
+        && Array.isArray(sealedExt.sop_steps) && (sealedExt.sop_steps as unknown[]).length > 0,
+      );
+
+      // 兜底兼容：历史旧作品若尚未写入 batch_guides / sop_steps，
+      // 按 15% 香精 + 85% 扩香基液、0.03g/滴 自动换算 10ml / 30ml / 50ml 下料单。
+      const concentrateRatio = 0.15;
+      const carrierRatio = 0.85;
+      const gramsPerDrop = 0.03;
+      const fallbackDiffuserSystem = {
+        carrier_name: "无火香薰专用扩香基液（MMB / DPM 环保挥发溶剂）",
+        concentrate_ratio_pct: 15,
+        carrier_ratio_pct: 85,
+        grams_per_drop: gramsPerDrop,
+        note: "当前为历史配方兜底换算（按 15% 香精 + 85% 扩香基液、0.03g/滴估算）",
+      };
+      const buildBatchGuide = (volumeMl: number) => {
+        const totalWeightG = Number(volumeMl.toFixed(2));
+        const concentrateWeightG = Number((totalWeightG * concentrateRatio).toFixed(2));
+        const carrierWeightG = Number((totalWeightG * carrierRatio).toFixed(2));
+        const items = sortedIngredients.map((ing) => {
+          const pct = Number(ing.percentage) || 0;
+          const weightG = Number(((concentrateWeightG * pct) / 100).toFixed(3));
+          const drops = Math.max(1, Math.round(weightG / gramsPerDrop));
+          return {
+            material_id: ing.materialId,
+            name: ing.name,
+            role: ing.role ?? "SUPPORT",
+            percentage: Number(pct.toFixed(3)),
+            weight_g: weightG,
+            drops,
+          };
+        });
+        return {
+          volume_ml: volumeMl,
+          total_weight_g: totalWeightG,
+          concentrate_weight_g: concentrateWeightG,
+          carrier_weight_g: carrierWeightG,
+          total_drops: items.reduce((acc, item) => acc + item.drops, 0),
+          ingredients: items,
+        };
+      };
+      const fallbackBatchGuides = {
+        "10ml": buildBatchGuide(10),
+        "30ml": buildBatchGuide(30),
+        "50ml": buildBatchGuide(50),
+      };
+      const fallbackSopSteps = [
+        "01 器皿清洁与去皮：取洁净干燥烧杯置于 0.01g 精密电子秤上，按归零（Tare）键。",
+        "02 称取核心香基：按当前瓶型下料表由多到少依次滴加/称取各支香基原料，每加入一支核对一次累计克重。",
+        "03 预混香精浓缩液：轻柔顺时针晃动烧杯 20–30 秒，使各香基充分融合均匀，无挂壁分层。",
+        "04 注入扩香基液：缓缓倒入对应克重的无火香薰扩香基液（占总量 85%），温和搅拌至澄澈透明。",
+        "05 灌装静置熟化：缓慢注入洁净香薰瓶并旋紧内塞，贴上档案编号标签，避光静置熟化 24–72 小时后插藤条使用。",
+      ];
+
       return res.json({
         certificateId: req.params.certificateId,
         displayCode: cert?.displayCode ?? "",
-        materialCount: sealed.ingredients.length,
+        materialCount: sortedIngredients.length,
         totalPercentage: sealed.totalPercentage,
         designIntent: sealed.designIntent,
         // 原料与配比 —— 仅供制作使用
-        ingredients: sealed.ingredients
-          .slice()
-          .sort((a, b) => b.percentage - a.percentage),
+        ingredients: sortedIngredients,
+        diffuser_system: hasEngineGuides ? sealedExt.diffuser_system : fallbackDiffuserSystem,
+        batch_guides: hasEngineGuides ? sealedExt.batch_guides : fallbackBatchGuides,
+        sop_steps: hasEngineGuides ? sealedExt.sop_steps : fallbackSopSteps,
+        fallbackComputed: !hasEngineGuides,
       });
     });
 
@@ -1148,6 +1214,7 @@ const submit = async (req: Request, res: Response) => {
       count: all.length,
       assets: all.map((a) => ({
         ...publicAsset(a),
+        certificateId: a.certificateId,
         ownerId: a.ownerId,
         owner: findById(a.ownerId)?.username ?? "(已注销)",
       })),

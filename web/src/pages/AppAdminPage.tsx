@@ -54,6 +54,33 @@ interface Order {
 
 type Filter = 'PENDING' | 'ALL' | 'CONFIRMED' | 'CANCELLED';
 
+/** 单个瓶型的无火香薰下料单（支持 10ml / 30ml / 50ml）。 */
+interface BatchGuideItem {
+  material_id: string;
+  name: string;
+  role?: string;
+  percentage: number;
+  weight_g: number;
+  drops: number;
+}
+
+interface BatchGuide {
+  volume_ml: number;
+  total_weight_g: number;
+  concentrate_weight_g: number;
+  carrier_weight_g: number;
+  total_drops: number;
+  ingredients: BatchGuideItem[];
+}
+
+interface DiffuserSystem {
+  carrier_name?: string;
+  concentrate_ratio_pct?: number;
+  carrier_ratio_pct?: number;
+  grams_per_drop?: number;
+  note?: string;
+}
+
 /** 配方明细 —— 客服照着这个下料。只从管理端接口取。 */
 interface FormulaDetail {
   certificateId: string;
@@ -67,7 +94,22 @@ interface FormulaDetail {
     percentage: number;
     role?: string;
   }>;
+  diffuser_system?: DiffuserSystem;
+  batch_guides?: Record<string, BatchGuide>;
+  sop_steps?: string[];
+  fallbackComputed?: boolean;
 }
+
+interface AdminAssetItem {
+  id: string;
+  name: string;
+  certificateId: string;
+  username?: string;
+  createdAt: string;
+}
+
+type BatchSizeKey = '10ml' | '30ml' | '50ml';
+const BATCH_SIZES: BatchSizeKey[] = ['10ml', '30ml', '50ml'];
 
 const FILTERS: Array<{ id: Filter; label: string }> = [
   { id: 'PENDING', label: '待确认' },
@@ -97,6 +139,11 @@ export function AppAdminPage() {
   const [loading, setLoading] = useState(false);
   /** 展开查看配方明细：存 certificateId → 明细。 */
   const [formulas, setFormulas] = useState<Record<string, FormulaDetail | 'loading' | 'error'>>({});
+  /** 每个配方当前选中的瓶型（10ml / 30ml / 50ml）。 */
+  const [batchSizeByCert, setBatchSizeByCert] = useState<Record<string, BatchSizeKey>>({});
+  /** 作品下料单速查列表（便于无订单时也能直接核对任意作品的下料表与 SOP）。 */
+  const [adminAssets, setAdminAssets] = useState<AdminAssetItem[]>([]);
+  const [showAssetsLab, setShowAssetsLab] = useState(false);
   /** 发货表单：存 orderId → {carrier, tracking}。 */
   const [shipForm, setShipForm] = useState<Record<string, { carrier: string; tracking: string }>>({});
 
@@ -142,6 +189,15 @@ export function AppAdminPage() {
       setOrders((d.orders ?? []) as Order[]);
       setAuthed(true);
       setError('');
+      // 同步拉取作品列表用于下料单速查（静默失败不阻塞订单页）
+      fetch('/api/admin/app-assets', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((ad) => {
+          if (ad && Array.isArray(ad.assets)) {
+            setAdminAssets(ad.assets as AdminAssetItem[]);
+          }
+        })
+        .catch(() => {});
     } catch (e) {
       setError(e instanceof Error ? e.message : '读取失败');
     } finally {
@@ -287,12 +343,72 @@ export function AppAdminPage() {
       </header>
 
       <div className="adm-body">
-        {/* 问卷入口 */}
-        <div className="adm-quick">
+        {/* 快捷入口：问卷 + 作品下料单速查 */}
+        <div className="adm-quick" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <Link to="/admin/survey" className="adm-survey-link">
             <ClipboardList size={15} /> 调查问卷回答
           </Link>
+          <button
+            type="button"
+            className="adm-survey-link"
+            onClick={() => setShowAssetsLab((v) => !v)}
+          >
+            <FlaskConical size={15} />
+            {showAssetsLab ? '收起作品下料单速查' : `作品下料单速查（${adminAssets.length}）`}
+          </button>
         </div>
+
+        {showAssetsLab && (
+          <section className="adm-lab-panel">
+            <div className="adm-lab-panel__head">
+              <strong>线下无火香薰下料单速查（10ml / 30ml / 50ml + 5 步 SOP）</strong>
+              <small>仅供调香师与客服内部核料使用，普通用户端严格不可见</small>
+            </div>
+            {adminAssets.length === 0 ? (
+              <p className="adm-empty" style={{ margin: '12px 0' }}>暂无已生成作品</p>
+            ) : (
+              <ul className="adm-lab-list">
+                {adminAssets.slice(0, 20).map((asset) => {
+                  const certId = asset.certificateId;
+                  const f = certId ? formulas[certId] : undefined;
+                  return (
+                    <li key={asset.id} className="adm-lab-item">
+                      <div className="adm-lab-item__row">
+                        <div>
+                          <strong>{asset.name}</strong>
+                          <small className="font-mono" style={{ marginLeft: 8 }}>{certId}</small>
+                        </div>
+                        {certId && (
+                          <button
+                            type="button"
+                            className="adm-formula__toggle"
+                            onClick={() => void toggleFormula(certId)}
+                          >
+                            <FlaskConical size={13} />
+                            {f && f !== 'loading' ? '收起下料单' : '展开下料单'}
+                          </button>
+                        )}
+                      </div>
+                      {certId && f === 'loading' && (
+                        <p className="adm-formula__state"><Loader2 size={13} className="spin" /> 读取中…</p>
+                      )}
+                      {certId && f === 'error' && (
+                        <p className="adm-formula__state adm-formula__state--err">未找到该作品的封存配方记录</p>
+                      )}
+                      {certId && f && typeof f !== 'string' && (
+                        <FormulaBatchPanel
+                          formula={f}
+                          activeSize={batchSizeByCert[certId] ?? '30ml'}
+                          onChangeSize={(s) => setBatchSizeByCert((prev) => ({ ...prev, [certId]: s }))}
+                        />
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        )}
 
         {/* 统计 */}
         {stats && (
@@ -413,26 +529,11 @@ export function AppAdminPage() {
                       const f = formulas[o.certificateId];
                       if (!f || typeof f === 'string') return null;
                       return (
-                        <div className="adm-formula__body">
-                          <ol className="adm-formula__list">
-                            {f.ingredients.map((ing) => (
-                              <li key={ing.materialId}>
-                                <span className="adm-formula__pct">
-                                  {Number(ing.percentage).toFixed(3)}%
-                                </span>
-                                <span className="adm-formula__name">{ing.name}</span>
-                                <code className="adm-formula__id">{ing.materialId}</code>
-                                {ing.role && <em>{ing.role}</em>}
-                              </li>
-                            ))}
-                          </ol>
-                          <p className="adm-formula__total">
-                            共 {f.materialCount} 种 · 合计 {f.totalPercentage.toFixed(3)}%
-                          </p>
-                          {f.designIntent && (
-                            <p className="adm-formula__intent">设计意图：{f.designIntent}</p>
-                          )}
-                        </div>
+                        <FormulaBatchPanel
+                          formula={f}
+                          activeSize={batchSizeByCert[o.certificateId] ?? '30ml'}
+                          onChangeSize={(s) => setBatchSizeByCert((prev) => ({ ...prev, [o.certificateId!]: s }))}
+                        />
                       );
                     })()}
                   </div>
@@ -556,6 +657,124 @@ export function AppAdminPage() {
           </ul>
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * 无火香薰下料单面板：支持切换 10ml / 30ml / 50ml 瓶型查看精确克重与滴数 + 5 步 SOP。
+ */
+function FormulaBatchPanel({
+  formula,
+  activeSize,
+  onChangeSize,
+}: {
+  formula: FormulaDetail;
+  activeSize: BatchSizeKey;
+  onChangeSize: (size: BatchSizeKey) => void;
+}) {
+  const guide = formula.batch_guides?.[activeSize];
+  const system = formula.diffuser_system;
+  const sopSteps = formula.sop_steps ?? [];
+
+  return (
+    <div className="adm-formula__body adm-batch-panel">
+      <div className="adm-batch-head">
+        <div className="adm-batch-tabs" role="tablist" aria-label="无火香薰瓶型规格">
+          {BATCH_SIZES.map((sz) => (
+            <button
+              key={sz}
+              type="button"
+              role="tab"
+              aria-selected={activeSize === sz}
+              className={activeSize === sz ? 'is-on' : ''}
+              onClick={() => onChangeSize(sz)}
+            >
+              {sz}
+            </button>
+          ))}
+        </div>
+        {formula.fallbackComputed && (
+          <span className="adm-batch-fallback-tag">兜底换算（15%香精 / 0.03g/滴）</span>
+        )}
+      </div>
+
+      {guide && (
+        <div className="adm-batch-summary">
+          <div><span>瓶型总量</span><strong>{guide.total_weight_g.toFixed(2)} g</strong></div>
+          <div><span>香精浓缩液</span><strong>{guide.concentrate_weight_g.toFixed(2)} g</strong></div>
+          <div><span>扩香基液</span><strong>{guide.carrier_weight_g.toFixed(2)} g</strong></div>
+          <div><span>香基总滴数</span><strong>{guide.total_drops} 滴</strong></div>
+        </div>
+      )}
+
+      {system?.carrier_name && (
+        <p className="adm-batch-carrier">
+          扩香体系：{system.carrier_name}
+          {system.concentrate_ratio_pct != null && system.carrier_ratio_pct != null
+            ? `（香精 ${system.concentrate_ratio_pct}% + 基液 ${system.carrier_ratio_pct}%）`
+            : ''}
+        </p>
+      )}
+
+      {guide ? (
+        <div className="adm-batch-table-wrap">
+          <table className="adm-batch-table">
+            <thead>
+              <tr>
+                <th>香基原料</th>
+                <th>占比</th>
+                <th>克重 (g)</th>
+                <th>滴数</th>
+              </tr>
+            </thead>
+            <tbody>
+              {guide.ingredients.map((item) => (
+                <tr key={item.material_id}>
+                  <td>
+                    <strong>{item.name}</strong>
+                    <code className="adm-formula__id" style={{ marginLeft: 6 }}>{item.material_id}</code>
+                    {item.role && <em style={{ marginLeft: 6 }}>{item.role}</em>}
+                  </td>
+                  <td className="font-mono">{Number(item.percentage).toFixed(2)}%</td>
+                  <td className="font-mono"><strong>{Number(item.weight_g).toFixed(3)} g</strong></td>
+                  <td className="font-mono">{item.drops} 滴</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <ol className="adm-formula__list">
+          {formula.ingredients.map((ing) => (
+            <li key={ing.materialId}>
+              <span className="adm-formula__pct">{Number(ing.percentage).toFixed(3)}%</span>
+              <span className="adm-formula__name">{ing.name}</span>
+              <code className="adm-formula__id">{ing.materialId}</code>
+              {ing.role && <em>{ing.role}</em>}
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <p className="adm-formula__total">
+        共 {formula.materialCount} 种香基 · 合计 {formula.totalPercentage.toFixed(3)}%
+      </p>
+
+      {formula.designIntent && (
+        <p className="adm-formula__intent">设计意图：{formula.designIntent}</p>
+      )}
+
+      {sopSteps.length > 0 && (
+        <div className="adm-sop">
+          <h4>标准化调配流程（SOP）</h4>
+          <ol>
+            {sopSteps.map((step, idx) => (
+              <li key={idx}>{step}</li>
+            ))}
+          </ol>
+        </div>
+      )}
     </div>
   );
 }

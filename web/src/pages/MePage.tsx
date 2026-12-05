@@ -13,13 +13,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  ArrowRight, ChevronRight, ClipboardList, LogOut, Mail, MapPin,
-  Plus, Star, Loader2, CheckCircle2, ShoppingBag,
+  ArrowRight, Calendar, ChevronRight, ClipboardList, LogOut, Mail, MapPin,
+  Plus, Sparkles, Star, Loader2, CheckCircle2, ShoppingBag,
 } from 'lucide-react';
 
 import { AppShell, AppLoading } from '../components/AppShell';
 import { WorkCard } from '../components/WorkCard';
 import { useAuth, type UserProfile } from '../lib/auth';
+import { computeGrowthProfile, parseAstroWuxing } from '../lib/astro-wuxing';
 
 interface Asset {
   id: string;
@@ -78,10 +79,11 @@ export function MePage() {
   const { user, loading, logout, setUser } = useAuth();
   const [assets, setAssets] = useState<Asset[] | null>(null);
   const [orders, setOrders] = useState<Order[] | null>(null);
+  const [hasSurvey, setHasSurvey] = useState(false);
   const [tab, setTab] = useState<OrderTab>('UNPAID');
   /** 「我的」下面的三个大标签，默认落在作品上。 */
   const [meTab, setMeTab] = useState<MeTab>('WORKS');
-  const [editing, setEditing] = useState<'email' | 'address' | null>(null);
+  const [editing, setEditing] = useState<'email' | 'address' | 'birthday' | null>(null);
   const [reviewing, setReviewing] = useState<Order | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -109,6 +111,10 @@ export function MePage() {
     if (!user) return;
     loadAssets();
     loadOrders();
+    fetch('/api/survey/status', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => setHasSurvey(Boolean(d?.submitted)))
+      .catch(() => setHasSurvey(false));
   }, [user]);
 
   if (loading) return <AppShell><AppLoading label="正在读取账号" /></AppShell>;
@@ -166,6 +172,24 @@ export function MePage() {
     } finally { setBusy(false); }
   };
 
+  const saveBirthday = async (birthday: string) => {
+    setBusy(true); setError('');
+    try {
+      const r = await fetch('/api/me/profile', {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ birthday }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || '保存失败');
+      setUser(d.user as UserProfile);
+      setEditing(null);
+      setNotice(birthday ? '星盘与五行档案已点亮' : '生日信息已清除');
+      window.setTimeout(() => setNotice(''), 2600);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '保存失败');
+    } finally { setBusy(false); }
+  };
+
   const submitReview = async (order: Order, rating: number, text: string) => {
     setBusy(true); setError('');
     try {
@@ -203,13 +227,16 @@ export function MePage() {
 
   const worksCount = assets?.length ?? 0;
   const ordersCount = allOrders.length;
-  const stageLabel = worksCount === 0
-    ? '初识气味'
-    : worksCount < 3
-      ? '气味积累中'
-      : '核心 IP 已解锁';
-  const progressCurrent = Math.min(worksCount, 3);
-  const progressPercent = worksCount === 0 ? 6 : Math.round((progressCurrent / 3) * 100);
+  const confirmedOrdersCount = allOrders.filter(
+    (o) => o.paymentStage === 'REVIEW' || o.paymentStage === 'DONE',
+  ).length;
+  const astro = parseAstroWuxing(user.birthday);
+  const growth = computeGrowthProfile({
+    hasBirthday: Boolean(astro),
+    worksCount,
+    confirmedOrdersCount,
+    hasSurvey,
+  });
   const passportCode = user.uid ? `NO. ${user.uid}` : 'NO. SP-0001';
 
   return (
@@ -236,8 +263,35 @@ export function MePage() {
           </div>
 
           <div className="me-passport__identity">
-            <h1>{user.username}</h1>
-            <p>把生活，慢慢留下。</p>
+            <div className="me-passport__name-row">
+              <h1>{user.username}</h1>
+              <span className="me-passport__lv-badge">
+                {growth.current.code} · {growth.current.title}
+              </span>
+            </div>
+            <div className="me-passport__seal-row">
+              {astro ? (
+                <button
+                  type="button"
+                  className="me-passport__seal"
+                  onClick={() => { setEditing('birthday'); setError(''); }}
+                  title="点击修改生日"
+                >
+                  <Sparkles size={12} />
+                  <span>{astro.zodiac.symbol} {astro.sealText}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="me-passport__seal me-passport__seal--empty"
+                  onClick={() => { setEditing('birthday'); setError(''); }}
+                >
+                  <Sparkles size={12} />
+                  <span>填生日点亮星盘五行印章 +15</span>
+                </button>
+              )}
+              <span className="me-passport__motto">把生活，慢慢留下。</span>
+            </div>
           </div>
 
           <div className="me-passport__divider" aria-hidden="true">
@@ -256,20 +310,33 @@ export function MePage() {
               <strong>{ordersCount}</strong>
             </div>
             <div className="me-passport__stat">
-              <span>当前阶段</span>
-              <strong className="is-stage">{stageLabel}</strong>
+              <span>成长值</span>
+              <strong className="is-stage">{growth.points} pt</strong>
             </div>
           </div>
 
           <div className="me-passport__progress">
             <div className="me-passport__progress-copy">
               <span>
-                气味 IP 积累进度：<em>{progressCurrent} / 3</em> ·{' '}
-                {worksCount >= 3 ? '已解锁专属核心气味档案' : '积累满 3 支作品，开启专属核心气味档案'}
+                {growth.next ? (
+                  <>
+                    距离 <em>{growth.next.code} {growth.next.title}</em> 还差 <em>{growth.pointsToNext}</em> 成长值 · {growth.next.perk}
+                  </>
+                ) : (
+                  <>
+                    已达成最高等级 <em>{growth.current.code} {growth.current.title}</em> · {growth.current.perk}
+                  </>
+                )}
               </span>
             </div>
-            <div className="me-passport__bar" role="progressbar" aria-valuenow={progressCurrent} aria-valuemin={0} aria-valuemax={3}>
-              <i style={{ width: `${progressPercent}%` }} />
+            <div
+              className="me-passport__bar"
+              role="progressbar"
+              aria-valuenow={growth.progressPercent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <i style={{ width: `${growth.progressPercent}%` }} />
             </div>
           </div>
         </section>
@@ -469,6 +536,15 @@ export function MePage() {
               </div>
 
               <div className="app-rows">
+                <button type="button" className="app-row" onClick={() => { setEditing('birthday'); setError(''); }}>
+                  <Calendar size={18} className="app-row__icon" />
+                  <span className="app-row__body">
+                    <strong>生日与星盘五行</strong>
+                    <small>{astro ? `${astro.birthday} · ${astro.sealText}` : '填写后自动点亮护照卡印章（+15 成长值）'}</small>
+                  </span>
+                  <span className="app-row__value">{user.birthday ? '修改' : '填写'}</span>
+                  <ChevronRight size={17} className="app-row__arrow" />
+                </button>
                 <button type="button" className="app-row" onClick={() => { setEditing('email'); setError(''); }}>
                   <Mail size={18} className="app-row__icon" />
                   <span className="app-row__body">
@@ -537,6 +613,7 @@ export function MePage() {
           onSendEmailCode={sendEmailCode}
           onVerifyEmail={(e, c) => void verifyEmailCode(e, c)}
           onSaveAddress={saveAddress}
+          onSaveBirthday={(b) => void saveBirthday(b)}
         />
       )}
 
@@ -624,9 +701,9 @@ function ReviewSheet({
 }
 
 function EditSheet({
-  kind, user, busy, error, onClose, onSendEmailCode, onVerifyEmail, onSaveAddress,
+  kind, user, busy, error, onClose, onSendEmailCode, onVerifyEmail, onSaveAddress, onSaveBirthday,
 }: {
-  kind: 'email' | 'address';
+  kind: 'email' | 'address' | 'birthday';
   user: UserProfile;
   busy: boolean;
   error: string;
@@ -634,6 +711,7 @@ function EditSheet({
   onSendEmailCode: (email: string) => Promise<{ ok: boolean; minutes?: number }>;
   onVerifyEmail: (email: string, code: string) => void;
   onSaveAddress: (a: { receiver: string; phone: string; detail: string }) => void;
+  onSaveBirthday: (birthday: string) => void;
 }) {
   const [email, setEmail] = useState(user.email ?? '');
   const [code, setCode] = useState('');
@@ -643,6 +721,8 @@ function EditSheet({
   const [receiver, setReceiver] = useState(user.address?.receiver ?? '');
   const [phone, setPhone] = useState(user.address?.phone ?? '');
   const [detail, setDetail] = useState(user.address?.detail ?? '');
+  const [birthday, setBirthday] = useState(user.birthday ?? '');
+  const previewAstro = parseAstroWuxing(birthday);
 
   // 重发倒计时，避免用户连点我们的邮件配额
   useEffect(() => {
@@ -665,8 +745,31 @@ function EditSheet({
     <div className="sheet-backdrop" onClick={onClose} role="presentation">
       <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
         <div className="sheet__handle" />
-        <h2>{kind === 'email' ? '绑定邮箱' : '收货地址'}</h2>
-        {kind === 'email' ? (
+        <h2>{kind === 'email' ? '绑定邮箱' : kind === 'birthday' ? '生日与星盘五行档案' : '收货地址'}</h2>
+        {kind === 'birthday' ? (
+          <>
+            <label className="app-field">
+              <span>出生日期</span>
+              <input
+                type="date"
+                value={birthday}
+                max={new Date().toISOString().slice(0, 10)}
+                onChange={(e) => setBirthday(e.target.value)}
+              />
+            </label>
+            {previewAstro ? (
+              <div className="astro-sheet-preview">
+                <strong>{previewAstro.zodiac.symbol} {previewAstro.sealText}</strong>
+                <p>补位香向：{previewAstro.wuxing.balanceElement} · {previewAstro.wuxing.scentDirection}</p>
+                <small>{previewAstro.wuxing.balanceNote}</small>
+              </div>
+            ) : (
+              <p className="app-hint">
+                选择出生日期后，将自动推算星座与五行气场印章，并在护照卡和调香结果页为你开启专属解读。
+              </p>
+            )}
+          </>
+        ) : kind === 'email' ? (
           <>
             <label className="app-field">
               <span>邮箱地址</span>
@@ -720,7 +823,17 @@ function EditSheet({
         {error && <p className="app-error">{error}</p>}
         <div className="sheet__actions">
           <button type="button" className="app-btn app-btn--ghost" onClick={onClose}>取消</button>
-          {kind === 'email' ? (
+          {kind === 'birthday' ? (
+            <button
+              type="button"
+              className="app-btn app-btn--primary"
+              disabled={busy}
+              onClick={() => onSaveBirthday(birthday.trim())}
+            >
+              {busy ? <Loader2 size={16} className="spin" /> : null}
+              {busy ? '保存中' : '保存星盘档案'}
+            </button>
+          ) : kind === 'email' ? (
             sent ? (
               <button
                 type="button"

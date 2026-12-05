@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, CircleAlert, LockKeyhole, Sparkles } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { AstroReverseCard } from '../components/AstroReverseCard';
 
 interface Recommendation {
   id: string;
@@ -46,6 +47,7 @@ export function ScentResultPage() {
     </section>
     <section className="result-story"><span>THE SCENT</span><p>{recommendation.story}</p><div className="result-signals-v2">{recommendation.signals.map((signal) => <em key={signal}>{signal}</em>)}</div></section>
     <section className="result-structure"><div className="result-section-title"><span>01</span><div><small>SCENT STRUCTURE</small><h2>气味如何展开</h2></div></div><div className="result-notes-v2"><div><span>前调</span><strong>{recommendation.notes.top.join(' · ')}</strong></div><div><span>中调</span><strong>{recommendation.notes.heart.join(' · ')}</strong></div><div><span>后调</span><strong>{recommendation.notes.base.join(' · ')}</strong></div></div></section>
+    <AstroReverseCard scentName={recommendation.name} scentSignals={recommendation.signals} />
     <section className="result-formula result-formula--locked"><div className="result-formula__locked"><span>02</span><div><small>FORMULA IS LOCKED</small><h2>完整配方已锁定</h2><p>名称、原料与比例会在订单人工核款并放行后解锁，不在气味结果页展示。</p></div><LockKeyhole size={22} /></div></section>
     <section className="result-origin"><span>本次线索</span><p>{recommendation.sourceSummary}</p><small>{recommendation.generation.label} · 当前为配方预售体验结果</small></section>
     <section className="result-purchase"><div><span>想把它留给自己？</span><p>创建一份 ¥5.00 的专属配方预售订单，企业微信人工核款后可在站内查看完整交付稿。</p></div><button type="button" className="atelier-action" onClick={() => navigate(`/pay?recommendation_id=${encodeURIComponent(recommendation.id)}`)}>锁定配方 <ArrowRight size={17} /></button></section>

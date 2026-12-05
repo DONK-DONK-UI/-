@@ -15,6 +15,7 @@ export declare function publicUser(user: User): {
     /** 邮箱是否已通过验证码验证。前端据此显示「已验证」标记。 */
     emailVerified: boolean;
     avatar: string | null;
+    birthday: string | null;
     address: import("./users.js").ShippingAddress | null;
     balanceCents: number;
     balance: string;

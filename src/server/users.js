@@ -114,6 +114,60 @@ export function validateEmail(raw) {
     }
     return { ok: true, value };
 }
+/** 校验生日：允许空串表示清空，否则必须为合法 YYYY-MM-DD。 */
+export function validateBirthday(raw) {
+    if (raw === null || raw === undefined)
+        return { ok: true, value: undefined };
+    const value = clean(raw, 20);
+    if (!value)
+        return { ok: true, value: undefined };
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (!m)
+        return { ok: false, error: "生日格式应为 YYYY-MM-DD" };
+    const year = Number(m[1]);
+    const month = Number(m[2]);
+    const day = Number(m[3]);
+    const nowYear = new Date().getFullYear();
+    if (year < 1900 || year > nowYear || month < 1 || month > 12 || day < 1 || day > 31) {
+        return { ok: false, error: "生日日期不在有效范围内" };
+    }
+    const dt = new Date(Date.UTC(year, month - 1, day));
+    if (dt.getUTCFullYear() !== year || dt.getUTCMonth() !== month - 1 || dt.getUTCDate() !== day) {
+        return { ok: false, error: "生日日期不存在，请检查月份和日期" };
+    }
+    return { ok: true, value };
+}
+/** 获取每日注册名额上限（默认 5，可用环境变量 DAILY_REGISTER_LIMIT 覆盖）。 */
+export function getDailyRegisterLimit() {
+    const raw = Number(process.env.DAILY_REGISTER_LIMIT ?? "");
+    if (Number.isInteger(raw) && raw > 0)
+        return raw;
+    return 5;
+}
+/** 计算东八区（UTC+8）自然日键 YYYY-MM-DD。 */
+function beijingDateKey(input = new Date()) {
+    const d = typeof input === "string" ? new Date(input) : input;
+    if (Number.isNaN(d.getTime()))
+        return "";
+    const shifted = new Date(d.getTime() + 8 * 60 * 60 * 1000);
+    const y = shifted.getUTCFullYear();
+    const m = String(shifted.getUTCMonth() + 1).padStart(2, "0");
+    const day = String(shifted.getUTCDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+}
+/** 统计当前东八区自然日的注册名额使用情况（数据源自 SQLite records 表 namespace='users'）。 */
+export function getDailyRegisterQuota() {
+    const dailyRegisterLimit = getDailyRegisterLimit();
+    const todayKey = beijingDateKey(new Date());
+    let todayRegisteredCount = 0;
+    for (const u of users.values()) {
+        if (beijingDateKey(u.createdAt) === todayKey) {
+            todayRegisteredCount += 1;
+        }
+    }
+    const remainingRegisterQuota = Math.max(0, dailyRegisterLimit - todayRegisteredCount);
+    return { dailyRegisterLimit, todayRegisteredCount, remainingRegisterQuota };
+}
 function uniqueUid() {
     let uid = "";
     do {
@@ -148,6 +202,7 @@ function normalize(value) {
         // 于是别人可以再绑同一个邮箱（findByEmail 只认已验证的）
         emailVerifiedAt: clean(raw.emailVerifiedAt, 40) || undefined,
         avatar: clean(raw.avatar, 200) || undefined,
+        birthday: /^\d{4}-\d{2}-\d{2}$/.test(clean(raw.birthday, 20)) ? clean(raw.birthday, 20) : undefined,
         address: raw.address && typeof raw.address === "object"
             ? {
                 receiver: clean(raw.address.receiver, 40) || undefined,

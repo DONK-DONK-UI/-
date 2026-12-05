@@ -1,4 +1,4 @@
-import { ALLOWED_EMAIL_DOMAINS, adjustBalance, clearSession, findById, findByUsername, issueSession, readSession, registerUser, updateUser, userCount, validateEmail, verifyPassword, } from "./users.js";
+import { ALLOWED_EMAIL_DOMAINS, adjustBalance, clearSession, findById, findByUsername, getDailyRegisterQuota, issueSession, readSession, registerUser, updateUser, userCount, validateBirthday, validateEmail, verifyPassword, } from "./users.js";
 import { findByEmail } from "./users.js";
 import { mailConfigured, maskEmail, registrationBody, sendMail, verificationBody, } from "./mail.js";
 import { issueCode, verifyCode } from "./verify-code.js";
@@ -22,6 +22,7 @@ export function publicUser(user) {
         /** 邮箱是否已通过验证码验证。前端据此显示「已验证」标记。 */
         emailVerified: Boolean(user.emailVerifiedAt),
         avatar: user.avatar ?? null,
+        birthday: user.birthday ?? null,
         address: user.address ?? null,
         balanceCents: user.balanceCents,
         balance: (user.balanceCents / 100).toFixed(2),
@@ -58,8 +59,9 @@ export function currentUser(res) {
     return res.locals.user;
 }
 export function registerAuthRoutes(app) {
-    /** 支持的邮箱域名，前端用来做提示。 */
+    /** 支持的邮箱域名与每日注册名额，前端用来做提示。 */
     app.get("/api/auth/config", (_req, res) => {
+        const quota = getDailyRegisterQuota();
         res.json({
             emailDomains: ALLOWED_EMAIL_DOMAINS,
             /** 现在用邮箱注册，用户名只是可选的展示名。 */
@@ -69,6 +71,7 @@ export function registerAuthRoutes(app) {
             emailRequired: true,
             mailAvailable: mailConfigured(),
             userCount: userCount(),
+            ...quota,
         });
     });
     /**
@@ -81,6 +84,14 @@ export function registerAuthRoutes(app) {
      *   3. 注册完即 emailVerified，不用再走一遍绑定
      */
     app.post("/api/auth/register", (req, res) => {
+        const quota = getDailyRegisterQuota();
+        if (quota.remainingRegisterQuota <= 0) {
+            return res.status(429).json({
+                code: "DAILY_REGISTER_LIMIT_REACHED",
+                error: `今日 ${quota.dailyRegisterLimit} 个 AI 调香体验名额已满，明日 0 点开放新名额`,
+                ...quota,
+            });
+        }
         const mail = validateEmail(req.body?.email);
         if (!mail.ok)
             return res.status(400).json({ error: mail.error });
@@ -116,6 +127,14 @@ export function registerAuthRoutes(app) {
      * 所以限流必须生效（60 秒 1 次、1 小时 5 次都在 verify-code 里）。
      */
     app.post("/api/auth/register/send-code", emailCodeLimit, async (req, res) => {
+        const quota = getDailyRegisterQuota();
+        if (quota.remainingRegisterQuota <= 0) {
+            return res.status(429).json({
+                code: "DAILY_REGISTER_LIMIT_REACHED",
+                error: `今日 ${quota.dailyRegisterLimit} 个 AI 调香体验名额已满，明日 0 点开放新名额`,
+                ...quota,
+            });
+        }
         const mail = validateEmail(req.body?.email);
         if (!mail.ok)
             return res.status(400).json({ error: mail.error });
@@ -235,13 +254,19 @@ export function registerAuthRoutes(app) {
     app.get("/api/me/email/status", (_req, res) => {
         res.json({ available: mailConfigured() });
     });
-    /** 更新头像与收货地址。 */
+    /** 更新头像、生日与收货地址。 */
     app.patch("/api/me/profile", attachUser, requireUser, (req, res) => {
         const user = currentUser(res);
         const patch = {};
         if (typeof req.body?.avatar === "string") {
             const avatar = req.body.avatar.trim().slice(0, 200);
             patch.avatar = avatar || undefined;
+        }
+        if (req.body && Object.prototype.hasOwnProperty.call(req.body, "birthday")) {
+            const bday = validateBirthday(req.body.birthday);
+            if (!bday.ok)
+                return res.status(400).json({ error: bday.error });
+            patch.birthday = bday.value;
         }
         if (req.body?.address && typeof req.body.address === "object") {
             const a = req.body.address;

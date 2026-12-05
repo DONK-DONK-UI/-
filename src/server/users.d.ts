@@ -17,6 +17,8 @@ export interface User {
      */
     emailVerifiedAt?: string;
     avatar?: string;
+    /** 可选生日（YYYY-MM-DD），用于前端星盘与五行气场识别。 */
+    birthday?: string;
     address?: ShippingAddress;
     /** 余额，单位分。由客服确认充值后增加。 */
     balanceCents: number;
@@ -64,6 +66,20 @@ export declare function validateEmail(raw: unknown): {
     ok: boolean;
     value?: string;
     error?: string;
+};
+/** 校验生日：允许空串表示清空，否则必须为合法 YYYY-MM-DD。 */
+export declare function validateBirthday(raw: unknown): {
+    ok: boolean;
+    value?: string;
+    error?: string;
+};
+/** 获取每日注册名额上限（默认 5，可用环境变量 DAILY_REGISTER_LIMIT 覆盖）。 */
+export declare function getDailyRegisterLimit(): number;
+/** 统计当前东八区自然日的注册名额使用情况（数据源自 SQLite records 表 namespace='users'）。 */
+export declare function getDailyRegisterQuota(): {
+    dailyRegisterLimit: number;
+    todayRegisteredCount: number;
+    remainingRegisterQuota: number;
 };
 export interface RegisterInput {
     /** 登录凭据：邮箱。 */
