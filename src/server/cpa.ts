@@ -12,6 +12,7 @@ import os from "os";
 import path from "path";
 import crypto from "node:crypto";
 import { recordModelRequest } from "./creation/model-trace.js";
+import { polishCpaOutput } from "./de-ai-polish.js";
 
 const DEFAULT_MODEL = "deepseek-v4.1-flash";
 
@@ -237,7 +238,9 @@ export async function cpaCall(prompt: string, options: CpaOptions = {}): Promise
           ...(result.finishReason ? { finishReason: result.finishReason } : {}),
           ...(result.usage ? { usage: result.usage } : {}),
         });
-        return result.text;
+        return options.operation === "naming" || options.operation === "description"
+          ? polishCpaOutput(result.text)
+          : result.text;
       } catch (err) {
         lastError = err instanceof Error ? err : new Error(String(err));
         const status = /CPA_HTTP_(\d+)/.exec(lastError.message)?.[1];

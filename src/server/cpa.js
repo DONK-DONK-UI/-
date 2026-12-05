@@ -12,6 +12,7 @@ import os from "os";
 import path from "path";
 import crypto from "node:crypto";
 import { recordModelRequest } from "./creation/model-trace.js";
+import { polishCpaOutput } from "./de-ai-polish.js";
 const DEFAULT_MODEL = "deepseek-v4.1-flash";
 /** 从 dsh 凭证文件读取（本机开发用，服务器上走环境变量）。 */
 function readDshKey() {
@@ -199,7 +200,9 @@ export async function cpaCall(prompt, options = {}) {
                         ...(result.finishReason ? { finishReason: result.finishReason } : {}),
                         ...(result.usage ? { usage: result.usage } : {}),
                     });
-                return result.text;
+                return options.operation === "naming" || options.operation === "description"
+                    ? polishCpaOutput(result.text)
+                    : result.text;
             }
             catch (err) {
                 lastError = err instanceof Error ? err : new Error(String(err));
