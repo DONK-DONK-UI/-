@@ -2563,3 +2563,184 @@
   font-size: 11.5px;
   color: #68706A;
 }
+
+
+/* ==========================================================================
+   Phase 12.1: 商业级微动效（烫金扫光 / 扩香光尘 / 错峰入场 / 磁吸 / 物理按压）
+   ========================================================================== */
+@keyframes luxury-sheen-sweep {
+  0%, 72% { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+  80% { opacity: 0.45; }
+  95% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+  100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+}
+
+.luxury-sheen,
+.me-passport,
+.app-btn--primary {
+  position: relative;
+  overflow: hidden;
+}
+
+.luxury-sheen::after,
+.me-passport::after,
+.app-btn--primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 248, 224, 0.28), transparent);
+  pointer-events: none;
+  animation: luxury-sheen-sweep 5.6s ease-in-out infinite;
+}
+
+/* 扩香光尘缓慢升腾 */
+@keyframes scent-dust-rise {
+  0% { transform: translateY(14px) scale(0.75); opacity: 0; }
+  25% { opacity: 0.72; }
+  80% { opacity: 0.4; }
+  100% { transform: translateY(-48px) scale(1.1); opacity: 0; }
+}
+
+.scent-dust {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.scent-dust i {
+  position: absolute;
+  bottom: 8px;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: radial-gradient(circle, #F5DFAC 0%, rgba(230, 199, 131, 0) 75%);
+  animation: scent-dust-rise 6.5s ease-in-out infinite;
+}
+
+.scent-dust i:nth-child(1) { left: 14%; animation-duration: 5.8s; animation-delay: 0s; }
+.scent-dust i:nth-child(2) { left: 28%; animation-duration: 7.2s; animation-delay: 1.4s; width: 3px; height: 3px; }
+.scent-dust i:nth-child(3) { left: 45%; animation-duration: 6.4s; animation-delay: 2.6s; }
+.scent-dust i:nth-child(4) { left: 62%; animation-duration: 7.8s; animation-delay: 0.9s; width: 3px; height: 3px; }
+.scent-dust i:nth-child(5) { left: 77%; animation-duration: 6.1s; animation-delay: 3.1s; }
+.scent-dust i:nth-child(6) { left: 88%; animation-duration: 6.9s; animation-delay: 1.9s; width: 5px; height: 5px; }
+
+/* 错峰轻浮入场 + 磁吸滚动 + 微物理悬停按压 */
+@keyframes card-fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.stagger-card {
+  animation: card-fade-up 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.market-card-v4 {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+}
+
+.market-card-v4:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 44px -14px rgba(18, 42, 33, 0.18);
+}
+
+.market-card-v4:hover .market-card-v4__cover svg {
+  transform: scale(1.03);
+  transition: transform 0.26s ease;
+}
+
+.market-card-v4:active {
+  transform: scale(0.985);
+}
+
+.market-snap-rail {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 6px;
+}
+
+.market-snap-rail > .market-card-v4 {
+  flex: 0 0 74%;
+  scroll-snap-align: center;
+}
+
+/* 正规品牌服务保障条 & 商业背书微标 & 官方页脚 */
+.brand-trust-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  margin: 10px 0 14px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(24, 54, 43, 0.08);
+  font-size: 11.5px;
+  color: #3D4E45;
+}
+
+.brand-trust-bar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.market-card-v4__endorse {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(200, 164, 93, 0.14);
+  color: #8F6C28;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.market-card-v4__spec-foot {
+  margin-top: 6px;
+  font-size: 11px;
+  color: #728079;
+}
+
+.market-packing-note {
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(24, 54, 43, 0.05);
+  border: 1px solid rgba(24, 54, 43, 0.1);
+  font-size: 12px;
+  line-height: 1.55;
+  color: #2D3E36;
+}
+
+.brand-official-footer {
+  margin: 26px 0 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(24, 54, 43, 0.08);
+  text-align: center;
+  color: #7D8982;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.brand-official-footer strong {
+  display: block;
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  color: #495951;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .luxury-sheen::after,
+  .me-passport::after,
+  .app-btn--primary::after,
+  .scent-dust i,
+  .stagger-card {
+    animation: none !important;
+  }
+}

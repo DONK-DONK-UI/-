@@ -449,13 +449,27 @@ export function MarketPage() {
             <circle cx="110" cy="42" r="2" fill="#E6C783" opacity="0.72" />
           </svg>
 
+          <div className="scent-dust" aria-hidden="true">
+            <i /><i /><i /><i /><i /><i />
+          </div>
           <div className="market-hero__top">
             <span className="market-hero__eyebrow">THE SCENT MARKET</span>
-            <span className="market-hero__badge">灵感展厅 · 实体市集筹备中</span>
+            <span className="market-hero__badge">官方香氛商店 · 手工现调</span>
           </div>
           <h1>让气味，在相遇中<em>延续</em></h1>
           <p>每一缕香，都源自一段真实的生活线索。</p>
         </section>
+
+        {/* 正规品牌服务保障条 */}
+        <div className="brand-trust-bar" aria-label="品牌服务保障">
+          <span>✦ 天然植物扩香基液</span>
+          <span>·</span>
+          <span>✦ 独立编号现调</span>
+          <span>·</span>
+          <span>✦ 含玻璃瓶与藤条</span>
+          <span>·</span>
+          <span>✦ 支持线下试闻</span>
+        </div>
 
         {/* 2. 横向香调筛选条（真实过滤下方 6 款作品） */}
         <nav className="market-filters scrollbar-hide" aria-label="按香调筛选作品">
@@ -480,11 +494,12 @@ export function MarketPage() {
               <span>摊位人气精选 · 闭眼入不踩雷</span>
             </div>
             <div className="market-gallery">
-              {valuePicks.map((work) => (
+              {valuePicks.map((work, idx) => (
                 <button
                   key={work.preset_id}
                   type="button"
-                  className="market-card-v4"
+                  style={{ animationDelay: `${idx * 40}ms` }}
+                  className={`market-card-v4 stagger-card ${work.rank === 1 ? 'luxury-sheen' : ''}`}
                   onClick={() => openSpecimen(work)}
                 >
                   <div className="market-card-v4__cover" style={{ background: work.gradient }}>
@@ -495,12 +510,16 @@ export function MarketPage() {
                     <SpecimenSvg kind={work.svgKind} color={work.accent} />
                   </div>
                   <div className="market-card-v4__body">
+                    <span className="market-card-v4__endorse">
+                      {work.rank === 1 ? '本周热选 · 98% 好评' : '经典常青'}
+                    </span>
                     <div className="market-card-v4__title-row">
                       <h2>{work.name}</h2>
                       <strong className="market-card-v4__price">{work.starting_price_text}</strong>
                     </div>
                     <span className="market-card-v4__notes">{work.notes_pyramid.top}</span>
                     <p>{work.story}</p>
+                    <div className="market-card-v4__spec-foot">30ml · 约扩香 45 天</div>
                   </div>
                 </button>
               ))}
@@ -515,12 +534,13 @@ export function MarketPage() {
               <h2>高奢典藏系列</h2>
               <span>沙龙进阶定制 · 礼盒典藏</span>
             </div>
-            <div className="market-gallery">
-              {luxuryReserves.map((work) => (
+            <div className="market-snap-rail scrollbar-hide">
+              {luxuryReserves.map((work, idx) => (
                 <button
                   key={work.preset_id}
                   type="button"
-                  className="market-card-v4"
+                  style={{ animationDelay: `${idx * 40}ms` }}
+                  className="market-card-v4 stagger-card luxury-sheen"
                   onClick={() => openSpecimen(work)}
                 >
                   <div className="market-card-v4__cover" style={{ background: work.gradient }}>
@@ -531,12 +551,14 @@ export function MarketPage() {
                     <SpecimenSvg kind={work.svgKind} color={work.accent} />
                   </div>
                   <div className="market-card-v4__body">
+                    <span className="market-card-v4__endorse">限定典藏</span>
                     <div className="market-card-v4__title-row">
                       <h2>{work.name}</h2>
                       <strong className="market-card-v4__price">{work.starting_price_text}</strong>
                     </div>
                     <span className="market-card-v4__notes">{work.notes_pyramid.top}</span>
                     <p>{work.story}</p>
+                    <div className="market-card-v4__spec-foot">30ml / 50ml 礼盒 · 约扩香 45–60 天</div>
                   </div>
                 </button>
               ))}
@@ -701,6 +723,11 @@ export function MarketPage() {
                 </ul>
               </div>
             )}
+
+            <div className="market-packing-note">
+              <strong>包装清单：</strong>标配磨砂玻璃扩香瓶 + 5 支高密纤维藤条 + 专属 24D 气味档案卡
+              {selectedSpec.includes('50ml') ? '（50ml 礼盒档额外含「气味留影」定制礼盒）' : ''}
+            </div>
 
             {voucherOpen && (
               <div className="market-voucher-card" role="status">

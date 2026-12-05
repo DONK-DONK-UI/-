@@ -911,6 +911,9 @@ export function MakePage() {
         style={{ borderColor: aura.palette.borderColor }}
         data-aura={aura.fromPhoto ? 'photo' : aura.palette.key}
       >
+        <div className="scent-dust" aria-hidden="true">
+          <i /><i /><i /><i /><i /><i />
+        </div>
         {/* 多层背景叠加：通过 opacity 700ms 过渡实现如香气晕开般的丝滑整卡变色 */}
         {AURA_KEYS.map((key) => (
           <span
@@ -1531,6 +1534,10 @@ export function MakePage() {
           }}
         />
       )}
+      <footer className="brand-official-footer">
+        <strong>SUNSHINE PERFUMER · 阳光调香师官方气味实验室</strong>
+        <span>每日手工现调 · 专属编号留档</span>
+      </footer>
     </AppShell>
   );
 }
