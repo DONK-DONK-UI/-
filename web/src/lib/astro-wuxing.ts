@@ -169,9 +169,11 @@ export function buildReverseReading(
   if (!profile) return null;
   const signalsText = scentSignals.filter(Boolean).slice(0, 3).join('、') || '克制、清透、留白';
   const workTitle = scentName ? `「${scentName}」` : '这支香';
+  // 只做「换个角度看」的意象解读：配方本身由你的内容决定，生日不参与调香，
+  // 文案里不说「因为你的星座/五行，所以这样调」。
   return {
-    headline: '这支香没往你平时顺手的方向调，专门留了一块平时顾不上的空隙。',
-    body: `看你的底色，${profile.zodiac.name}偏「${profile.zodiac.keywords}」，${profile.zodiac.temperament}。按五行气场，你的主气落在「${profile.wuxing.primary}（${ELEMENT_SCENT_DIRECTION[profile.wuxing.primary]}）」，${profile.wuxing.balanceNote}所以${workTitle}把重心轻轻压在了「${signalsText}」上。头一次闻也许和你的安全牌不太一样，放桌边待上一会儿，刚好能接住这阵子没说出口的疲惫。`,
+    headline: '和平时的自己不太一样？也许它刚好补上了你平时顾不上的那一面。',
+    body: `从星盘和五行的意象看，${profile.zodiac.name}常被形容为「${profile.zodiac.keywords}」，${profile.zodiac.temperament}。五行里，你的主气落在「${profile.wuxing.primary}（${ELEMENT_SCENT_DIRECTION[profile.wuxing.primary]}）」，${profile.wuxing.balanceNote}${workTitle}最突出的是「${signalsText}」，和你习惯的方向未必一致。头一次闻觉得陌生很正常，放在桌边待上一会儿，再决定喜不喜欢。`,
     scentDirection: `${profile.wuxing.balanceElement} · ${profile.wuxing.scentDirection}`,
     elementBadge: `${profile.zodiac.symbol} ${profile.sealText}`,
   };

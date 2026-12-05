@@ -169,6 +169,8 @@ export function AssetPage() {
   const origins = work.feelingOrigins ?? null;
   const userSet = f24 ? Object.keys(f24).filter((d) => ['USER_EXPLICIT', 'USER_OVERRIDE'].includes(originOf(origins, d))) : [];
   const roles = Object.entries(work.structureSummary ?? {}).filter(([, n]) => Number(n) > 0);
+  const readableRefs = (work.evidence_refs ?? [])
+    .filter((r) => typeof r === 'string' && /[\u4e00-\u9fa5]/.test(r) && !/\b[A-Z]{2,}[-_]?\d{2,}\b/.test(r));
   let no = 0;
   const nextNo = () => String(++no).padStart(2, '0');
 
@@ -238,10 +240,11 @@ export function AssetPage() {
       />
 
       {/* ── 香调理论依据（仅展示权威香调映射，不泄露任何原料与克重） ── */}
-      {work.evidence_refs && work.evidence_refs.length > 0 && (
+      {/* 只展示人能读懂的中文依据；形如 KB-012、SRC_03 的内部编号一律不出现 */}
+      {readableRefs.length > 0 && (
         <SsSection no={nextNo()} en="SCENT BASIS" title="香调映射依据">
           <ul className="ss-evidence-refs">
-            {work.evidence_refs.map((ref, idx) => (
+            {readableRefs.map((ref, idx) => (
               <li key={idx}>{ref}</li>
             ))}
           </ul>

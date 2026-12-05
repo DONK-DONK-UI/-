@@ -1250,7 +1250,7 @@ export function MakePage() {
           />
         )}
 
-        {!priceReady && <p className="make-notice" role="status">价格尚未从服务端确认，暂时不能开始调香。可刷新页面重试，不会使用默认金额。</p>}
+        {!priceReady && !demo && <p className="make-notice" role="status">价格尚未从服务端确认，暂时不能开始调香。可刷新页面重试，不会使用默认金额。</p>}
         {notice && <p className="make-notice">{notice}</p>}
         {error && <p className="app-error" style={{ whiteSpace: 'pre-line' }}>{error}</p>}
 

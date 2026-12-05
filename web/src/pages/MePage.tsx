@@ -277,7 +277,7 @@ export function MePage() {
   const passportCode = user.uid ? `NO. ${user.uid}` : 'NO. SP-0001';
 
   return (
-    <AppShell title="我的">
+    <AppShell title="我的" quiz={{}}>
       <div className="me-page-v5">
         {/* 1. 顶部重头戏：深林绿黑金「个人气味 IP 护照卡」 */}
         <section className="me-passport" aria-label="个人气味 IP 护照卡">
