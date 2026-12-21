@@ -1134,7 +1134,7 @@ export function AppAdminPage() {
             <img
               src={previewCard.dataUrl}
               alt={previewCard.title}
-              style={{ width: '100%', height: 'auto', borderRadius: 10, display: 'block', border: '1px solid rgba(0,0,0,0.08)' }}
+              style={{ width: 'auto', maxWidth: '100%', maxHeight: 'calc(90dvh - 155px)', margin: '0 auto', objectFit: 'contain', borderRadius: 10, display: 'block' }}
             />
             <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
               <button

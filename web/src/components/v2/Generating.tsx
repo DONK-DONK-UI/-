@@ -29,7 +29,7 @@ export const QUIZ_STEPS: GenStep[] = [
   { t: '生成嗅觉 DNA', d: '可以直接带去调香' },
 ];
 
-const STARS = Array.from({ length: 46 }, (_, i) => {
+const STARS = Array.from({ length: 24 }, (_, i) => {
   // 固定伪随机，避免每次渲染跳动
   const r = (k: number) => ((Math.sin(i * 97.13 + k * 13.7) + 1) / 2);
   return { left: `${(r(1) * 100).toFixed(2)}%`, top: `${(r(2) * 100).toFixed(2)}%`, size: 1 + r(3) * 2.2, delay: `${(r(4) * 4).toFixed(2)}s`, dur: `${(2.4 + r(5) * 3).toFixed(2)}s` };
@@ -123,7 +123,7 @@ function hexRgb(hex: string): string {
 
 export function Generating({
   steps = MAKE_STEPS, title = '正在把感觉转换成气味', eyebrow = 'FEELING → MATERIAL → STRUCTURE → FORMULA',
-  words = [], minMs = 5200, hold = false, onDone, foot, onHide, mood,
+  words = [], minMs = 5200, hold = false, onDone, foot, onHide, mood, completed = false,
 }: {
   steps?: GenStep[];
   title?: string;
@@ -131,6 +131,7 @@ export function Generating({
   words?: string[];
   minMs?: number;
   hold?: boolean;
+  completed?: boolean;
   onDone?: () => void;
   foot?: string;
   /** hold 时等得较久，可以收起过场、在后台继续 */
@@ -138,7 +139,8 @@ export function Generating({
   /** 这一次的颜色（按你写的内容选）；不传就是默认森林绿 + 金 */
   mood?: GenMood;
 }) {
-  const [step, setStep] = useState(0);
+  const [phase, setStep] = useState(0);
+  const step = completed ? steps.length : phase;
   const [bloom, setBloom] = useState(false);
   const [slow, setSlow] = useState(false);
 
@@ -168,13 +170,13 @@ export function Generating({
     const a = (Math.PI * 2 * i) / 24 - Math.PI / 2;
     // 夜：点像星座一样散开；其余沿各自的形状排
     const r = shape === 'night' ? 74 + ((Math.sin(i * 12.9898 + seed * 78.2) + 1) / 2) * 36 : radiusAt(shape, a, seed);
-    return { x: 120 + Math.cos(a) * r, y: 120 + Math.sin(a) * r, delay: (i * minMs * 0.62) / 24 };
+    return { x: 120 + Math.cos(a) * r, y: 120 + Math.sin(a) * r, delay: (i * minMs) / 24 };
   }), [minMs, shape, seed]);
   const ring = useMemo(() => ringPath(shape, seed), [shape, seed]);
 
   const floating = words.slice(0, 6).map((w, i) => {
     const a = (Math.PI * 2 * i) / Math.max(3, Math.min(6, words.length)) - Math.PI / 3;
-    return { w, x: Math.cos(a) * 118, y: Math.sin(a) * 112, delay: 300 + i * 420 };
+    return { w, x: Math.cos(a) * 105, y: Math.sin(a) * 100, delay: 220 + i * 620 };
   });
 
   const moodStyle = mood ? {
@@ -190,26 +192,25 @@ export function Generating({
     ['--gen-gx' as string]: `${(22 + seed * 56).toFixed(1)}%`,
     ['--gen-gy' as string]: `${(18 + ((seed * 7) % 1) * 22).toFixed(1)}%`,
     ['--gen-tilt' as string]: `${(-30 + seed * 60).toFixed(1)}deg`,
-    ['--gen-hue' as string]: `${(-14 + ((seed * 13) % 1) * 28).toFixed(1)}deg`,
     ['--gen-rot' as string]: `${Math.round(seed * 360)}deg`,
   } : undefined;
 
   return (
     <div
-      className={`gen ${bloom ? 'is-bloom' : ''} ${mood ? `gen--${mood.key} has-mood` : ''} ${mood?.light ? 'is-light' : ''}`}
+      className={`gen ${completed ? 'is-complete' : ''} ${bloom ? 'is-bloom' : ''} ${mood ? `gen--${mood.key} has-mood` : ''} ${mood?.light ? 'is-light' : ''}`}
       style={moodStyle}
       role="status" aria-live="polite" aria-label={mood?.title ?? title}
     >
       {mood?.secondary && (
         <div className={`gen__fx gen__fx--${mood.secondary} gen__fx--soft`} aria-hidden="true">
-          {PARTICLES.slice(18, 26).map((p, i) => (
+          {PARTICLES.slice(18, 22).map((p, i) => (
             <i key={i} style={{ left: `${((p.x + seed * 37) % 100).toFixed(2)}%`, ['--s' as string]: p.s.toFixed(3), ['--d' as string]: p.d.toFixed(3), ['--drift' as string]: p.drift.toFixed(3), animationDelay: `${p.delay.toFixed(2)}s` }} />
           ))}
         </div>
       )}
       {mood && (
         <div className={`gen__fx gen__fx--${mood.particle}`} aria-hidden="true">
-          {PARTICLES.slice(0, mood.particle === 'rain' ? 28 : 18).map((p, i) => (
+          {PARTICLES.slice(0, mood.particle === 'rain' ? 17 : 11).map((p, i) => (
             <i
               key={i}
               style={{
@@ -241,6 +242,7 @@ export function Generating({
               <circle key={i} cx={d.x} cy={d.y} r={i % 4 === 0 ? 3 : 2} className="gen__dot" style={{ animationDelay: `${d.delay}ms` }} />
             ))}
           </svg>
+          {hold && <span className="gen__tracer" />}
           <div className="gen__logo"><Logo size={46} tone={mood?.light ? 'black' : 'white'} /></div>
           {floating.map((f) => (
             <span
@@ -267,9 +269,9 @@ export function Generating({
           })}
         </ol>
         {foot && <p className="gen__foot">{foot}</p>}
-        {slow && onHide && (
+        {hold && onHide && <div className="gen__hide-slot">{slow && !completed && (
           <button type="button" className="gen__hide" onClick={onHide}>这次需要多一点时间 · 收起，在后台继续</button>
-        )}
+        )}</div>}
       </div>
     </div>
   );

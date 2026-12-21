@@ -21,6 +21,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   FORMULA_PRICE_CENTS,
+  CREATION_PRICE_CENTS,
   PERFUME_SPECS,
   TOPUP_TIERS,
   createOrder,
@@ -452,8 +453,8 @@ export function registerAppRoutes(app: Express) {
   app.get("/api/app/config", attachUser, (_req: Request, res: Response) => {
     res.set("Cache-Control", "private, no-store").json({
       teamCreation: isCreator(res.locals.userId),
-      formulaPriceCents: FORMULA_PRICE_CENTS,
-      formulaPrice: (FORMULA_PRICE_CENTS / 100).toFixed(2),
+      formulaPriceCents: CREATION_PRICE_CENTS,
+      formulaPrice: (CREATION_PRICE_CENTS / 100).toFixed(2),
       topupTiers: TOPUP_TIERS,
       presetCovers: PRESET_COVERS,
       serviceQr: SERVICE_QR,
@@ -473,7 +474,7 @@ export function registerAppRoutes(app: Express) {
    *   - 客服入口就是站内那个企业微信二维码
    */
   app.get("/api/app/info", (_req: Request, res: Response) => {
-    const price = (FORMULA_PRICE_CENTS / 100).toFixed(2);
+    const price = (CREATION_PRICE_CENTS / 100).toFixed(2);
     res.json({
       price: {
         title: "价格与交付",

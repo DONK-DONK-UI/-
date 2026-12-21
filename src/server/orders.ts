@@ -37,7 +37,7 @@ const ORDER_FILE = process.env.APP_ORDER_FILE?.trim()
   || path.join(__dirname, "..", "data", "app-orders.json");
 
 /**
- * 配方售价，单位分。
+ * 市集转让价格，沿用历史配置，单位分。
  *
  * 从环境变量读，默认 500（¥5.00）。
  * 做成可配置是为了两件事：
@@ -61,6 +61,11 @@ function priceFromEnv(): number {
 }
 
 export const FORMULA_PRICE_CENTS = priceFromEnv();
+
+// 新建数字作品独立计价，历史订单继续使用下单金额。
+const creationPrice = Number(process.env.CREATION_PRICE_CENTS?.trim());
+export const CREATION_PRICE_CENTS = Number.isSafeInteger(creationPrice) && creationPrice > 0
+  ? creationPrice : 990;
 
 /** 充值档位（分）。客服收款后按此金额入账。 */
 export const TOPUP_TIERS = [

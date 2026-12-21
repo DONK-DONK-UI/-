@@ -1,7 +1,7 @@
 import { runPipeline } from '../pipeline-bridge.js';
 import { splitCertificate } from '../engine.js';
 import { saveCertificate } from '../certificate-store.js';
-import { createOrder, FORMULA_PRICE_CENTS, orderView } from '../orders.js';
+import { createOrder, CREATION_PRICE_CENTS, orderView } from '../orders.js';
 import { chooseTone } from '../card-tone.js';
 import { isCreator } from '../team.js';
 import { fulfilOrder } from '../fulfil.js';
@@ -113,7 +113,7 @@ export async function processCreation(job) {
             dimensionEvidence: evidence }, split.sealed, generationTrace, split.executionAudit);
         const teamCreation = isCreator(job.userId);
         const order = createOrder({ kind: 'FORMULA', userId: job.userId, teamCreation,
-            cardTone, amountCents: teamCreation ? 0 : FORMULA_PRICE_CENTS,
+            cardTone, amountCents: teamCreation ? 0 : CREATION_PRICE_CENTS,
             idempotencyKey: job.idempotencyKey, inputDigest: job.inputDigest, creationJobId: job.id,
             feelingProfile: profile, sourceText: text.slice(0, 1200), sourceType: input.images?.length ? 'IMAGE' : 'TEXT',
             certificateId: stored.certificateId, formulaFingerprint: cert.formulaFingerprint, identityStatus: 'READY',

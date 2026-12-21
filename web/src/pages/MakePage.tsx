@@ -229,6 +229,9 @@ export function MakePage() {
   const demo = isDemo();
   /** 全屏过场：调香时出现 */
   const [gen, setGen] = useState<null | { words: string[]; hold: boolean; mood: GenMood }>(null);
+  const [completed, setCompleted] = useState(false);
+  const resultTransition = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(resultTransition.current), []);
   const demoWorkRef = useRef<Work | null>(null);
   /** 企业气味 IP 定制说明 */
   const [brandSheetOpen, setBrandSheetOpen] = useState(false);
@@ -564,6 +567,7 @@ export function MakePage() {
       return;
     }
     submittingRef.current = true;
+    setCompleted(false);
     setBusy(true); setError('');
     setGen({ words: genWords(), hold: true, mood: genMood() });
     try {
@@ -637,11 +641,20 @@ export function MakePage() {
       try { await finishMakeRequest(user.id, requestId); }
       catch { window.alert('订单已创建，但本地请求记录未能清理；请保留订单信息并联系客服。'); }
       clearAuthDraftHandoff();
-      if (d.order.assetId) {
-        try { sessionStorage.setItem(`sunshine_fresh_reveal_${d.order.assetId}`, '1'); } catch { /* ignore */ }
-        navigate(`/app/asset/${d.order.assetId}`, { state: { freshReveal: true } });
+      const { assetId, id } = d.order;
+      const openResult = () => {
+        if (assetId) {
+          try { sessionStorage.setItem(`sunshine_fresh_reveal_${assetId}`, '1'); } catch { /* ignore */ }
+          navigate(`/app/asset/${assetId}`, { state: { freshReveal: true } });
+        } else {
+          navigate(`/app/order/${id}`);
+        }
+      };
+      if (document.querySelector('.gen') && !document.hidden && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setCompleted(true);
+        resultTransition.current = window.setTimeout(openResult, 480);
       } else {
-        navigate(`/app/order/${d.order.id}`);
+        openResult();
       }
     } catch (e) {
       let stillPending = true;
@@ -651,9 +664,11 @@ export function MakePage() {
         setError('服务端可能已经创建订单，但前端没有收到成功确认。请到「我的」查看订单或联系客服核实；确认前暂停再次提交。');
       } else setError(e instanceof Error ? e.message : '下单失败');
     } finally {
-      submittingRef.current = false;
-      setBusy(false);
-      setGen(null);
+      if (resultTransition.current === undefined) {
+        submittingRef.current = false;
+        setBusy(false);
+        setGen(null);
+      }
     }
   };
 
@@ -887,7 +902,7 @@ export function MakePage() {
           <button type="button" onClick={() => setOverrides({})}>清除</button>
         </div>
       )}
-      <p className="make-inline-cta__hint">{demo ? '演示模式 · 本机生成，不登录、不付款' : config?.teamCreation ? '团队免付 · 仅限本人创作数字作品' : '生成专属数字气味档案 · 含 24 维感觉画像'}</p>
+      <p className="make-inline-cta__hint">{demo ? '演示模式 · 本机生成，不登录、不付款' : config?.teamCreation ? '团队免付 · 仅限本人创作数字作品' : priceReady ? `本次调香 ¥${config?.formulaPrice} · 含 24 维感觉画像` : '正在确认调香价格'}</p>
       <button
         type="button"
         className="app-btn app-btn--primary app-btn--block"
@@ -922,6 +937,7 @@ export function MakePage() {
           words={gen.words}
           mood={gen.mood}
           hold={gen.hold}
+          completed={completed}
           minMs={gen.hold ? 7200 : 5600}
           onDone={finishDemo}
           onHide={gen.hold ? () => setGen(null) : undefined}

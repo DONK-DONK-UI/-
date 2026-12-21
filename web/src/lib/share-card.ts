@@ -186,8 +186,12 @@ function drawPaperTexture(ctx: CanvasRenderingContext2D, w: number, h: number) {
 }
 
 export function renderScentShareCardDataUrl(payload: ShareCardPayload): string {
-  const W = 750;
-  const H = 1000;
+  // 统一竖屏版式，手机和后台均导出 1296 × 2880 的 PNG。
+  const W = 648;
+  const H = 1440;
+  const cardY = 327;
+  const cardHeight = 366;
+  const cardBottom = cardY + cardHeight;
   const canvas = document.createElement('canvas');
   canvas.width = W * 2;
   canvas.height = H * 2;
@@ -205,25 +209,32 @@ export function renderScentShareCardDataUrl(payload: ShareCardPayload): string {
   const serif = '"Songti SC", "Noto Serif SC", SimSun, serif';
   const roman = 'Georgia, "Times New Roman", serif';
   const ink = '#23342c';
-  drawDropperLogo(ctx, 375, 51, 49, ink);
+  ctx.save();
+  ctx.translate(0, 43);
+  drawDropperLogo(ctx, W / 2, 51, 54, ink);
   ctx.fillStyle = ink;
   ctx.textAlign = 'center';
-  ctx.font = '26px ' + roman;
+  ctx.font = '29px ' + roman;
   ctx.letterSpacing = '1.3px';
-  ctx.fillText('SUNSHINE', 375, 127);
-  ctx.font = '18px ' + serif;
-  ctx.fillText('作品档案', 375, 152);
-  ctx.font = '11px ' + serif;
+  ctx.fillText('SUNSHINE', W / 2, 133);
+  ctx.font = '20px ' + serif;
+  ctx.fillText('作品档案', W / 2, 163);
+  ctx.font = '13px ' + serif;
   ctx.letterSpacing = '0.8px';
-  ctx.fillText('作品档案 · PERSONAL SCENT ARCHIVE', 375, 174);
+  ctx.fillText('作品档案 · PERSONAL SCENT ARCHIVE', W / 2, 190);
 
+  ctx.restore();
   const theme = resolveCardTheme(payload);
   const jade = theme.end === palettes.tea[1];
-  const wash = ctx.createLinearGradient(50, 212, 700, 512);
+  const cardWidth = 552;
+  const left = (W - cardWidth) / 2;
+  const labelX = left + 35;
+  const labelWidth = cardWidth - 70;
+  const wash = ctx.createLinearGradient(left, cardY, left + cardWidth, cardBottom);
   wash.addColorStop(0, jade ? '#354c42' : theme.start);
   wash.addColorStop(1, jade ? '#1b3028' : theme.end);
   ctx.save();
-  roundRect(ctx, 50, 212, 650, 300, 11);
+  roundRect(ctx, left, cardY, cardWidth, cardHeight, 11);
   ctx.shadowColor = 'rgba(42,28,16,.32)';
   ctx.shadowBlur = 14;
   ctx.shadowOffsetY = 9;
@@ -234,39 +245,40 @@ export function renderScentShareCardDataUrl(payload: ShareCardPayload): string {
   ctx.clip();
   if (!jade) {
     ctx.fillStyle = 'rgba(22,19,19,.29)';
-    ctx.fillRect(50, 212, 650, 300);
+    ctx.fillRect(left, cardY, cardWidth, cardHeight);
   }
   ctx.lineWidth = 0.65;
   ctx.strokeStyle = '#fff9ed22';
   for (const angle of [-0.44, 0.64]) {
     ctx.beginPath();
-    ctx.ellipse(375, 350, 119, 140, angle, 0, Math.PI * 2);
+    ctx.ellipse(W / 2, cardY + cardHeight / 2, 119, 140, angle, 0, Math.PI * 2);
     ctx.stroke();
   }
   ctx.strokeStyle = '#fff9edde';
   ctx.lineWidth = 1;
-  ctx.strokeRect(67, 229, 616, 266);
+  ctx.strokeRect(left + 17, cardY + 17, cardWidth - 34, cardHeight - 34);
   ctx.restore();
   drawPaperTexture(ctx, W, H);
 
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fffcf4';
-  ctx.font = '11px Arial, sans-serif';
+  ctx.font = '13px Arial, sans-serif';
   ctx.letterSpacing = '0.45px';
-  ctx.fillText('DIGITAL SCENT / PERSONAL EDITION', 85, 260);
+  ctx.fillText('DIGITAL SCENT / PERSONAL EDITION', labelX, cardY + 50);
   ctx.font = '40px ' + serif;
   ctx.letterSpacing = '2px';
-  if (ctx.measureText(payload.name).width > 580) ctx.font = '30px ' + serif;
-  ctx.fillText(wrapLines(ctx, payload.name, 580, 1)[0] || '', 85, 441, 580);
+  if (ctx.measureText(payload.name).width > labelWidth) ctx.font = '30px ' + serif;
+  ctx.fillText(wrapLines(ctx, payload.name, labelWidth, 1)[0] || '', labelX, cardBottom - 78, labelWidth);
   ctx.font = '16px ' + serif;
   ctx.letterSpacing = '1px';
-  ctx.fillText('属于你的气味作品', 85, 473);
+  ctx.fillText('属于你的气味作品', labelX, cardBottom - 41);
 
-  const bodyX = 50, bodyW = 650;
-  let y = 590;
+  const bodyX = left, bodyW = cardWidth;
+  const footLineY = H - 153;
+  let y = cardBottom + 107;
   const mainQuote = (payload.tagline || payload.quote || payload.empathyText).trim();
   ctx.fillStyle = ink;
-  ctx.font = '28px ' + serif;
+  ctx.font = '31px ' + serif;
   let leadLines = wrapLines(ctx, mainQuote, bodyW, 2);
   // 优先在接近中点的停顿处分行，避免第二行只剩几个字。
   if (leadLines.length === 2) {
@@ -278,16 +290,18 @@ export function renderScentShareCardDataUrl(payload: ShareCardPayload): string {
   }
   for (const line of leadLines) {
     ctx.fillText(line, bodyX, y, bodyW);
-    y += 40;
+    y += 49;
   }
-  y += 16;
+  y += 36;
   ctx.letterSpacing = '0.55px';
   ctx.fillStyle = '#394239';
-  ctx.font = '18px ' + serif;
+  ctx.font = '22px ' + serif;
   const noteText = payload.empathyText.trim() === mainQuote ? '' : payload.empathyText.trim();
-  for (const line of wrapLines(ctx, noteText, bodyW, 4)) {
+  const leading = 40;
+  const availableLines = Math.floor((footLineY - y - 72) / leading);
+  for (const line of wrapLines(ctx, noteText, bodyW, Math.max(1, availableLines))) {
     ctx.fillText(line, bodyX, y, bodyW);
-    y += 32;
+    y += leading;
   }
   const closingRaw = (
     payload.interpretation
@@ -296,17 +310,17 @@ export function renderScentShareCardDataUrl(payload: ShareCardPayload): string {
     || ''
   ).trim();
   const closingText = !closingRaw || [noteText,mainQuote].includes(closingRaw) ? "" : closingRaw.startsWith('“') ? closingRaw : `“${closingRaw}”`;
-  y += 14;
+  y += 30;
   ctx.fillStyle = '#42483f';
-  ctx.font = '16px "Songti SC", "Noto Serif SC", SimSun, serif';
+  ctx.font = '18px "Songti SC", "Noto Serif SC", SimSun, serif';
   const closingLines = wrapLines(ctx, closingText, bodyW, 2);
   closingLines.forEach((ln) => {
     ctx.fillText(ln, bodyX, y);
-    y += 28;
+    y += 31;
   });
 
   // 7. 底部细分割线 + PERSONAL SCENT ARCHIVE + 日期 + 落款
-  const footLineY = H - 105;
+
   ctx.strokeStyle = 'rgba(133, 95, 54, 0.36)';
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -331,8 +345,8 @@ export function renderScentShareCardDataUrl(payload: ShareCardPayload): string {
   ctx.save();
   ctx.textAlign = 'center';
   ctx.fillStyle = '#394239';
-  ctx.font = '16px "Songti SC", "Noto Serif SC", SimSun, serif';
-  ctx.fillText(footerSign, W / 2, footLineY + 68, bodyW);
+  ctx.font = '18px "Songti SC", "Noto Serif SC", SimSun, serif';
+  ctx.fillText(footerSign, W / 2, footLineY + 78, bodyW);
   ctx.restore();
 
   return canvas.toDataURL('image/png');

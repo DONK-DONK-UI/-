@@ -1,5 +1,6 @@
 import type { Interpretation } from "./interpretation.js";
 export declare const FORMULA_PRICE_CENTS: number;
+export declare const CREATION_PRICE_CENTS: number;
 /** 充值档位（分）。客服收款后按此金额入账。 */
 export declare const TOPUP_TIERS: {
     id: string;

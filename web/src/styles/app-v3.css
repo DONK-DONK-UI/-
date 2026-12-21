@@ -27,7 +27,7 @@
   overflow: hidden;
 }
 @keyframes gen-in { from { opacity: 0; } to { opacity: 1; } }
-.gen.is-bloom { animation: gen-out 900ms ease-in 300ms forwards; }
+.gen.is-bloom { animation: gen-out 660ms ease-in-out 200ms forwards; }
 @keyframes gen-out { to { opacity: 0; transform: scale(1.04); } }
 
 .gen__stars { position: absolute; inset: 0; pointer-events: none; }
@@ -53,20 +53,53 @@
 .gen__ellipse { fill: none; stroke: rgba(var(--gen-accent-rgb, 200, 164, 93), 0.32); stroke-width: .8; transform-origin: 120px 120px; animation: gen-tilt 9s ease-in-out infinite; }
 @keyframes gen-spin { to { transform: rotate(360deg); } }
 @keyframes gen-tilt { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(14deg); } }
-.gen__dot { fill: rgba(247, 243, 236, 0.2); animation: gen-lit 600ms ease-out forwards; }
+.gen__dot { fill: rgba(247, 243, 236, 0.2); animation: gen-lit 820ms ease-out forwards; }
 @keyframes gen-lit {
-  0% { fill: rgba(247, 243, 236, 0.2); }
-  40% { fill: #FFF6DE; filter: drop-shadow(0 0 6px rgba(var(--gen-hi-rgb, 233, 211, 161), 1)); }
-  100% { fill: var(--v3-gold-hi); filter: drop-shadow(0 0 3px rgba(var(--gen-hi-rgb, 233, 211, 161), .7)); }
+  from { opacity: .35; }
+  45% { fill: #FFF6DE; opacity: 1; }
+  to { fill: var(--v3-gold-hi); opacity: .95; }
 }
-.gen.is-bloom .gen__ring { stroke-width: 2; filter: drop-shadow(0 0 10px rgba(var(--gen-hi-rgb, 233, 211, 161), .9)); transition: all .4s; }
+.gen__tracer {
+  position:absolute; inset:42px; border-radius:50%;
+  animation: gen-spin 5.6s linear infinite;
+}
+.gen__tracer::before {
+  content:''; position:absolute; top:-3px; left:calc(50% - 3px);
+  width:6px; height:6px; border-radius:50%; background:var(--v3-gold-hi);
+  box-shadow:0 0 10px 2px var(--v3-gold);
+}
+.gen__hide-slot { min-height: 56px; }
+.gen.is-complete .gen__inner { animation: gen-finish 480ms ease-in-out both; }
+.gen.is-complete .gen__ring, .gen.is-bloom .gen__ring { animation:none; stroke-dashoffset:0; }
+.gen.is-complete .gen__dot { animation:none; fill:var(--v3-gold-hi); }
+@keyframes gen-finish {
+  0%, 24% { transform:scale(1); opacity:1; }
+  100% { transform:scale(1.025); opacity:0; }
+}
+@media (max-height: 740px), (max-width: 360px) {
+  .gen { padding: 12px 14px; }
+  .gen .gen__stage { transform:scale(.78); margin:-24px auto -12px; }
+  .gen .gen__title { font-size:19px; margin-bottom:14px; }
+  .gen .gen__steps { gap:9px; }
+  .gen .gen__step strong { font-size:13px; }
+  .gen .gen__step small { font-size:11px; }
+  .gen .gen__foot { margin-top:12px; }
+}
+@media (max-height: 605px) {
+  .gen .gen__stage { transform:scale(.59); margin:-46px auto -38px; }
+  .gen .gen__step small, .gen .gen__eyebrow { display:none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gen__fx, .gen__stars, .gen__tracer, .gen__word { display:none; }
+  .gen .gen__ring, .gen .gen__dot { animation:none; stroke-dashoffset:0; }
+}
 
 .gen__logo {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: 92px; height: 92px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   background: radial-gradient(circle, rgba(var(--gen-accent-rgb, 200, 164, 93), 0.28) 0%, rgba(var(--gen-accent-rgb, 200, 164, 93), 0) 70%);
-  animation: gen-breathe 2.4s ease-in-out infinite;
+  animation: gen-breathe 3.6s ease-in-out infinite;
 }
 @keyframes gen-breathe { 0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: .88; } 50% { transform: translate(-50%, -50%) scale(1.07); opacity: 1; } }
 
@@ -77,7 +110,7 @@
   color: var(--v3-gold-hi); border: 1px solid rgba(var(--gen-accent-rgb, 200, 164, 93), 0.45);
   background: color-mix(in srgb, var(--gen-bg3, #0F241C) 60%, transparent);
   opacity: 0;
-  animation: gen-word 2.6s cubic-bezier(.3, .6, .2, 1) forwards;
+  animation: gen-word 2.4s ease-in-out forwards;
 }
 @keyframes gen-word {
   0% { opacity: 0; transform: translate(calc(-50% + var(--x) * 1.25), calc(-50% + var(--y) * 1.25)) scale(.9); }
@@ -433,7 +466,7 @@
 @keyframes gen-sway { from { rotate: -6deg; } to { rotate: 6deg; } }
 
 /* 同一种心情，不同描述：色相微偏、整圈起笔角度不同 */
-.gen.has-mood { filter: hue-rotate(var(--gen-hue, 0deg)); }
+
 .gen.has-mood .gen__orbit { transform: rotate(var(--gen-rot, 0deg)); }
 .gen.has-mood .gen__orbit .gen-m--night, .gen.has-mood .gen__orbit .gen-m--dusk, .gen.has-mood .gen__orbit .gen-m--waves { transform: rotate(calc(-1 * var(--gen-rot, 0deg))); }
 

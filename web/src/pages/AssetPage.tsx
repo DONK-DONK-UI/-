@@ -207,6 +207,7 @@ export function AssetPage() {
   const [revealStage, setRevealStage] = useState<RevealStage>('done');
   const [justRevealed, setJustRevealed] = useState(false);
   const revealInitRef = useRef<string | null>(null);
+  const showDetails = justRevealed && (revealStage === 'settling' || revealStage === 'done');
   const astro = useAstroBirthday();
 
   const isDemoWork = Boolean(assetId?.startsWith('demo_'));
@@ -241,25 +242,17 @@ export function AssetPage() {
     setRevealStage('done');
   }, [assetId, work, location.state]);
 
-  // 点击触发连续无断层第二阶段：文字水波晕开 ↔ SUNSHINE 滴管叠化蓄滴(悬垂0.25s) → 脱离坠落三圈微澜 → 第三阶段展开
+  // 由水纹和遮罩自己的结束事件推进。定时器只处理浏览器取消动画的情况。
   useEffect(() => {
-    if (revealStage === 'pouring') {
-      const t = window.setTimeout(() => setRevealStage('settling'), 1440);
-      return () => window.clearTimeout(t);
-    }
-    if (revealStage === 'settling') {
-      const t = window.setTimeout(() => setRevealStage('done'), 460);
-      return () => window.clearTimeout(t);
-    }
-    return undefined;
+    if (revealStage !== 'pouring' && revealStage !== 'settling') return;
+    const pouring = revealStage === 'pouring';
+    const t = window.setTimeout(() => setRevealStage(pouring ? 'settling' : 'done'), pouring ? 3000 : 1400);
+    return () => window.clearTimeout(t);
   }, [revealStage]);
 
   const handleRevealClick = () => {
-    if (revealStage === 'waiting') {
-      setRevealStage('pouring');
-    } else if (revealStage === 'pouring') {
-      setRevealStage('settling');
-    }
+    if (revealStage !== 'waiting') return;
+    setRevealStage(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'done' : 'pouring');
   };
 
   /** 正式版随时重播入口：从头重新体验完整的「水波纹滴落揭晓仪式」。 */
@@ -456,9 +449,8 @@ export function AssetPage() {
           100% { transform: scale(1.42); opacity: 0; }
         }
         @keyframes textRippleDissolve {
-          0% { opacity: 1; transform: translateY(0) scale(1); filter: url(#water-ripple-filter) blur(0px); }
-          45% { opacity: 0.68; transform: translateY(-6px) scale(0.92); filter: url(#water-ripple-filter) blur(1.4px); }
-          100% { opacity: 0; transform: translateY(-22px) scale(0.7); filter: url(#water-ripple-filter) blur(5px); }
+          from { opacity: 1; transform: translateY(0) scale(1); }
+          to { opacity: 0; transform: translateY(-14px) scale(.94); }
         }
         @keyframes surfaceRippleScan {
           0% { opacity: 0.65; transform: translate(-50%, -50%) scale(0.28); }
@@ -470,17 +462,19 @@ export function AssetPage() {
           72% { opacity: 0.9; transform: scale(1); }
           100% { opacity: 0; transform: scale(1.03); }
         }
+        /* 在屏幕坐标中移动香滴，缩放锚点保持在触水处。 */
         @keyframes logoTeardropDrip {
-          0% { opacity: 0; transform: translateY(-6px) scale(0.94); }
-          24% { opacity: 1; transform: translateY(0px) scale(1, 1); }
-          44% { opacity: 1; transform: translateY(10px) scale(0.96, 1.07); }
-          88% { opacity: 1; transform: translateY(148px) scale(0.88, 1.12); }
-          100% { opacity: 0; transform: translateY(168px) scale(1.15, 0.55); }
+          0% { opacity: 0; transform: translateY(-8px) scale(.94); }
+          32% { opacity: 1; transform: translateY(0) scale(1); }
+          48% { opacity: 1; transform: translateY(10px) scale(.96,1.03);
+            animation-timing-function: cubic-bezier(.42,0,.87,.64); }
+          85% { opacity: 1; transform: translateY(var(--fall)) scale(.86,.88); }
+          100% { opacity: 0; transform: translateY(var(--fall)) scale(1.35,.02); }
         }
         @keyframes impactRipple {
-          0% { opacity: 0; transform: translate(-50%, -50%) scale(0.16); }
-          22% { opacity: 0.66; transform: translate(-50%, -50%) scale(0.48); }
-          100% { opacity: 0; transform: translate(-50%, -50%) scale(2.6); }
+          0% { opacity: 0; transform: translate(-50%, -50%) scale(.14); }
+          14% { opacity: .82; transform: translate(-50%, -50%) scale(.48); }
+          100% { opacity: 0; transform: translate(-50%, -50%) scale(2.3); }
         }
         .scent-note-reveal {
           animation: scentNoteReveal 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -496,7 +490,7 @@ export function AssetPage() {
           justify-content: center;
           padding: 32px 20px;
           cursor: pointer;
-          transition: opacity 460ms cubic-bezier(0.22, 1, 0.36, 1);
+          transition: opacity 1050ms ease-in-out;
           will-change: opacity;
         }
         .reveal-stage-overlay.is-fading {
@@ -506,7 +500,7 @@ export function AssetPage() {
         .reveal-bg-orb {
           position: absolute;
           border-radius: 50%;
-          filter: blur(68px);
+          mask-image: radial-gradient(ellipse, black, transparent 72%);
           pointer-events: none;
           will-change: transform, opacity;
         }
@@ -559,8 +553,7 @@ export function AssetPage() {
           padding: 34px 30px 32px;
           border-radius: 22px;
           background: rgba(255, 253, 249, 0.72);
-          backdrop-filter: blur(18px);
-          -webkit-backdrop-filter: blur(18px);
+
           border: 1px solid rgba(255, 255, 255, 0.88);
           box-shadow:
             0 20px 56px rgba(24, 46, 35, 0.09),
@@ -604,19 +597,22 @@ export function AssetPage() {
         }
         .reveal-drop-stage {
           position: absolute;
-          left: 50%;
-          top: 50%;
-          transform: translate(-50%, -50%);
+          inset: 0;
+          --source: 6vh;
+          --water: 82vh;
+          /* 香滴底端到 SVG 顶部的距离为 (707 - 224) × 136 / 416。 */
+          --tip: 158px;
+          --fall: max(0px, calc(var(--water) - var(--source) - var(--tip)));
           z-index: 3;
-          width: 240px;
-          height: 320px;
           pointer-events: none;
+        }
+        @supports (height: 100dvh) {
+          .reveal-drop-stage { --source: 6dvh; --water: 82dvh; }
         }
         .reveal-logo-svg {
           position: absolute;
-          left: 50%;
-          top: 10px;
-          transform: translateX(-50%);
+          left: calc(50% - 68px);
+          top: var(--source);
           width: 136px;
           height: 168px;
           overflow: visible;
@@ -624,38 +620,39 @@ export function AssetPage() {
         .reveal-logo-arcs {
           transform-origin: 512px 390px;
           opacity: 0;
-          animation: logoArcsFlow 1020ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+          animation: logoArcsFlow 1260ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
           will-change: transform, opacity;
         }
         .reveal-droplet {
-          transform-origin: 512px 520px;
+          transform-origin: 50% var(--tip);
           opacity: 0;
-          animation: logoTeardropDrip 1140ms cubic-bezier(0.42, 0.04, 0.68, 0.24) 160ms forwards;
+          animation: logoTeardropDrip 1400ms ease-in-out 120ms forwards;
           will-change: transform, opacity;
         }
         .reveal-impact-ring {
           position: absolute;
           left: 50%;
-          top: 236px;
+          top: var(--water);
           width: 92px;
           height: 30px;
           border-radius: 50%;
           border: 1.5px solid rgba(31, 68, 50, 0.44);
           opacity: 0;
-          animation: impactRipple 560ms cubic-bezier(0.22, 1, 0.36, 1) 1140ms forwards;
+          /* 与滴落动画 85% 的触水帧同步：120 + 1400 × .85 = 1310ms。 */
+          animation: impactRipple 1240ms ease-out 1310ms forwards;
           will-change: transform, opacity;
         }
         .reveal-impact-ring--mid {
           width: 124px;
           height: 40px;
           border-color: rgba(181, 146, 76, 0.36);
-          animation-delay: 1220ms;
+          animation-delay: 1470ms;
         }
         .reveal-impact-ring--outer {
           width: 160px;
           height: 52px;
           border-color: rgba(31, 68, 50, 0.22);
-          animation-delay: 1300ms;
+          animation-delay: 1630ms;
         }
         .reveal-cta-pill {
           position: fixed;
@@ -695,21 +692,15 @@ export function AssetPage() {
           border: 1px solid rgba(168, 133, 66, 0.55);
           animation: ctaHaloPulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
         }
-        .reveal-stagger-1 { animation: scentNoteReveal 520ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both; }
-        .reveal-stagger-2 { animation: scentNoteReveal 520ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both; }
-        .reveal-stagger-3 { animation: scentNoteReveal 520ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both; }
-        .reveal-stagger-4 { animation: scentNoteReveal 560ms cubic-bezier(0.22, 1, 0.36, 1) 340ms both; }
+        @media (prefers-reduced-motion: reduce) {
+          .reveal-stage-overlay *, .reveal-stage-overlay *::after,
+          .v4-asset [class*="reveal-stagger-"] { animation: none !important; }
+        }
+        .reveal-stagger-1 { animation: scentNoteReveal 780ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both; }
+        .reveal-stagger-2 { animation: scentNoteReveal 780ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both; }
+        .reveal-stagger-3 { animation: scentNoteReveal 780ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both; }
+        .reveal-stagger-4 { animation: scentNoteReveal 820ms cubic-bezier(0.22, 1, 0.36, 1) 340ms both; }
       `}</style>
-
-      {/* SVG 透明水波滤镜（仅供点击后文字水波晕开使用） */}
-      <svg width="0" height="0" style={{ position: 'absolute', pointerEvents: 'none' }} aria-hidden="true">
-        <defs>
-          <filter id="water-ripple-filter" x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.022 0.042" numOctaves="2" seed="7" result="noise" />
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        </defs>
-      </svg>
 
       {/* 新生成作品专属 / 重温滴香仪式：动态氛围磨砂手笺 → 水波纹晕开 → 晶莹凝滴坠落三圈微澜 → 定格展开 */}
       {revealStage !== 'done' && (
@@ -719,6 +710,9 @@ export function AssetPage() {
           role="dialog"
           aria-label="轻点文字，滴落这支香"
           onClick={handleRevealClick}
+          onTransitionEnd={event => {
+            if (event.target === event.currentTarget && event.propertyName === 'opacity' && revealStage === 'settling') setRevealStage('done');
+          }}
         >
           {/* 两团随香型主题色缓慢呼吸流动的径向柔雾光晕 */}
           <span className="reveal-bg-orb reveal-bg-orb--a" style={{ background: revealTheme.orb1 }} aria-hidden="true" />
@@ -804,13 +798,14 @@ export function AssetPage() {
           {/* 原封不动照搬官方 SUNSHINE Logo：两侧花瓣弧柔和隐去，中央香滴顺势向下滴落激起三圈微澜 */}
           {(revealStage === 'pouring' || revealStage === 'settling') && (
             <div className="reveal-drop-stage" aria-hidden="true">
-              <svg className="reveal-logo-svg" viewBox="304 224 416 513" fill="#1F4432">
+              <svg className="reveal-logo-svg" viewBox="304 224 416 513" fill={revealTheme.ringColor}>
                 <g className="reveal-logo-arcs">
                   <path d="M 492 256 A 142 134 0 0 0 444 518 L 451 514 A 135 126 0 0 1 499 256 Z" />
                   <path d="M 532 256 A 142 134 0 0 1 580 518 L 573 514 A 135 126 0 0 0 525 256 Z" />
                 </g>
+              </svg>
+              <svg className="reveal-logo-svg reveal-droplet" viewBox="304 224 416 513" fill={revealTheme.ringColor}>
                 <path
-                  className="reveal-droplet"
                   fillRule="evenodd"
                   d="M 509 264 Q 512 257 515 264
                      C 523 302 541 456 566 619
@@ -830,9 +825,11 @@ export function AssetPage() {
                      C 520 439 520 434 520 430 Z"
                 />
               </svg>
-              <span className="reveal-impact-ring" style={{ borderColor: revealTheme.ringColor }} />
-              <span className="reveal-impact-ring reveal-impact-ring--mid" />
-              <span className="reveal-impact-ring reveal-impact-ring--outer" />
+              <span className="reveal-impact-ring"
+                onAnimationEnd={() => setRevealStage(stage => stage === 'pouring' ? 'settling' : stage)}
+                style={{ borderColor: revealTheme.ringColor }} />
+              <span className="reveal-impact-ring reveal-impact-ring--mid" style={{ borderColor: revealTheme.ringColor + "b0" }} />
+              <span className="reveal-impact-ring reveal-impact-ring--outer" style={{ borderColor: revealTheme.ringColor + "80" }} />
             </div>
           )}
 
@@ -852,10 +849,10 @@ export function AssetPage() {
         </div>
       )}
 
-      <div className="v3-reveal v4-asset" style={{ opacity: revealStage === 'waiting' || revealStage === 'pouring' ? 0 : 1, transition: 'opacity 420ms ease' }}>
+      <div className="v3-reveal v4-asset" style={{ opacity: revealStage === 'waiting' || revealStage === 'pouring' ? 0 : 1, transition: showDetails ? 'opacity 940ms ease-in-out' : 'none' }}>
       {/* ── 左：已选定成品香卡片 + 柔和浮现调香师手记 + 首屏保存名片按钮 ── */}
       <div className="v4-asset__summary">
-        <section style={cardBackground(work)} className={`asset-cover v4-asset__cover ${justRevealed && revealStage === 'done' ? 'reveal-stagger-1' : ''}`}>
+        <section style={cardBackground(work)} className={`asset-cover v4-asset__cover ${showDetails ? 'reveal-stagger-1' : ''}`}>
           <img style={{opacity:.3,mixBlendMode:"luminosity"}} src={displayCover(work.cover)} alt="" />
           <div className="asset-cover__shade" />
           <span className="asset-cover__brand" aria-hidden="true">SUNSHINE<small>DIGITAL SCENT / PERSONAL EDITION</small></span>
@@ -869,12 +866,12 @@ export function AssetPage() {
         {isDemoWork && (
           <p className="v3-demo-stamp"><Sparkles size={12} aria-hidden="true" /> 演示生成 · 本机解读，不含执行级配方</p>
         )}
-        {work.tagline && <p className={`v4-asset__poem ${justRevealed && revealStage === 'done' ? 'reveal-stagger-2' : ''}`}>{work.tagline}</p>}
+        {work.tagline && <p className={`v4-asset__poem ${showDetails ? 'reveal-stagger-2' : ''}`}>{work.tagline}</p>}
 
         {/* 选定香后柔和浮现的唯一一段真人调香师手记（无机械分栏与英文代码） */}
         {perfumerNote && (
           <div
-            className={justRevealed && revealStage === 'done' ? 'reveal-stagger-2' : 'scent-note-reveal'}
+            className={showDetails ? 'reveal-stagger-2' : 'scent-note-reveal'}
             style={{
               marginTop: 12,
               marginBottom: 14,
@@ -896,7 +893,7 @@ export function AssetPage() {
         <button
           type="button"
           onClick={handleDownloadCard}
-          className={justRevealed && revealStage === 'done' ? 'reveal-stagger-3' : 'scent-note-reveal'}
+          className={showDetails ? 'reveal-stagger-3' : 'scent-note-reveal'}
           style={{
             width: '100%',
             padding: '12px 16px',
@@ -921,11 +918,11 @@ export function AssetPage() {
         </button>
 
         {keywords.length > 0 && (
-          <ul className={`v4-asset__keys ${justRevealed && revealStage === 'done' ? 'reveal-stagger-4' : ''}`} aria-label="这支香最突出的感觉">
+          <ul className={`v4-asset__keys ${showDetails ? 'reveal-stagger-4' : ''}`} aria-label="这支香最突出的感觉">
             {keywords.map((k) => <li key={k}>{k}</li>)}
           </ul>
         )}
-        <div className={`v4-asset__actions ${justRevealed && revealStage === 'done' ? 'reveal-stagger-4' : ''}`}>
+        <div className={`v4-asset__actions ${showDetails ? 'reveal-stagger-4' : ''}`}>
           <button
             type="button"
             className="app-btn app-btn--ghost"
