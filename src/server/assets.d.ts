@@ -8,6 +8,7 @@ export interface FormulaAsset {
     /** 名字的归一化形式，用于查重。 */
     nameKey: string;
     /** 感觉简介，由画像生成，不可编辑。 */
+    cardTone?: string;
     tagline: string;
     /** 更长的一段描述，展示在详情页。 */
     description: string;
@@ -56,6 +57,7 @@ export interface CreateAssetInput {
     certificateId: string;
     fingerprint: string;
     nameCandidates: string[];
+    cardTone?: string;
     tagline: string;
     description: string;
     feelingProfile: FormulaAsset["feelingProfile"];

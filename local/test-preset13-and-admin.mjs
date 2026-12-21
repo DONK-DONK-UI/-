@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
 const BASE = 'http://127.0.0.1:3399';
@@ -70,7 +71,7 @@ const customerStr = JSON.stringify(a);
 const leaked = /(MAT-DY-|MAT-NVT-|MAT-WY-|unit_price_cny|weight_g|total_drops)/.test(customerStr);
 console.log('顾客端泄露检测 (应为 false):', leaked);
 
-const db = new DatabaseSync('D:\\sunshine-perfumer\\app\\local\\data\\sunshine.sqlite', { readOnly: true });
+const db = new DatabaseSync(fileURLToPath(new URL('./data/sunshine.sqlite', import.meta.url)), { readOnly: true });
 const certRow = db.prepare("SELECT value FROM records WHERE namespace='certificates' AND id=?").get(a.certificateId);
 const certObj = certRow ? JSON.parse(certRow.value) : null;
 db.close();

@@ -1,11 +1,11 @@
 // 本地开发用：往本地库里种一个可登录的账号（绕过邮件验证码）
 //
-// 用法（在 E:\AI调香 下）：
+// 用法（在 项目根目录 下）：
 //   node local\seed-user.mjs
 //   node local\seed-user.mjs --email demo@qq.com --password Demo-123456 --username demo
 //
 // 说明：
-//   · 只写 E:\AI调香\local\data\sunshine.sqlite（本地库），不会碰线上
+//   · 只写 项目根目录\local\data\sunshine.sqlite（本地库），不会碰线上
 //   · 密码用与线上完全相同的算法（scrypt + 16 字节随机 salt，base64url 编码）
 //   · 重复执行会覆盖同邮箱的账号（便于重置密码）
 import crypto from 'node:crypto';

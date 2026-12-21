@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
 const BASE = 'http://127.0.0.1:3399';
@@ -74,7 +75,7 @@ for (const sc of SCENARIOS) {
   });
   const a = (await assetRes.json()).asset;
 
-  const db = new DatabaseSync('D:\\sunshine-perfumer\\app\\local\\data\\sunshine.sqlite', { readOnly: true });
+  const db = new DatabaseSync(fileURLToPath(new URL('./data/sunshine.sqlite', import.meta.url)), { readOnly: true });
   const certRow = db.prepare("SELECT value FROM records WHERE namespace='certificates' AND id=?").get(a.certificateId);
   const presetMatch = certRow ? JSON.parse(certRow.value)?.sealed?.preset_match : null;
   db.close();

@@ -1,8 +1,9 @@
+import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 
 const BASE = 'http://127.0.0.1:3399';
-const TRACE_FILE = 'D:\\sunshine-perfumer\\app\\local\\data\\deai-trace.jsonl';
+const TRACE_FILE = new URL('./data/deai-trace.jsonl', import.meta.url);
 
 // 等待 3399 就绪
 for (let i = 0; i < 15; i += 1) {
@@ -67,7 +68,7 @@ const assetRes = await fetch(`${BASE}/api/app/assets/${encodeURIComponent(assetI
 });
 const a = (await assetRes.json()).asset;
 
-const db = new DatabaseSync('D:\\sunshine-perfumer\\app\\local\\data\\sunshine.sqlite', { readOnly: true });
+const db = new DatabaseSync(fileURLToPath(new URL('./data/sunshine.sqlite', import.meta.url)), { readOnly: true });
 const certRow = db.prepare("SELECT value FROM records WHERE namespace='certificates' AND id=?").get(a.certificateId);
 const presetMatch = certRow ? JSON.parse(certRow.value)?.sealed?.preset_match : null;
 db.close();

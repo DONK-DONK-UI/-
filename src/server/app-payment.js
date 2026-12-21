@@ -196,6 +196,8 @@ export function buildPaymentForm(order) {
    每 2 分钟扫一遍 5 分钟前仍待付款的订单，用「统一收单交易查询」确认结果，
    避免订单永远卡在待付款（钱收了却没有交付）。 */
 let reconciling = false;
+// Keep the remaining IDs across ticks so older orders cannot be starved by new ones.
+let reconciliationQueue = [];
 async function reconcilePendingPayments() {
     if (reconciling)
         return;
@@ -208,15 +210,24 @@ async function reconcilePendingPayments() {
     try {
         const { listOrders } = await import('./orders.js');
         const now = Date.now();
-        const targets = listOrders()
+        const pending = listOrders()
             .filter((order) => order.status === 'PENDING' && !order.paymentResolution
-            && now - Date.parse(order.createdAt) > 5 * 60 * 1000)
-            .slice(0, 20);
-        for (const order of targets) {
+            && now - Date.parse(order.createdAt) > 5 * 60 * 1000);
+        const eligible = new Map(pending.map(order => [order.id, order]));
+        if (!reconciliationQueue.length)
+            reconciliationQueue = [...eligible.keys()];
+        for (const id of reconciliationQueue.splice(0, 20)) {
+            const order = eligible.get(id);
+            if (!order)
+                continue;
             try {
                 const response = await sdk.exec('alipay.trade.query', { bizContent: { out_trade_no: tradeNoOf(order) } }, { validateSign: true });
-                if (String(response?.code ?? '') !== '10000')
+                if (String(response?.code ?? '') !== '10000') {
+                    if (response?.subCode !== 'ACQ.TRADE_NOT_EXIST') {
+                        console.warn('[pay] 对账未取得有效结果', String(response?.code ?? ''), String(response?.subCode ?? ''));
+                    }
                     continue;
+                }
                 const tradeStatus = String(response?.tradeStatus ?? '');
                 if (tradeStatus === 'TRADE_SUCCESS' || tradeStatus === 'TRADE_FINISHED') {
                     if (toCents(response.totalAmount) !== order.amountCents) {
@@ -344,8 +355,11 @@ export function registerAppPaymentRoutes(app) {
             const r = result;
             const code = String(r.code ?? "");
             if (code !== "10000") {
-                // 交易不存在是正常情况（用户还没付），不要当错误
-                return res.json({ order: orderView(order), paid: false, tradeStatus: String(r.subMsg ?? "") });
+                if (r.subCode === 'ACQ.TRADE_NOT_EXIST') {
+                    return res.json({ order: orderView(order), paid: false, tradeStatus: 'TRADE_NOT_EXIST' });
+                }
+                console.warn('[pay] 查单未取得有效结果', code, String(r.subCode ?? ''));
+                return res.status(502).json({ code: 'PAYMENT_QUERY_UNKNOWN', error: '暂时无法确认支付结果，请勿重复付款' });
             }
             const tradeStatus = String(r.tradeStatus ?? "");
             if (tradeStatus === "TRADE_SUCCESS" || tradeStatus === "TRADE_FINISHED") {

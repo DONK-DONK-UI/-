@@ -4,6 +4,7 @@
  * 视觉规范：米白宣纸浅底（#F4F0E6）+ 顶部居中 SUNSHINE 滴管徽标 + 中间圆角横版深色质感卡（随香调动态配色）+ 衬线主引文与手记。
  */
 export interface ShareCardPayload {
+  cardTone?: string;
   name: string;
   certificateId?: string;
   presetId?: string;
@@ -86,32 +87,32 @@ export interface CardThemePalette {
   accent: string;
 }
 
-export function resolveCardTheme(payload: Pick<ShareCardPayload, 'themeKey' | 'themeColor' | 'scentFamily'> & { name?: string }): CardThemePalette {
-  const primaryHint = `${payload.themeKey ?? ''} ${payload.scentFamily ?? ''}`.toLowerCase();
-  const matchPalette = (hint: string): CardThemePalette | null => {
-    if (/(水生|海盐|海洋|清冷|ocean|aquatic|marine)/.test(hint)) {
-      return { start: '#102336', end: '#1B3954', accent: 'rgba(202, 226, 248, 0.25)' };
-    }
-    if (/(木质|雪松|檀香|沉香|乌木|wood|cedar|sandal|obsidian)/.test(hint)) {
-      return { start: '#261C16', end: '#3B2B22', accent: 'rgba(235, 206, 174, 0.24)' };
-    }
-    if (/(花香|花果|玫瑰|栀子|茉莉|小苍兰|floral|rose|jasmine|pink)/.test(hint)) {
-      return { start: '#331520', end: '#4C1F30', accent: 'rgba(244, 205, 217, 0.24)' };
-    }
-    if (/(柑橘|果香|白桃|甜调|琥珀|焚香|citrus|peach|fruit|amber|sweet)/.test(hint)) {
-      return { start: '#3B2412', end: '#59371B', accent: 'rgba(245, 214, 167, 0.25)' };
-    }
-    if (/(茶香|草本|绿调|白茶|禅茶|绿茶|tea|herbal|green|jade|twilight)/.test(hint)) {
-      return { start: '#0F291E', end: '#1A3F2E', accent: 'rgba(218, 232, 219, 0.24)' };
-    }
-    return null;
-  };
-  const matched = matchPalette(primaryHint) ?? matchPalette(String(payload.name ?? '').toLowerCase());
-  if (matched) return matched;
-  if (payload.themeColor && /^#[0-9a-fA-F]{6}$/.test(payload.themeColor)) {
-    return { start: payload.themeColor, end: '#18241E', accent: 'rgba(255, 255, 255, 0.22)' };
-  }
-  return { start: '#0F291E', end: '#1A3F2E', accent: 'rgba(218, 232, 219, 0.24)' };
+const palettes = {
+  rose:   ['#af5674','#4e152f','#ffd5cd',/玫瑰|蔷薇|樱|桃花|花瓣|胭脂|红绒/],
+  ocean:  ['#308baa','#10345b','#afeefa',/海|潮|浪|盐|水|蓝|雨|湖|溪/],
+  tea:    ['#639074','#103f36','#d3edb4',/茶|林|叶|竹|青苔|草|绿/],
+  cedar:  ['#976248','#422a28','#f9c893',/雪松|木|岩|檀|松|树/],
+  amber:  ['#ba773a','#612e1c','#ffdfa6',/琥珀|蜜|夕|暮|焚香|暖|金/],
+  iris:   ['#8866ae','#392553','#e8cbff',/紫|薰衣|鸢尾|梦|丁香|藤/],
+  citrus: ['#d66839','#7a3126','#ffe29f',/橘|柑|橙|柠|果|桃|朝阳/],
+  ink:    ['#505783','#181a38','#ccdcff',/夜|星|月|深|墨|暗/],
+  linen:  ['#99867d','#484350','#f9eadb',/皂|雪|白|棉|绒|麻|风/],
+} as const;
+
+export function resolveCardTheme(payload: Partial<Pick<ShareCardPayload,'name'|'cardTone'|'tagline'>>): CardThemePalette {
+  const keys = Object.keys(palettes) as (keyof typeof palettes)[];
+  const match = (text:string) => keys.find(k => palettes[k][3].test(text));
+  const name = payload.name || '';
+  const hash = Array.from(name).reduce((h,c) => (Math.imul(h,31)+c.codePointAt(0)!)>>>0,0);
+  const key = keys.find(k => k === payload.cardTone) ?? match(name) ??
+    match(payload.tagline || '') ?? keys[hash % keys.length];
+  const [start,end,accent] = palettes[key];
+  return {start,end,accent};
+}
+
+export function cardBackground(card:Partial<Pick<ShareCardPayload,'name'|'cardTone'|'tagline'>>) {
+  const {start,end,accent} = resolveCardTheme(card);
+  return {background: 'radial-gradient(ellipse at 82% 13%, '+accent+'83, transparent 47%), linear-gradient(145deg,'+start+','+end+' 87%)'};
 }
 
 function drawDropperLogo(ctx: CanvasRenderingContext2D, centerX: number, topY: number, height: number, color: string) {
@@ -188,11 +189,12 @@ export function renderScentShareCardDataUrl(payload: ShareCardPayload): string {
   const W = 750;
   const H = 1040;
   const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
+  canvas.width = W * 2;
+  canvas.height = H * 2;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('CANVAS_UNAVAILABLE');
 
+  ctx.scale(2, 2);
   // 1. 宣纸米黄纵向渐变底（#EFE8DA -> #EBE2D0 -> #E3D8C3）+ 纤维颗粒与暖棕暗角
   const paperGrad = ctx.createLinearGradient(0, 0, 0, H);
   paperGrad.addColorStop(0, '#EFE8DA');
@@ -213,11 +215,11 @@ export function renderScentShareCardDataUrl(payload: ShareCardPayload): string {
 
   ctx.fillStyle = '#524E46';
   ctx.font = '400 15px "Songti SC", "Noto Serif SC", "SimSun", serif';
-  ctx.fillText('作 品 档 案', W / 2, 140);
+  ctx.fillText('作 品 档 案    /    PERSONAL SCENT ARCHIVE', W / 2, 147);
 
   ctx.fillStyle = '#8B8579';
   ctx.font = '500 11px "PingFang SC", "Microsoft YaHei", sans-serif';
-  ctx.fillText('作品档案 · PERSONAL SCENT ARCHIVE', W / 2, 166);
+
   ctx.restore();
 
   // 3. 中间带投影的圆角横版深色质感卡（随香调动态配色）
@@ -245,21 +247,22 @@ export function renderScentShareCardDataUrl(payload: ShareCardPayload): string {
   roundRect(ctx, cardX, cardY, cardW, cardH, 14);
   ctx.clip();
 
-  const arcCx = cardX + cardW * 0.50;
-  const arcCy = cardY + cardH * 0.56;
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-  ctx.lineWidth = 1;
-  [112, 168].forEach((r, idx) => {
+  const cx = cardX + cardW * .78, cy = cardY + cardH * .38;
+  const light = ctx.createRadialGradient(cx,cy,0,cx,cy,252);
+  light.addColorStop(0,theme.accent+'88');
+  light.addColorStop(1,theme.accent+'00');
+  ctx.fillStyle = light;
+  ctx.fillRect(cardX,cardY,cardW,cardH);
+  ctx.strokeStyle = theme.accent+'58';
+  ctx.lineWidth = .9;
+  for (let i=0;i<27;i++) {
     ctx.beginPath();
-    if (idx === 1) ctx.setLineDash([3, 6]);
-    else ctx.setLineDash([]);
-    ctx.ellipse(arcCx, arcCy, r * 1.12, r * 0.96, -0.18, 0, Math.PI * 2);
+    ctx.ellipse(cx,cy,56+i*4,94+i*3,.04*i,0,2*Math.PI);
     ctx.stroke();
-  });
-  ctx.setLineDash([]);
+  }
 
   // 卡片内细框
-  ctx.strokeStyle = theme.accent;
+  ctx.strokeStyle = theme.accent+'72';
   ctx.lineWidth = 1;
   roundRect(ctx, cardX + 10, cardY + 10, cardW - 20, cardH - 20, 9);
   ctx.stroke();
@@ -276,7 +279,7 @@ export function renderScentShareCardDataUrl(payload: ShareCardPayload): string {
     ctx.textAlign = 'right';
     ctx.fillStyle = 'rgba(255, 255, 255, 0.50)';
     ctx.font = '400 12px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText(payload.scentFamily, cardX + cardW - 28, cardY + 38);
+    ctx.fillText(payload.scentFamily, cardX + cardW - 28, cardY + 38, 235);
     ctx.restore();
   }
 
@@ -307,12 +310,12 @@ export function renderScentShareCardDataUrl(payload: ShareCardPayload): string {
   // 5. 正文手记
   y += 14;
   ctx.fillStyle = '#4B473F';
-  ctx.font = '400 18px "Songti SC", "PingFang SC", "Microsoft YaHei", serif';
-  const noteText = payload.empathyText.trim();
-  const noteLines = wrapLines(ctx, noteText, bodyW, 5);
+  ctx.font = '400 22px "Songti SC", "PingFang SC", "Microsoft YaHei", serif';
+  const noteText = payload.empathyText.trim() === mainQuote ? "" : payload.empathyText.trim();
+  const noteLines = wrapLines(ctx, noteText, bodyW, 4);
   noteLines.forEach((ln) => {
     ctx.fillText(ln, bodyX, y);
-    y += 33;
+    y += 35;
   });
 
   // 6. 带引号收尾句
@@ -320,12 +323,12 @@ export function renderScentShareCardDataUrl(payload: ShareCardPayload): string {
     payload.interpretation
     || (payload.quote && payload.quote !== mainQuote ? payload.quote : '')
     || (payload.notes?.top ? `前调 ${payload.notes.top}，留给安静下来的时候。` : '')
-    || '适合独处、阅读，或想要屋里安静下来的时候。'
+    || ''
   ).trim();
-  const closingText = closingRaw.startsWith('“') ? closingRaw : `“${closingRaw}”`;
+  const closingText = !closingRaw || [noteText,mainQuote].includes(closingRaw) ? "" : closingRaw.startsWith('“') ? closingRaw : `“${closingRaw}”`;
   y += 14;
   ctx.fillStyle = '#6D675C';
-  ctx.font = '400 16px "Songti SC", "PingFang SC", "Microsoft YaHei", serif';
+  ctx.font = '400 19px "Songti SC", "PingFang SC", "Microsoft YaHei", serif';
   const closingLines = wrapLines(ctx, closingText, bodyW, 2);
   closingLines.forEach((ln) => {
     ctx.fillText(ln, bodyX, y);
@@ -359,7 +362,7 @@ export function renderScentShareCardDataUrl(payload: ShareCardPayload): string {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#8B8579';
   ctx.font = '400 13px "Songti SC", "PingFang SC", sans-serif';
-  ctx.fillText(footerSign, W / 2, footLineY + 68);
+  ctx.fillText(footerSign, W / 2, footLineY + 68, bodyW);
   ctx.restore();
 
   return canvas.toDataURL('image/png');

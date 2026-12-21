@@ -19,11 +19,23 @@ import {
 import { AppShell, AppLoading } from '../components/AppShell';
 import { useAuth } from '../lib/auth';
 
+async function orderRequest(url:string, init:RequestInit = {}) {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(url,{...init,signal:controller.signal});
+    const body = await response.json();
+    return {ok:response.ok,json:async()=>body};
+  } catch { throw Error('网络超时或响应异常，请核对订单后重试'); }
+  finally { window.clearTimeout(timer); }
+}
+
 interface OrderView {
   id: string;
   orderNumber: string;
   kind: 'TOPUP' | 'FORMULA' | 'PERFUME';
-  status: 'PENDING' | 'CONFIRMED' | 'CANCELLED';
+  status: 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'EXPIRED';
+  paymentResolution?: string | null;
   statusLabel: string;
   amount: string;
   createdAt: string;
@@ -158,7 +170,7 @@ export function OrderPage() {
 
     const poll = async () => {
       try {
-        const r = await fetch(
+        const r = await orderRequest(
           `/api/app/orders/${encodeURIComponent(orderId)}`, { cache: 'no-store' });
         const d = await r.json();
         if (!r.ok) throw new Error(d.error || '订单读取失败');
@@ -175,6 +187,12 @@ export function OrderPage() {
         }
         lastStatus.current = o.status;
 
+        if (o.status !== 'PENDING' || o.paymentResolution) {
+          try { if (sessionStorage.getItem(WAIT_KEY) === orderId) sessionStorage.removeItem(WAIT_KEY); } catch {}
+          setWaitingForPay(false);
+          setPaying(false);
+          setError('');
+        }
         if (o.status === 'CONFIRMED') {
           await refresh();
           // 实物单要继续等发货，其余到此为止
@@ -186,7 +204,7 @@ export function OrderPage() {
           return;
         }
 
-        if (o.status === 'CANCELLED') {
+        if (o.status === 'CANCELLED' || o.status === 'EXPIRED' || o.paymentResolution) {
           if (timer.current) window.clearTimeout(timer.current);
           return;
         }
@@ -227,6 +245,7 @@ export function OrderPage() {
   const isWeChat = typeof navigator !== 'undefined' && /MicroMessenger/i.test(navigator.userAgent);
 
   const cancelWaitingAndRetry = () => {
+    if (!window.confirm('请先核对支付宝账单。确认未扣款后才能退出等待，订单仍然保留。')) return;
     try { sessionStorage.removeItem(WAIT_KEY); } catch { /* 忽略 */ }
     setWaitingForPay(false);
     setPayWait('idle');
@@ -239,14 +258,14 @@ export function OrderPage() {
    * 微信内置浏览器会拦截支付宝，阻止误触发避免卡死在等待状态。
    */
   const payWithAlipay = async () => {
-    if (!order) return;
+    if (!order || paying) return;
     if (isWeChat) {
       setError('微信内无法直接打开支付宝，请点右上角「···」选择「在默认浏览器打开」完成付款（或使用下方客服二维码）');
       return;
     }
     setPaying(true); setError('');
     try {
-      const r = await fetch(`/api/app/orders/${order.id}/pay`, { method: 'POST' });
+      const r = await orderRequest(`/api/app/orders/${order.id}/pay`, { method: 'POST' });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || '发起支付失败');
 
@@ -263,7 +282,9 @@ export function OrderPage() {
           throw new Error('支付目标校验失败，请勿继续付款');
         }
         try { sessionStorage.setItem(WAIT_KEY, order.id); } catch { /* storage unavailable */ }
-        window.location.href = target.toString();
+        setWaitingForPay(true);
+        setPayWait('waiting');
+        window.location.assign(rawUrl);
         return;
       }
 
@@ -309,6 +330,8 @@ export function OrderPage() {
       container.appendChild(form);
       document.body.appendChild(container);
       try { sessionStorage.setItem(WAIT_KEY, order.id); } catch { /* storage unavailable */ }
+      setWaitingForPay(true);
+      setPayWait('waiting');
       form.submit();
       /*
         提交后浏览器就跳去支付宝了，这一页不再执行。
@@ -336,10 +359,23 @@ export function OrderPage() {
     let pending: string | null = null;
     try { pending = sessionStorage.getItem(WAIT_KEY); } catch { /* 忽略 */ }
 
+    const resume = () => {
+      if (document.hidden) return;
+      try { if (sessionStorage.getItem(WAIT_KEY) !== orderId) return; } catch { return; }
+      setPaying(false);
+      setWaitingForPay(true);
+      setPollTick(v => v + 1);
+    };
+    window.addEventListener('pageshow',resume);
+    document.addEventListener('visibilitychange',resume);
     if (pending === orderId) {
       setWaitingForPay(true);
       setPayWait('waiting');
     }
+    return () => {
+      window.removeEventListener('pageshow',resume);
+      document.removeEventListener('visibilitychange',resume);
+    };
   }, [orderId]);
 
   /**
@@ -362,10 +398,11 @@ export function OrderPage() {
   useEffect(() => {
     if (!orderId || !waitingForPay) return;
     let alive = true;
-    fetch(`/api/app/orders/${encodeURIComponent(orderId)}/pay-query`, { method: 'POST' })
-      .then((r) => r.json())
+    orderRequest(`/api/app/orders/${encodeURIComponent(orderId)}/pay-query`, { method: 'POST' })
+      .then((r) => { if (!r.ok) throw Error(); return r.json(); })
       .then((d) => {
         if (!alive) return;
+        setError('');
         if (d.order) {
           const o = d.order as OrderView;
           setOrder(o);
@@ -377,13 +414,13 @@ export function OrderPage() {
         }
         void refresh();
       })
-      .catch(() => { /* 失败也没关系，轮询会兜住 */ });
+      .catch(() => { if (alive) setError('暂时无法确认支付结果，请勿重复付款。可核对账单后重新查询。'); });
     return () => { alive = false; };
   }, [orderId, waitingForPay, refresh, pollTick]);
 
   /** 支付通道状态。 */
   useEffect(() => {
-    fetch('/api/app/pay/status', { cache: 'no-store' })
+    orderRequest('/api/app/pay/status', { cache: 'no-store' })
       .then((r) => r.json())
       .then((d) => setPayStatus(d as PayStatus))
       .catch(() => setPayStatus({ available: false, reason: '读取失败' }));
@@ -448,7 +485,7 @@ export function OrderPage() {
 
   if (!order) return <AppShell title="订单" back><AppLoading label="读取订单" /></AppShell>;
 
-  const pending = order.status === 'PENDING';
+  const pending = order.status === 'PENDING' && !order.paymentResolution;
   const done = order.status === 'CONFIRMED';
   const cancelled = order.status === 'CANCELLED';
   const isPerfume = order.kind === 'PERFUME';
@@ -524,7 +561,7 @@ export function OrderPage() {
                   className="app-btn app-btn--ghost app-btn--block"
                   onClick={cancelWaitingAndRetry}
                 >
-                  取消等待，重新支付
+                  确认未扣款，退出等待
                 </button>
                 <button
                   type="button"
@@ -727,8 +764,11 @@ export function OrderPage() {
             type="button"
             className="app-btn app-btn--ghost app-btn--block"
             onClick={async () => {
-              await fetch(`/api/app/orders/${order.id}/cancel`, { method: 'POST' });
-              navigate('/app/me');
+              try {
+                const result = await orderRequest(`/api/app/orders/${order.id}/cancel`, { method: 'POST' });
+                if (!result.ok) throw Error();
+                navigate('/app/me');
+              } catch { setError('未能确认取消结果，请刷新订单。'); }
             }}
           >
             取消订单

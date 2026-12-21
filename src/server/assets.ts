@@ -40,6 +40,7 @@ export interface FormulaAsset {
   /** 名字的归一化形式，用于查重。 */
   nameKey: string;
   /** 感觉简介，由画像生成，不可编辑。 */
+  cardTone?: string;
   tagline: string;
   /** 更长的一段描述，展示在详情页。 */
   description: string;
@@ -97,6 +98,7 @@ function normalize(value: unknown): FormulaAsset | null {
     id,
     name,
     nameKey: clean(raw.nameKey, 80) || nameKeyOf(name),
+    cardTone: clean(raw.cardTone, 16) || undefined,
     tagline: clean(raw.tagline, 200),
     description: clean(raw.description, 800),
     certificateId: clean(raw.certificateId, 80),
@@ -158,6 +160,7 @@ export interface CreateAssetInput {
   certificateId: string;
   fingerprint: string;
   nameCandidates: string[];
+  cardTone?: string;
   tagline: string;
   description: string;
   feelingProfile: FormulaAsset["feelingProfile"];
@@ -176,6 +179,7 @@ export function createAsset(input: CreateAssetInput): FormulaAsset {
     id: `fa_${crypto.randomUUID().replace(/-/g, "")}`,
     name,
     nameKey,
+    cardTone: input.cardTone,
     tagline: clean(input.tagline, 200),
     description: clean(input.description, 800),
     certificateId: input.certificateId,

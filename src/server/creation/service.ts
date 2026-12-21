@@ -2,6 +2,8 @@ import { runPipeline } from '../pipeline-bridge.js';
 import { splitCertificate } from '../engine.js';
 import { saveCertificate } from '../certificate-store.js';
 import { createOrder, FORMULA_PRICE_CENTS, orderView } from '../orders.js';
+import { chooseTone } from '../card-tone.js';
+import { isCreator } from '../team.js';
 import { fulfilOrder } from '../fulfil.js';
 import { generateIdentity } from '../naming.js';
 import { buildInterpretation } from '../interpretation.js';
@@ -104,11 +106,14 @@ export async function processCreation(job: CreationJob): Promise<void> {
       ...empathyCtx,
     }),
   ]);
+  const cardTone = await chooseTone(identity.nameCandidates[0], identity.tagline, identity.description);
   transaction(() => {
     updateClaim(job, { status: 'SAVING', formulaAssessment: cert.formulaAssessment });
     const stored = saveCertificate({ ...cert, inputSources: input.inputSources ?? [], sourceManifest: input.sourceManifest ?? [],
       dimensionEvidence: evidence }, split.sealed, generationTrace as Record<string, unknown>, split.executionAudit);
-    const order = createOrder({ kind: 'FORMULA', userId: job.userId, amountCents: FORMULA_PRICE_CENTS,
+    const teamCreation = isCreator(job.userId);
+    const order = createOrder({ kind: 'FORMULA', userId: job.userId, teamCreation,
+      cardTone, amountCents: teamCreation ? 0 : FORMULA_PRICE_CENTS,
       idempotencyKey: job.idempotencyKey, inputDigest: job.inputDigest, creationJobId: job.id,
       feelingProfile: profile, sourceText: text.slice(0,1200), sourceType: input.images?.length ? 'IMAGE' : 'TEXT',
       certificateId: stored.certificateId, formulaFingerprint: cert.formulaFingerprint, identityStatus: 'READY',
@@ -116,8 +121,9 @@ export async function processCreation(job: CreationJob): Promise<void> {
       cover: PRESET_COVERS[0], interpretation });
     // 仅限本地开发测试免付款直出（生产环境 NODE_ENV=production 永远不生效）
     let finalOrder = order;
-    if (process.env.NODE_ENV !== 'production' && process.env.SUNSHINE_LOCAL_AUTO_FULFIL === 'true') {
-      const fulfilled = fulfilOrder(order.id, 'admin');
+    if (teamCreation || (process.env.NODE_ENV !== 'production' && process.env.SUNSHINE_LOCAL_AUTO_FULFIL === 'true')) {
+      const fulfilled = fulfilOrder(order.id, teamCreation ? 'team' : 'admin');
+      if (teamCreation && (!fulfilled.ok || !fulfilled.assetId)) throw new Error('TEAM_DELIVERY_FAILED');
       if (fulfilled.ok && fulfilled.order) {
         finalOrder = fulfilled.order;
       }

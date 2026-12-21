@@ -18,7 +18,7 @@ import {
   ShoppingBag, Sparkles, User, Wallet, X,
 } from 'lucide-react';
 import {
-  downloadScentShareCard,
+  cardBackground, downloadScentShareCard,
   renderScentShareCardDataUrl,
   type ShareCardPayload,
 } from '../lib/share-card';
@@ -36,6 +36,7 @@ interface CustomerViewData {
   sourceText?: string | null;
   name?: string | null;
   scentFamily?: string | null;
+  cardTone?: string;
   themeColor?: string | null;
   tagline?: string | null;
   quote?: string | null;
@@ -239,6 +240,7 @@ export function AppAdminPage() {
       name: cv?.name || o.nameCandidates?.[0] || '专属定制香',
       certificateId: o.certificateId || undefined,
       scentFamily: cv?.scentFamily || undefined,
+      cardTone: cv?.cardTone,
       themeColor: cv?.themeColor || undefined,
       tagline: cv?.tagline || o.tagline || undefined,
       quote: cv?.quote || (o.sourceText ? o.sourceText.slice(0, 42) : undefined),
@@ -502,6 +504,7 @@ export function AppAdminPage() {
       </header>
 
       <div className="adm-body">
+        <TeamCreators />
         {/* 快捷入口：问卷 + 作品下料单速查 */}
         <div className="adm-quick" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <Link to="/admin/survey" className="adm-survey-link">
@@ -796,6 +799,7 @@ export function AppAdminPage() {
 
                 {/* 用户 */}
                 <p className="adm-order__user">
+                  {o.kind === 'FORMULA' && <span style={{...cardBackground(buildOrderSharePayload(o)),display:'inline-block',width:32,height:18,borderRadius:5,verticalAlign:'middle',marginRight:8}} />}
                   {o.username} <small>{o.uid}</small>
                 </p>
 
@@ -871,7 +875,7 @@ export function AppAdminPage() {
                                     marginLeft: 8,
                                     padding: '1px 7px',
                                     borderRadius: 99,
-                                    background: cv.themeColor || '#1F4432',
+                                    ...cardBackground(buildOrderSharePayload(o)),
                                     color: '#FAF7F0',
                                     fontSize: 11,
                                   }}
@@ -1289,4 +1293,40 @@ function FormulaBatchPanel({
       )}
     </div>
   );
+}
+
+function TeamCreators() {
+  const [uid,setUid] = useState('');
+  const [members,setMembers] = useState<{uid:string;username:string}[]>([]);
+  const [busy,setBusy] = useState(false);
+  const [message,setMessage] = useState('');
+  const url='/api/admin/team-creators';
+  async function update(target?:string, enabled=false) {
+    if (target && !window.confirm((enabled ? '开通' : '撤销') + target + ' 的数字创作免付资格？')) return;
+    setBusy(true);
+    setMessage('');
+    try {
+      if (target) {
+        const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:target,enabled})});
+        if (!r.ok) throw Error((await r.json()).error || '保存失败');
+        setUid('');
+      }
+      const r=await fetch(url,{cache:'no-store'});
+      if (!r.ok) throw Error('读取名单失败，请重新登录');
+      setMembers((await r.json()).members);
+    } catch (e) { setMessage(e instanceof Error ? e.message : '网络异常，请刷新名单'); }
+    finally { setBusy(false); }
+  }
+  useEffect(()=>{void update()},[]);
+  return <details style={{marginBottom:16,padding:16,background:'#fff',borderRadius:14}}>
+    <summary style={{cursor:'pointer'}}>团队创作免付 · {members.length} 人</summary>
+    <p>仅本人新生成的数字作品免费，持续生效直至撤销。充值、市集和实物照常收费。</p>
+    <form style={{display:'flex',gap:8,flexWrap:'wrap'}} onSubmit={e=>{e.preventDefault();void update(uid.trim().toUpperCase(),true)}}>
+      <input aria-label="团队成员 UID" placeholder="SP-XXXXXX" required pattern="[sS][pP]-[a-zA-Z0-9]{6}" value={uid} onChange={e=>setUid(e.target.value)} />
+      <button disabled={busy} className="adm-btn adm-btn--primary">开通免付</button>
+      <button type="button" disabled={busy} className="adm-btn" onClick={()=>void update()}>刷新</button>
+    </form>
+    {message && <p role="alert">{message}</p>}
+    {members.map(m=><p key={m.uid}>{m.username} · {m.uid} <button disabled={busy} className="adm-btn" onClick={()=>void update(m.uid)}>撤销</button></p>)}
+  </details>;
 }

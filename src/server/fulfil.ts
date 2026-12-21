@@ -153,6 +153,7 @@ export function fulfilOrder(orderId: string, confirmedBy: string, receipt?: Paym
     certificateId: order.certificateId ?? "",
     fingerprint: certificate.formulaFingerprint,
     nameCandidates: order.nameCandidates ?? ["无名配方"],
+    cardTone: order.cardTone,
     tagline: order.tagline ?? "",
     description: order.description ?? "",
     feelingProfile: order.feelingProfile ?? [],

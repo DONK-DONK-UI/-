@@ -76,6 +76,8 @@ export interface AppOrder {
     /** 生成身份的过程状态。 */
     identityStatus?: "PENDING" | "READY" | "FAILED";
     nameCandidates?: string[];
+    cardTone?: string;
+    teamCreation?: boolean;
     tagline?: string;
     description?: string;
     cover?: string;
@@ -144,6 +146,7 @@ export declare function orderView(order: AppOrder): {
     statusLabel: string;
     /** 前端据此分「待付款 / 已付款 / 待评价」。 */
     paymentStage: string;
+    teamCreation: boolean;
     amountCents: number;
     amount: string;
     createdAt: string;

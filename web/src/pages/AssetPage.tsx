@@ -36,7 +36,7 @@ import { useAuth } from '../lib/auth';
 import { displayCover } from '../lib/cover-style';
 import { glossOf, GROUP_GLOSS } from '../lib/feeling-glossary';
 import { findPresetByCertificateOrName } from '../lib/preset-scents';
-import { downloadScentShareCard } from '../lib/share-card';
+import { cardBackground, resolveCardTheme, downloadScentShareCard } from '../lib/share-card';
 import { EvidenceList, FeelingRadar, GroupBands } from '../components/v2/ScentReport';
 import {
   DIM_CN, ROLE_CN, highDims, knownCount, originOf,
@@ -59,6 +59,7 @@ interface Interpretation {
 }
 
 export interface Work {
+  cardTone?: string;
   id: string;
   name: string;
   tagline: string;
@@ -357,7 +358,9 @@ export function AssetPage() {
   const activeTab = TABS.find((t) => t.id === tab && t.show) ? tab : 'scent';
   const astroReading = astro.birthday ? buildReverseReading(astro.birthday, keywords.slice(0, 4), work.name) : null;
   const matchedPreset = findPresetByCertificateOrName(work.certificateId, work.name);
-  const revealTheme = getRevealTheme(matchedPreset?.scent_family, matchedPreset?.aura);
+  const palette = resolveCardTheme(work);
+  const revealTheme = {...getRevealTheme(matchedPreset?.scent_family, matchedPreset?.aura),
+    base:palette.end, orb1:palette.start, orb2:palette.accent+'66', ringColor:palette.accent};
   const perfumerNote = sanitizePerfumerNote(
     work.description || work.interpretation?.translation || matchedPreset?.story || '',
   );
@@ -378,6 +381,7 @@ export function AssetPage() {
           : work.interpretation?.source
       ) || undefined;
       downloadScentShareCard({
+        cardTone: work.cardTone,
         name: work.name,
         certificateId: work.certificateId,
         presetId: matchedPreset?.preset_id,
@@ -851,8 +855,8 @@ export function AssetPage() {
       <div className="v3-reveal v4-asset" style={{ opacity: revealStage === 'waiting' || revealStage === 'pouring' ? 0 : 1, transition: 'opacity 420ms ease' }}>
       {/* ── 左：已选定成品香卡片 + 柔和浮现调香师手记 + 首屏保存名片按钮 ── */}
       <div className="v4-asset__summary">
-        <section className={`asset-cover v4-asset__cover ${justRevealed && revealStage === 'done' ? 'reveal-stagger-1' : ''}`}>
-          <img src={displayCover(work.cover)} alt="" />
+        <section style={cardBackground(work)} className={`asset-cover v4-asset__cover ${justRevealed && revealStage === 'done' ? 'reveal-stagger-1' : ''}`}>
+          <img style={{opacity:.3,mixBlendMode:"luminosity"}} src={displayCover(work.cover)} alt="" />
           <div className="asset-cover__shade" />
           <span className="asset-cover__brand" aria-hidden="true">SUNSHINE<small>DIGITAL SCENT / PERSONAL EDITION</small></span>
           <div className="work-title">

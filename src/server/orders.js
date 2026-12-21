@@ -122,7 +122,7 @@ function normalize(value) {
         return null;
     if (!['TOPUP', 'FORMULA', 'PERFUME'].includes(String(raw.kind))
         || !['PENDING', 'CONFIRMED', 'CANCELLED', 'EXPIRED'].includes(String(raw.status))
-        || !clean(raw.orderNumber, 40) || !Number.isSafeInteger(raw.amountCents) || Number(raw.amountCents) <= 0)
+        || !clean(raw.orderNumber, 40) || !Number.isSafeInteger(raw.amountCents) || (Number(raw.amountCents) <= 0 && !(raw.amountCents === 0 && raw.teamCreation === true && raw.kind === "FORMULA" && raw.creationJobId)))
         throw new Error('INVALID_LEGACY_ORDER');
     const kindRaw = String(raw.kind ?? "");
     const kind = kindRaw === "TOPUP" ? "TOPUP"
@@ -176,6 +176,8 @@ function normalize(value) {
             .includes(raw.identityStatus) ? raw.identityStatus : undefined,
         nameCandidates: Array.isArray(raw.nameCandidates)
             ? raw.nameCandidates.map((x) => String(x)).slice(0, 10) : undefined,
+        cardTone: clean(raw.cardTone, 16) || undefined,
+        teamCreation: raw.teamCreation === true,
         tagline: clean(raw.tagline, 200) || undefined,
         description: clean(raw.description, 800) || undefined,
         cover: clean(raw.cover, 200) || undefined,
@@ -194,7 +196,7 @@ function normalize(value) {
     };
 }
 export function createOrder(input) {
-    if (!Number.isSafeInteger(input.amountCents) || input.amountCents <= 0)
+    if (!Number.isSafeInteger(input.amountCents) || (input.amountCents <= 0 && !(input.amountCents === 0 && input.teamCreation && input.kind === "FORMULA" && input.creationJobId && !input.assetId)))
         throw new Error('INVALID_ORDER_AMOUNT');
     const ts = now();
     const order = {
@@ -270,12 +272,13 @@ export function orderView(order) {
     // 实物单付完款后还要走制作与发货，文案按阶段给
     const stage = order.kind === "PERFUME" ? (order.shippingStage ?? "AWAITING") : null;
     const statusLabel = order.paymentResolution === "MANUAL_REVIEW" ? "支付待人工处理"
-        : order.status === "PENDING" ? "待付款"
-            : order.status === "CANCELLED" ? "已取消"
-                : order.status === "EXPIRED" ? "已过期"
-                    : order.kind === "PERFUME"
-                        ? (SHIPPING_LABEL[stage] ?? "已付款")
-                        : (reviewed ? "已完成" : "已付款");
+        : order.teamCreation && order.status === "CONFIRMED" ? "团队免付"
+            : order.status === "PENDING" ? "待付款"
+                : order.status === "CANCELLED" ? "已取消"
+                    : order.status === "EXPIRED" ? "已过期"
+                        : order.kind === "PERFUME"
+                            ? (SHIPPING_LABEL[stage] ?? "已付款")
+                            : (reviewed ? "已完成" : "已付款");
     return {
         id: order.id,
         orderNumber: order.orderNumber,
@@ -285,6 +288,7 @@ export function orderView(order) {
         statusLabel,
         /** 前端据此分「待付款 / 已付款 / 待评价」。 */
         paymentStage,
+        teamCreation: Boolean(order.teamCreation),
         amountCents: order.amountCents,
         amount: (order.amountCents / 100).toFixed(2),
         createdAt: order.createdAt,

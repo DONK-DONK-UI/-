@@ -45,7 +45,9 @@ import {
 import { generateIdentity } from "./naming.js";
 import { buildInterpretation } from "./interpretation.js";
 import { attachUser, publicUser, requireUser } from "./auth.js";
-import { adjustBalance, adjustBalanceIfSufficient, findById } from "./users.js";
+import { chooseTone } from "./card-tone.js";
+import { creators, isCreator } from "./team.js";
+import { getByUid, adjustBalance, adjustBalanceIfSufficient, findById } from "./users.js";
 import { publicRecord, sealedRecord, saveCertificate } from "./certificate-store.js";
 import { PersistentMap } from "./storage.js";
 
@@ -424,8 +426,32 @@ export function registerAppRoutes(app: Express) {
   });
 
   /** 客户端配置：价格、充值档位、预设封面、客服二维码。 */
-  app.get("/api/app/config", (_req: Request, res: Response) => {
-    res.json({
+  app.post("/api/admin/card-tone", requireAdminLocal, async (req: Request, res: Response) => {
+    const name = String(req.body?.name ?? "").trim().slice(0,60);
+    if (!name || !req.is("application/json")) return res.status(400).json({error:"请填写作品名"});
+    if (!process.env.QWEN_API_KEY) return res.status(503).json({error:"尚未配置千问"});
+    const tone = await chooseTone(name,String(req.body.tagline ?? "").slice(0,120),String(req.body.description ?? "").slice(0,240));
+    if (!tone) return res.status(502).json({error:"千问暂不可用"});
+    return res.json({tone});
+  });
+  app.get("/api/admin/team-creators", requireAdminLocal, (_req: Request, res: Response) => {
+    res.set("Cache-Control", "no-store").json({members: Array.from(creators.entries()).map(([id,m]) =>
+      ({...m, username:findById(id)?.username ?? "已注销"}))});
+  });
+  app.post("/api/admin/team-creators", requireAdminLocal, (req: Request, res: Response) => {
+    if (!req.is("application/json") || typeof req.body?.enabled !== "boolean")
+      return res.status(400).json({error:"请指定授权操作"});
+    const uid = String(req.body.uid ?? "").trim().toUpperCase();
+    const user = /^SP-[A-Z0-9]{6}$/.test(uid) ? getByUid(uid) : undefined;
+    if (!user) return res.status(404).json({error:"未找到该 UID"});
+    if (req.body.enabled) {
+      if (!creators.has(user.id)) creators.set(user.id,{uid,since:new Date().toISOString()});
+    } else creators.delete(user.id);
+    return res.json({uid,enabled:isCreator(user.id)});
+  });
+  app.get("/api/app/config", attachUser, (_req: Request, res: Response) => {
+    res.set("Cache-Control", "private, no-store").json({
+      teamCreation: isCreator(res.locals.userId),
       formulaPriceCents: FORMULA_PRICE_CENTS,
       formulaPrice: (FORMULA_PRICE_CENTS / 100).toFixed(2),
       topupTiers: TOPUP_TIERS,
@@ -681,6 +707,7 @@ const submit = async (req: Request, res: Response) => {
       nameCandidates: [asset.name],
       tagline: asset.tagline,
       description: asset.description,
+      cardTone: asset.cardTone,
       cover: asset.cover,
       identityStatus: "READY",
     });
@@ -882,7 +909,7 @@ const submit = async (req: Request, res: Response) => {
         tagline: a.tagline,
         description: a.description,
         certificateId: a.certificateId,
-        cover: a.cover,
+        cardTone: a.cardTone, cover: a.cover,
         listingId: a.listingId,
         createdAt: a.createdAt,
         /*
@@ -998,7 +1025,7 @@ const submit = async (req: Request, res: Response) => {
       name: a.name,
       tagline: a.tagline,
       description: a.description,
-      cover: a.cover,
+      cardTone: a.cardTone, cover: a.cover,
       listingId: a.listingId,
       note: a.note ?? null,
       createdAt: a.createdAt,
@@ -1254,6 +1281,7 @@ const submit = async (req: Request, res: Response) => {
             assetId: asset?.id ?? o.assetId ?? null,
             sourceText: o.sourceText ?? asset?.sourceText ?? null,
             name: workName,
+            cardTone: asset?.cardTone ?? o.cardTone,
             scentFamily,
             themeColor: auraColor(scentFamily ?? undefined, matchedPreset?.aura as string | undefined),
             tagline: asset?.tagline ?? o.tagline ?? null,

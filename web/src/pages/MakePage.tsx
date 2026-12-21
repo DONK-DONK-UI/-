@@ -195,7 +195,7 @@ export function MakePage() {
   const submittedRef = useRef(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [config, setConfig] = useState<{ formulaPrice: string } | null>(null);
+  const [config, setConfig] = useState<{ formulaPrice: string; teamCreation?: boolean } | null>(null);
   const [info, setInfo] = useState<InfoMap | null>(null);
   const [infoOpen, setInfoOpen] = useState<InfoKey | null>(null);
   /** 氛围感应：按模式严格隔离，避免被动式与主动式切换时串色残留 */
@@ -359,7 +359,7 @@ export function MakePage() {
       .then((r) => r.json()).then(setConfig).catch(() => setConfig(null));
     fetch('/api/app/info', { cache: 'no-store' })
       .then((r) => r.json()).then(setInfo).catch(() => setInfo(null));
-  }, []);
+  }, [user?.id]);
 
   // 第三层氛围感应：被动式上传照片时，用浏览器原生 Canvas 抽取最新一张图片的主色系
   const latestImageBase64 = [...attachments].reverse().find((a) => a.base64)?.base64 ?? '';
@@ -887,7 +887,7 @@ export function MakePage() {
           <button type="button" onClick={() => setOverrides({})}>清除</button>
         </div>
       )}
-      <p className="make-inline-cta__hint">{demo ? '演示模式 · 本机生成，不登录、不付款' : '生成专属数字气味档案 · 含 24 维感觉画像'}</p>
+      <p className="make-inline-cta__hint">{demo ? '演示模式 · 本机生成，不登录、不付款' : config?.teamCreation ? '团队免付 · 仅限本人创作数字作品' : '生成专属数字气味档案 · 含 24 维感觉画像'}</p>
       <button
         type="button"
         className="app-btn app-btn--primary app-btn--block"
@@ -925,7 +925,7 @@ export function MakePage() {
           minMs={gen.hold ? 7200 : 5600}
           onDone={finishDemo}
           onHide={gen.hold ? () => setGen(null) : undefined}
-          foot={demo ? '演示模式 · 本机生成' : '请不要关闭页面，完成后需要你确认付款'}
+          foot={demo ? '演示模式 · 本机生成' : config?.teamCreation ? '完成后自动保存至我的作品' : '请不要关闭页面，完成后需要你确认付款'}
         />
       )}
       <div className="v4-make">

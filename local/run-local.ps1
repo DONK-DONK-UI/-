@@ -2,7 +2,7 @@
 # 本地开发启动器（不碰线上数据、不发真邮件、不花模型钱）
 #
 # 用法（在原生 PowerShell 里）：
-#   cd E:\AI调香
+#   cd 项目根目录
 #   powershell -NoProfile -ExecutionPolicy Bypass -File .\local\run-local.ps1              # 只起 API（development）
 #   powershell -NoProfile -ExecutionPolicy Bypass -File .\local\run-local.ps1 -Mode full    # 连前端页面一起看
 #
@@ -13,7 +13,7 @@
 #
 # 它做的事：
 #   · 端口 3399（不和线上 4175 冲突）
-#   · 数据库指到 E:\AI调香\local\data\sunshine.sqlite（独立的空库，随便造数据）
+#   · 数据库指到 项目根目录\local\data\sunshine.sqlite（独立的空库，随便造数据）
 #   · 关掉支付、实体交付、气味 Agent
 #   · 清空 SMTP 与模型端点 —— 本地不会发邮件、不会调用 DeepSeek
 #   · 用本地专用会话密钥，和生产的密钥无关

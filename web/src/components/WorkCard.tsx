@@ -1,10 +1,11 @@
 import { ArrowUpRight } from 'lucide-react';
-import { Logo } from './Logo';
+import { cardBackground } from '../lib/share-card';
 import { displayCover } from '../lib/cover-style';
 
 interface WorkCardProps {
   work: {
     name: string;
+    cardTone?: string;
     tagline: string;
     description: string;
     cover?: string | null;
@@ -21,8 +22,8 @@ export function WorkCard({ work, onOpen }: WorkCardProps) {
   const dateLabel = Number.isNaN(date.getTime()) ? work.createdAt : date.toLocaleDateString('zh-CN');
   return (
     <button type="button" className="work-card work-card--gallery" onClick={onOpen}>
-      <span className="work-card__art" aria-hidden="true">
-        {work.cover ? <img src={displayCover(work.cover)} alt="" loading="lazy" /> : <Logo size={48} tone="white" />}
+      <span className="work-card__art" style={cardBackground(work)} aria-hidden="true">
+        {work.cover && <img style={{opacity: .3, mixBlendMode:"luminosity"}} src={displayCover(work.cover)} alt="" loading="lazy" />}
         <span className="work-card__edition">SUNSHINE <small>DIGITAL SCENT</small></span>
         <span className="work-card__print-title">{work.name}</span>
         <ArrowUpRight size={17} className="work-card__open-icon" />

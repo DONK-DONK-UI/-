@@ -1,0 +1,2 @@
+# Image input in pipeline/run.py; matched to production
+Pillow==12.3.0

@@ -6,7 +6,7 @@
 import json
 from pathlib import Path
 
-KNOWLEDGE_DIR = Path(r"D:\sunshine-perfumer\app\src\pipeline\knowledge")
+KNOWLEDGE_DIR = Path(__file__).resolve().parents[1] / "src" / "pipeline" / "knowledge"
 MATERIALS_PATH = KNOWLEDGE_DIR / "REAL_PURCHASED_MATERIALS.json"
 PRESETS_PATH = KNOWLEDGE_DIR / "PRESET_SCENTS_LIBRARY.json"
 
