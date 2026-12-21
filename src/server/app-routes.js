@@ -16,7 +16,7 @@ import { publicCertificateReviews } from './certificate-reviews.js';
 import { runPipeline } from "./pipeline-bridge.js";
 import { fulfilOrder, purchaseListedAsset } from "./fulfil.js";
 import { parseUserFeeling, safePublicEvidence } from "./creation/contract.js";
-import { previewLimit, physicalDeliveryAllowed } from "./creation/admission.js";
+import { ModelLimitError, previewLimit, physicalDeliveryAllowed } from "./creation/admission.js";
 import { submitCreation, getCreationJob, creationJobAccess, getPrivateInput, deletePrivateInput, getOriginal, storeOriginal } from './creation/jobs.js';
 import { clientIp } from "./client-ip.js";
 import { adminView as surveyAdminView, hasAnswered, listResponses, responseCount, submitResponse, } from "./survey.js";
@@ -533,6 +533,8 @@ export function registerAppRoutes(app) {
             job = submitCreation(user.id, digest, input, key);
         }
         catch (error) {
+            if (error instanceof ModelLimitError)
+                return error.respond(res);
             const message = error instanceof Error ? error.message : '';
             const code = ['IDEMPOTENCY_CONFLICT', 'CREATION_QUEUE_FULL'].includes(message) ? message : 'CREATION_STORAGE_UNAVAILABLE';
             if (code === 'CREATION_QUEUE_FULL') {
@@ -561,8 +563,8 @@ export function registerAppRoutes(app) {
         }
         return res.status(202).json({ creationId: job.id, creation: getCreationJob(job.id, user.id), statusUrl: location });
     };
-    app.post('/api/app/make', requireUser, previewLimit, submit);
-    app.post('/api/app/creations', requireUser, previewLimit, submit);
+    app.post('/api/app/make', requireUser, submit);
+    app.post('/api/app/creations', requireUser, submit);
     /**
      * 下单做实物香水。
      *

@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { reserveModelCall } from './admission.js';
 import path from 'node:path';
 import fs from 'node:fs';
 import { database, databaseFile, PersistentMap, transaction } from '../storage.js';
@@ -68,6 +69,8 @@ export function submitCreation(userId, inputDigest, input, idempotencyKey) {
         const pending = Array.from(jobs.values()).filter(j => !['READY', 'FAILED', 'INTERRUPTED'].includes(j.status));
         if (pending.filter(j => j.userId === userId).length >= 2 || pending.length >= 100)
             throw new Error('CREATION_QUEUE_FULL');
+        // Only charge new jobs after idempotency and queue checks.
+        reserveModelCall('creation', userId);
         const ts = new Date().toISOString();
         const job = { id: `cr_${crypto.randomUUID().replace(/-/g, '')}`, userId, inputDigest, idempotencyKey,
             status: 'RECEIVED', createdAt: ts, updatedAt: ts, attempts: 0 };
