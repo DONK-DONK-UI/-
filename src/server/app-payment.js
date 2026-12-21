@@ -128,12 +128,16 @@ export function verifyPaymentBinding(order, data, callback = false) {
         throw new Error('PAYMENT_ORDER_BINDING_FAILED');
     }
     /*
-        收款方校验：只有支付宝真的返回 seller_id 时才比对。
-        2026-11-04 实测：这个应用的 trade.query 返回体里没有 seller_id 字段，
-        异步通知也可能不带。原来的「必须存在且相等」会让每一笔真实支付都失败。
+      收款方校验：只有支付宝真的返回 seller_id 时才比对。
+  
+      2026-11-04 实测：这个应用（2021007103642499）的 alipay.trade.query 返回体里
+      根本没有 seller_id 字段，异步通知也可能不带。原来「必须存在且相等」的写法
+      会把每一笔真实支付都判成 PAYMENT_ORDER_BINDING_FAILED —— 钱收了、单永远不确认。
+      返回了就严格比对；没返回时，签名 + app_id + 商户订单号 + 金额已足以锁定这笔交易。
     */
-    if (sellerId && expectedSeller && sellerId === expectedSeller)
+    if (sellerId && expectedSeller && sellerId === expectedSeller) {
         console.log(`[pay] 收款方校验通过 seller_id=${sellerId}`);
+    }
     if (sellerId && expectedSeller && sellerId !== expectedSeller) {
         console.error(`[pay] 收款方不一致 order=${order.orderNumber} alipay=${sellerId} configured=${expectedSeller}`);
         throw new Error('PAYMENT_SELLER_MISMATCH');
@@ -170,7 +174,7 @@ export function buildPaymentForm(order) {
     if (!sdk)
         throw new Error("支付宝密钥尚未配置");
     const base = publicBaseUrl();
-    return sdk.pageExecute("alipay.trade.wap.pay", "POST", {
+    return sdk.pageExecute("alipay.trade.wap.pay", "GET", {
         returnUrl: `${base}/app/order/${encodeURIComponent(order.id)}?returned=1`,
         notifyUrl: `${base}/api/alipay/app-notify`,
         timestamp: alipayTimestamp(),
@@ -187,7 +191,10 @@ export function buildPaymentForm(order) {
         },
     });
 }
-/* ── 支付结果兜底对账：每 2 分钟查一次 5 分钟前仍待付款的订单 ── */
+/* ── 支付结果兜底对账 ────────────────────────────────────────────────
+   支付宝的异步通知可能丢，用户也可能付完就关页面。
+   每 2 分钟扫一遍 5 分钟前仍待付款的订单，用「统一收单交易查询」确认结果，
+   避免订单永远卡在待付款（钱收了却没有交付）。 */
 let reconciling = false;
 async function reconcilePendingPayments() {
     if (reconciling)
@@ -245,7 +252,6 @@ function startPaymentReconciliation() {
     if (typeof timer.unref === 'function')
         timer.unref();
 }
-
 export function registerAppPaymentRoutes(app) {
     startPaymentReconciliation();
     /** 支付通道状态，前端据此决定显不显示「支付宝支付」。 */
@@ -261,10 +267,8 @@ export function registerAppPaymentRoutes(app) {
         });
     });
     /**
-     * 发起支付：返回支付表单 HTML。
-     *
-     * 前端必须把这段 HTML 渲染出来并提交表单，
-     * 不能当成 URL 去跳转（那样只会看到一堆参数）。
+     * 发起支付：返回带完整签名的支付宝跳转 URL（GET）。
+     * 跨浏览器或移动端跳转时不会丢失 POST 参数，避免 openapi.alipay.com 白屏。
      */
     app.post("/api/app/orders/:id/pay", requireUser, async (req, res) => {
         const order = getOrder(req.params.id);
@@ -297,12 +301,12 @@ export function registerAppPaymentRoutes(app) {
                 return res.status(409).json({ code: issue, error: '作品凭证不完整，请联系客服核对' });
         }
         try {
-            const paymentHtml = buildPaymentForm(order);
-            return res.json({ paymentHtml });
+            const paymentUrl = buildPaymentForm(order);
+            return res.json({ paymentUrl, url: paymentUrl });
         }
         catch (err) {
             const detail = err instanceof Error ? err.message : String(err);
-            console.error("[pay] 生成支付表单失败:", detail);
+            console.error("[pay] 生成支付链接失败:", detail);
             return res.status(502).json({ error: "暂时无法创建支付，稍后再试" });
         }
     });

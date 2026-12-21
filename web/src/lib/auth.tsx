@@ -12,6 +12,7 @@ export interface UserProfile {
   id: string;
   uid: string;
   username: string;
+  phone?: string | null;
   email: string | null;
   avatar: string | null;
   birthday?: string | null;
@@ -22,13 +23,15 @@ export interface UserProfile {
 }
 
 export interface AuthConfig {
+  registerMode?: string;
+  phoneRequired?: boolean;
+  maxAccountsPerPhone?: number;
   emailDomains: string[];
   usernameRule: string;
   passwordRule: string;
-  /** 用户名为可选的展示名（邮箱注册后）。 */
+  /** 昵称可选（不填自动生成）。 */
   nicknameOptional?: boolean;
   emailRequired?: boolean;
-  /** 邮件服务是否可用 —— 不可用时注册要禁用，避免用户填完才发现发不出码。 */
   mailAvailable?: boolean;
   userCount: number;
   /** 每日限量注册名额（东八区自然日）。 */
@@ -42,17 +45,19 @@ interface AuthState {
   config: AuthConfig | null;
   loading: boolean;
   refresh: () => Promise<void>;
-  /** 注册：邮箱 + 验证码 + 密码，用户名可选。 */
+  refreshConfig: () => Promise<void>;
+  /** 注册：11 位手机号 + 4 位图形验证码 + 密码，中文昵称可选。 */
   register: (
-    email: string,
+    phone: string,
     password: string,
     confirmation: string,
-    code: string,
+    captchaId: string,
+    captchaCode: string,
     username?: string,
   ) => Promise<void>;
-  /** 登录：邮箱（兼容老的用户名账号）。 */
-  login: (email: string, password: string) => Promise<void>;
-  /** 注册发码。 */
+  /** 登录：手机号 / 邮箱 / 昵称 + 密码。 */
+  login: (account: string, password: string) => Promise<void>;
+  /** 兼容旧调用的发码函数。 */
   sendRegisterCode: (email: string) => Promise<{ ok: boolean; expiresInMinutes: number }>;
   logout: () => Promise<void>;
   setUser: (user: UserProfile) => void;
@@ -89,35 +94,47 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const refreshConfig = useCallback(async () => {
+    try {
+      const r = await fetch('/api/auth/config', { cache: 'no-store' });
+      const d = await r.json();
+      setConfig(d as AuthConfig);
+    } catch {
+      setConfig(null);
+    }
+  }, []);
+
   useEffect(() => {
     void refresh();
-    fetch('/api/auth/config', { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((d) => setConfig(d as AuthConfig))
-      .catch(() => setConfig(null));
-  }, [refresh]);
+    void refreshConfig();
+  }, [refresh, refreshConfig]);
 
   /**
-   * 注册：邮箱 + 验证码 + 密码。
-   * 用户名是可选的展示名，不填由后端从邮箱前缀推。
+   * 注册：11 位手机号 + 4 位图形验证码 + 密码（中文昵称可选）。
    */
   const register = useCallback(async (
-    email: string,
+    phone: string,
     password: string,
     confirmation: string,
-    code: string,
+    captchaId: string,
+    captchaCode: string,
     username?: string,
   ) => {
     const data = await post('/api/auth/register', {
-      email, password, passwordConfirmation: confirmation, code,
+      phone,
+      password,
+      passwordConfirmation: confirmation,
+      captchaId,
+      captchaCode,
       ...(username ? { username } : {}),
     });
     setUserState(data.user as UserProfile);
-  }, []);
+    void refreshConfig();
+  }, [refreshConfig]);
 
-  /** 登录：邮箱（也兼容老的用户名账号）。 */
-  const login = useCallback(async (email: string, password: string) => {
-    const data = await post('/api/auth/login', { email, password });
+  /** 登录：手机号 / 邮箱 / 昵称 + 密码。 */
+  const login = useCallback(async (account: string, password: string) => {
+    const data = await post('/api/auth/login', { account, email: account, password });
     setUserState(data.user as UserProfile);
   }, []);
 
@@ -144,10 +161,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<AuthState>(
     () => ({
-      user, config, loading, refresh, register, login, sendRegisterCode, logout,
+      user, config, loading, refresh, refreshConfig, register, login, sendRegisterCode, logout,
       setUser: setUserState,
     }),
-    [user, config, loading, refresh, register, login, sendRegisterCode, logout],
+    [user, config, loading, refresh, refreshConfig, register, login, sendRegisterCode, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

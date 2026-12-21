@@ -43,6 +43,7 @@ function averageFeeling(list: Array<Feeling24D | null | undefined>): Feeling24D 
 }
 
 import { AppShell, AppLoading } from '../components/AppShell';
+import { BirthdayTripletPicker } from '../components/BirthdayTripletPicker';
 import { WorkCard } from '../components/WorkCard';
 import { useAuth, type UserProfile } from '../lib/auth';
 import { GROWTH_LEVELS, computeGrowthProfile, parseAstroWuxing, type GrowthStatus } from '../lib/astro-wuxing';
@@ -104,7 +105,7 @@ function fmtDay(iso: string): string {
 
 export function MePage() {
   const navigate = useNavigate();
-  const { user, loading, logout, setUser } = useAuth();
+  const { user, loading, logout, setUser, refresh } = useAuth();
   const [assets, setAssets] = useState<Asset[] | null>(null);
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [hasSurvey, setHasSurvey] = useState(false);
@@ -207,6 +208,10 @@ export function MePage() {
   };
 
   const saveBirthday = async (birthday: string) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(birthday)) {
+      setError('请完整选择出生年、月、日');
+      return;
+    }
     setBusy(true); setError('');
     try {
       const r = await fetch('/api/me/profile', {
@@ -216,8 +221,9 @@ export function MePage() {
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || '保存失败');
       setUser(d.user as UserProfile);
+      void refresh();
       setEditing(null);
-      setNotice(birthday ? '星盘与五行档案已点亮' : '生日信息已清除');
+      setNotice('星盘与五行档案已点亮');
       window.setTimeout(() => setNotice(''), 2600);
     } catch (e) {
       setError(e instanceof Error ? e.message : '保存失败');
@@ -822,15 +828,13 @@ function EditSheet({
         <h2>{kind === 'email' ? '绑定邮箱' : kind === 'birthday' ? '生日与星盘五行档案' : '收货地址'}</h2>
         {kind === 'birthday' ? (
           <>
-            <label className="app-field">
+            <div className="app-field">
               <span>出生日期</span>
-              <input
-                type="date"
+              <BirthdayTripletPicker
                 value={birthday}
-                max={new Date().toISOString().slice(0, 10)}
-                onChange={(e) => setBirthday(e.target.value)}
+                onChange={setBirthday}
               />
-            </label>
+            </div>
             {previewAstro ? (
               <div className="astro-sheet-preview">
                 <strong>{previewAstro.zodiac.symbol} {previewAstro.sealText}</strong>

@@ -1,0 +1,23 @@
+﻿[Unit]
+Description=Sunshine Perfumer Agent Web
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/sunshine-perfumer-agent
+ExecStart=/usr/bin/node /opt/sunshine-perfumer-agent/server/index.js
+Restart=on-failure
+RestartSec=3
+Environment=NODE_ENV=production
+Environment=PORT=4175
+Environment=PAYMENT_ENABLED=false
+Environment=SCENT_AGENT_ENABLED=false
+# 真实调香链路（林缘画像 + 配比求解），经 Python 子进程调用
+Environment=SUNSHINE_MODULES=/opt/sunshine-perfumer-agent/_modules_src
+Environment=SUNSHINE_PYTHON=python3
+Environment=SUNSHINE_TIMEOUT_MS=240000
+
+[Install]
+WantedBy=multi-user.target

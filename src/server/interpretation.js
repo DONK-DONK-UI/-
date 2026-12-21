@@ -21,7 +21,7 @@
  * 而它的输入被限制成：用户的真实原文 + 上面那份固定感受表。
  * 模型不可用时走本地模板 —— 模板同样只用真实数据，不会凭空造感受。
  */
-import { cpaCall } from "./cpa.js";
+import { cpaCall, cpaConfigured } from "./cpa.js";
 /** 一次创作里最多展示几个感受标签 —— 多了就变成堆料。 */
 const MAX_FEELINGS = 6;
 /** 引文最长多少字，超过就截断加省略号。 */
@@ -107,41 +107,41 @@ function templateTranslation(feelings, _materialCount) {
     // 不拿 HIGH 标签排列顺序冒充真实开场/收尾或比例决策。
     return "这些感觉作为香配方的匹配目标，经过原料证据筛选、结构分配及数值求解。具体原料作用和比例以封存的香配方记录为准。";
 }
-async function modelInterpretation(feelings, sourceText, taskId, inputDigest) {
-    const prompt = `你在帮一位调香师向客户解释「为什么最后是这个气味」。
+async function modelInterpretation(feelings, sourceText, taskId, inputDigest, context) {
+    const obsBlock = context?.observations?.length
+        ? `\n【客观线索】\n${context.observations.map((o) => `- ${o}`).join("\n")}\n`
+        : "";
+    const presetLabel = context?.presetName ? `《${context.presetName}》` : "";
+    const notesBlock = context?.notesPyramid
+        ? `\n【选中的室内无火香薰${presetLabel}气味元素（严禁按“前调/中调/后调”背说明书）】\n${[context.notesPyramid.top, context.notesPyramid.heart, context.notesPyramid.base].filter(Boolean).join("、")}\n`
+        : "";
+    const historyBlock = context?.previousWorkHint
+        ? `\n【用户主动提到的上一支香】\n${context.previousWorkHint}\n`
+        : "";
+    const feelingsText = feelings.length ? feelings.join("、") : "自然、耐闻";
+    const prompt = `你是西安本地无火香薰工作室的主理人，现在只负责写一句极简、接地气的【实际摆放与使用建议】（绝不再做心理分析，绝不重复主手记里说过的气味描写）。
 
-【已经确定的事，不许改动，也不许新增】
-客户的内容被读出了这些感受：${feelings.join("、")}
-这是最终配方真正瞄准的目标，你必须原样使用这些词，不要换词、不要加词。
+【气味方向】${feelingsText}
+【用户场景】${sourceText || "（用户仅上传了图片）"}${notesBlock}
+请用 JSON 输出三项：
 
-【客户的原始内容】
-${sourceText || "（客户只上传了图片，没有写文字）"}
+1. "quote"：从用户原文里原样摘一句（10–30 字，一字不改；没写文字则为空串 ""）。
 
-【要你写三段话，全部基于上面这份原始内容】
+2. "source"（10–22 字极简场景锚点）：只用一句大白话点出摆放场景（如“适合西安阴雨天的书桌或宿舍”或“适合冬天暖气足的卧室”），绝不做心理分析。
 
-1. "quote"：从客户原文里摘一句最能说明问题的话做引文。
-   - 必须是原文里连续出现过的字句，一个字都不要改
-   - 15–40 字；原文太短就直接给原文
-   - 不要加书名号或引号
+3. "translation"（核心：25–40 字实际摆放/使用建议）：
+   - 给出一句真正有用的室内无火香薰摆放与藤条用量建议（例如放书桌哪一侧、插几根扩香棒、离床头多远、开窗通风时怎么用）；
+   - 严禁再讲心境分析，严禁复述香型介绍；
+   - 严禁出现：“最忌讳”“最怕甜得发腻”“不抢戏”“空气是透亮的”“恰到好处”“仿佛”“宛如”“一丝”“一抹”“交织”“治愈”“温柔地”“陪你”“贴着皮肤”“手腕”“喷在”；
+   - 严禁冒号、破折号、双引号、排比及鸡汤收尾。
 
-2. "source"：一句 30–60 字的话，说明这些感受是从原文的哪些**具体内容**读出来的。
-   - 要指着原文里的具体东西说（比如「雨后的树荫」「没有急着说话的片刻」）
-   - 只能解释上面那批感受，不要引入新的感受词
-   - 不要用「精准判断」「深度分析」这类说法
-   - 平实一点，像人说话
-
-3. "translation"：一句 30–60 字的话，说明这些感受怎么变成了气味表达。
-   - 说清楚哪几个感受被用来立主体、哪几个用来做过渡和收尾
-   - 不要出现原料名、比例、成分、代码
-   - 不要用「交织」「氤氲」「赋予」这类词
+【参考示范（严格 25–40 字）】
+- 学习放书桌左手边离电脑稍远，先插 3 根扩香棒就够，比浓香耐闻。
+- 冬天暖气房挥发快，插 2 到 3 根藤条放窗边，半夜闻着清净不上头。
+- 晚上放床头柜别离枕头太近，睡前散开一点木头暖意刚好。
 
 只输出 JSON：
 {"quote":"...","source":"...","translation":"..."}`;
-    /*
-      不显式指定 maxTokens —— 理由同 naming.ts：
-      推理模型会把 reasoning_content 也算进 max_tokens，
-      写死的小预算会让正文变空，然后静默退回模板。
-    */
     const raw = await cpaCall(prompt, { taskId, operation: 'description', inputDigest });
     const match = raw.match(/\{[\s\S]*\}/);
     if (!match)
@@ -206,30 +206,48 @@ export function normalizeInterpretation(value) {
  * 模型不可用时（网络、超时、格式错）全程走模板，流程不中断。
  * 无论走哪条路，feelings 都一样 —— 它从来不是模型给的。
  */
-export async function buildInterpretation(profile, sourceText, materialCount, groundedEvidence = []) {
+export async function buildInterpretation(profile, sourceText, materialCount, groundedEvidence = [], options) {
     const feelings = deriveFeelings(profile);
     const fallbackQuote = pickQuote(sourceText);
     const text = String(sourceText ?? "").trim();
+    const observations = groundedEvidence
+        .filter((e) => typeof e.observation === "string")
+        .slice(0, 4)
+        .map((e) => String(e.observation).replace(/\b(?:TEXT|IMAGE|DOC|SRC)_\d+\s*[:：]\s*/g, "").slice(0, 70))
+        .filter(Boolean);
     const fallback = {
         feelings,
         quote: fallbackQuote,
-        source: templateSource(feelings, fallbackQuote),
-        translation: templateTranslation(feelings, materialCount),
+        source: observations.length
+            ? `从你留下的细节里读到：${observations.join("；")}`
+            : templateSource(feelings, fallbackQuote),
+        translation: options?.notesPyramid
+            ? `前调以${options.notesPyramid.top || "清透开场"}拉开呼吸，中后调落回${options.notesPyramid.base || "温润收尾"}，贴合你此刻的心境。`
+            : templateTranslation(feelings, materialCount),
         generatedBy: "template",
     };
-    // 使用同一次 Data→Feeling 调用得到的来源记录，避免二次模型另编一个解释。
-    const observations = groundedEvidence
-        .filter((e) => typeof e.observation === "string" && typeof e.sourceId === "string")
-        .slice(0, 4).map((e) => `${e.sourceId}：${String(e.observation).slice(0, 70)}`);
-    if (observations.length) {
-        return { ...fallback, source: `感觉依据：${observations.join("；")}`, generatedBy: "template" };
+    if (cpaConfigured() && (text || observations.length)) {
+        try {
+            const m = await modelInterpretation(feelings, text, options?.taskId, options?.inputDigest, {
+                presetName: options?.presetName,
+                notesPyramid: options?.notesPyramid,
+                previousWorkHint: options?.previousWorkHint,
+                observations,
+            });
+            if (m.source && m.translation) {
+                const safeQuote = m.quote && quoteIsGrounded(m.quote, text) ? m.quote : fallbackQuote;
+                return {
+                    feelings,
+                    quote: safeQuote,
+                    source: m.source.slice(0, 400),
+                    translation: m.translation.slice(0, 400),
+                    generatedBy: "model",
+                };
+            }
+        }
+        catch {
+            /* 模型抖动时平滑回退到 grounded fallback */
+        }
     }
-    // 严格单次解译：没有可验证来源时不再启动第二个语言模型重写理由。
-    // 这样不会出现第二个模型凭空替客户补出不存在的细节。
-    return {
-        ...fallback,
-        source: feelings.length
-            ? "本次已形成感觉画像，但缺少足够的逐条可核对来源；暂不对具体照片或文字作确定性归因。"
-            : "本次输入没有足够可靠的感觉证据。",
-    };
+    return fallback;
 }

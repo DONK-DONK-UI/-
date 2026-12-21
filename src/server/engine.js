@@ -58,6 +58,16 @@ export function splitCertificate(out) {
             totalPercentage: Number(ingredients.reduce((s, i) => s + i.percentage, 0).toFixed(4)),
             designIntent: String(arch.design_intent?.statement ?? out.input_text ?? "").slice(0, 600),
             ...(diffuser ? { diffuser_readiness: diffuser } : {}),
+            // 命中的预制香公开档案（编号/名称/价位），供后台下料单标注本单香型；
+            // 只含公开字段，配方内容仍在 ingredients 内部闭环。
+            ...(out.preset_match && typeof out.preset_match === "object"
+                ? { preset_match: out.preset_match } : {}),
+            ...(result.diffuser_system && typeof result.diffuser_system === "object"
+                ? { diffuser_system: result.diffuser_system } : {}),
+            ...(result.batch_guides && typeof result.batch_guides === "object"
+                ? { batch_guides: result.batch_guides } : {}),
+            ...(Array.isArray(result.sop_steps) && result.sop_steps.length > 0
+                ? { sop_steps: result.sop_steps } : {}),
         },
     };
 }

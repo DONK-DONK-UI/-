@@ -1,5 +1,8 @@
 import express from 'express';
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { FORMULA_PRICE_CENTS, PERFUME_SPECS, TOPUP_TIERS, createOrder, getOrder, orderStats, orderView, ordersByUser, updateOrder, listOrders, reviewOrder, } from "./orders.js";
 import { PRESET_COVERS, assetByCertificate, assetsByOwner, getAsset, listAssets, updateAsset, } from "./assets.js";
 import { attachUser, publicUser, requireUser } from "./auth.js";
@@ -477,6 +480,8 @@ export function registerAppRoutes(app) {
                 return '这次创作没能完成，请补充内容后重试。';
             case 'GENERATION_FAILED':
                 return '这次生成没有成功，请稍后重试。';
+            case 'PRESET_UNMATCHED_DEVELOPING':
+                return '这段气味还没有现成配方，我们已为你开启新香研发。';
             default:
                 return '这次创作没有完成，请调整内容后重试。';
         }
@@ -517,7 +522,8 @@ export function registerAppRoutes(app) {
                 if (current.status === 'READY')
                     return res.status(201).json(current.response);
                 if (['FAILED', 'INTERRUPTED'].includes(current.status))
-                    return res.status(422).json({ ok: false, code: current.errorCode, creationId: job.id, error: creationFailureMessage(current.errorCode) });
+                    return res.status(422).json({ ok: false, code: current.errorCode, creationId: job.id,
+                        error: creationFailureMessage(current.errorCode), nearestPreset: current.nearestPreset ?? null });
                 await new Promise(resolve => setTimeout(resolve, 300));
             }
         }
@@ -1056,20 +1062,98 @@ export function registerAppRoutes(app) {
         const updated = updateOrder(order.id, patch);
         return res.json({ order: orderView(updated) });
     });
-    /** 订单总览。 */
+    /** 订单总览（含客户视角完整档案，严格仅限已鉴权管理端）。 */
     app.get("/api/admin/app-orders", requireAdminLocal, (_req, res) => {
+        let presetsList = [];
+        try {
+            const serverDir = path.dirname(fileURLToPath(import.meta.url));
+            const presetFile = path.join(serverDir, "..", "pipeline", "knowledge", "PRESET_SCENTS_LIBRARY.json");
+            if (fs.existsSync(presetFile)) {
+                const doc = JSON.parse(fs.readFileSync(presetFile, "utf-8"));
+                presetsList = Array.isArray(doc.presets) ? doc.presets : [];
+            }
+        }
+        catch {
+            presetsList = [];
+        }
+        const auraColor = (scentFamily, aura) => {
+            const hint = `${scentFamily ?? ""} ${aura ?? ""}`.toLowerCase();
+            if (/(水生|海盐|海洋|清冷|ocean|mist)/.test(hint))
+                return "#102336";
+            if (/(木质|雪松|檀香|沉香|乌木|obsidian)/.test(hint))
+                return "#261C16";
+            if (/(花香|玫瑰|栀子|茉莉|小苍兰|pink|rose)/.test(hint))
+                return "#331520";
+            if (/(柑橘|果香|白桃|甜调|琥珀|amber|sunset|peach)/.test(hint))
+                return "#3B2412";
+            return "#0F291E";
+        };
+        const fmtDateDot = (iso) => {
+            const d = iso ? new Date(iso) : new Date();
+            if (Number.isNaN(d.getTime()))
+                return "";
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, "0");
+            const day = String(d.getDate()).padStart(2, "0");
+            return `${y}.${m}.${day}`;
+        };
         return res.json({
             stats: orderStats(),
-            orders: listOrders().map((o) => ({
-                ...orderView(o),
-                userId: o.userId,
-                username: findById(o.userId)?.username ?? "(已注销)",
-                uid: findById(o.userId)?.uid ?? "-",
-                // 管理端可以看到已备好的名字与简介，便于客服核对
-                nameCandidates: o.nameCandidates ?? null,
-                tagline: o.tagline ?? null,
-                certificateId: o.certificateId ?? null,
-            })),
+            orders: listOrders().map((o) => {
+                const asset = (o.assetId ? getAsset(o.assetId) : undefined)
+                    ?? (o.certificateId ? assetByCertificate(o.certificateId) : undefined);
+                const sealed = o.certificateId ? sealedRecord(o.certificateId) : undefined;
+                const sealedExt = sealed;
+                const presetMatch = (sealedExt?.preset_match && typeof sealedExt.preset_match === "object")
+                    ? sealedExt.preset_match
+                    : undefined;
+                const workName = asset?.name ?? o.nameCandidates?.[0] ?? (presetMatch?.name ? String(presetMatch.name) : null);
+                const matchedPreset = presetsList.find((p) => (presetMatch?.preset_id && p.preset_id === presetMatch.preset_id)
+                    || (o.certificateId && String(o.certificateId).toUpperCase().includes(String(p.preset_id || "").toUpperCase()))
+                    || (workName && p.name === workName));
+                const cert = o.certificateId ? publicRecord(o.certificateId) : undefined;
+                const keywords = Array.from(new Set([
+                    ...(asset?.interpretation?.feelings ?? []),
+                    ...((asset?.feelingProfile ?? o.feelingProfile ?? cert?.feelingProfile ?? []).flatMap((g) => g.high ?? [])),
+                ])).slice(0, 6);
+                const scentFamily = matchedPreset?.scent_family
+                    ?? presetMatch?.scent_family
+                    ?? (keywords.slice(0, 3).join(" ") || null);
+                const empathyText = asset?.description
+                    ?? asset?.interpretation?.translation
+                    ?? o.description
+                    ?? matchedPreset?.story
+                    ?? null;
+                const interpretation = (asset?.interpretation?.translation && asset.interpretation.translation !== empathyText
+                    ? asset.interpretation.translation
+                    : asset?.interpretation?.source) ?? null;
+                return {
+                    ...orderView(o),
+                    userId: o.userId,
+                    username: findById(o.userId)?.username ?? "(已注销)",
+                    uid: findById(o.userId)?.uid ?? "-",
+                    sourceText: o.sourceText ?? asset?.sourceText ?? null,
+                    nameCandidates: o.nameCandidates ?? null,
+                    tagline: asset?.tagline ?? o.tagline ?? null,
+                    certificateId: o.certificateId ?? null,
+                    assetId: asset?.id ?? o.assetId ?? null,
+                    customerView: {
+                        assetId: asset?.id ?? o.assetId ?? null,
+                        sourceText: o.sourceText ?? asset?.sourceText ?? null,
+                        name: workName,
+                        scentFamily,
+                        themeColor: auraColor(scentFamily ?? undefined, matchedPreset?.aura),
+                        tagline: asset?.tagline ?? o.tagline ?? null,
+                        quote: asset?.interpretation?.quote ?? (o.sourceText ? o.sourceText.slice(0, 42) : null),
+                        story: empathyText,
+                        empathyText,
+                        interpretation,
+                        notes: matchedPreset?.notes_pyramid ?? null,
+                        keywords,
+                        dateText: fmtDateDot(asset?.createdAt ?? o.createdAt),
+                    },
+                };
+            }),
         });
     });
     /**
@@ -1165,6 +1249,34 @@ export function registerAppRoutes(app) {
     app.get("/api/admin/scent-wishes", requireAdminLocal, (_req, res) => {
         const list = Array.from(scentWishes.values()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
         return res.json({ count: list.length, wishes: list });
+    });
+    /**
+     * 管理端专属：读取 18 支真实可调成品香配方（含 10/30/50ml 克数/滴数与 SOP）
+     * 与 29 种真实采购原料库存（31 瓶 + 挥发液）。严格鉴权，绝不向顾客端暴露。
+     */
+    app.get("/api/admin/preset-library", requireAdminLocal, (_req, res) => {
+        try {
+            const serverDir = path.dirname(fileURLToPath(import.meta.url));
+            const knowledgeDir = path.join(serverDir, "..", "pipeline", "knowledge");
+            const presetFile = path.join(knowledgeDir, "PRESET_SCENTS_LIBRARY.json");
+            const materialFile = path.join(knowledgeDir, "REAL_PURCHASED_MATERIALS.json");
+            const presetsDoc = fs.existsSync(presetFile)
+                ? JSON.parse(fs.readFileSync(presetFile, "utf-8"))
+                : { presets: [] };
+            const materialsDoc = fs.existsSync(materialFile)
+                ? JSON.parse(fs.readFileSync(materialFile, "utf-8"))
+                : { materials: [], carrier: null, summary: null };
+            return res.json({
+                presetCount: Array.isArray(presetsDoc.presets) ? presetsDoc.presets.length : 0,
+                presets: presetsDoc.presets ?? [],
+                materialsSummary: materialsDoc.summary ?? null,
+                carrier: materialsDoc.carrier ?? null,
+                materials: materialsDoc.materials ?? [],
+            });
+        }
+        catch (e) {
+            return res.status(500).json({ error: e instanceof Error ? e.message : "读取配方库失败" });
+        }
     });
 }
 /**

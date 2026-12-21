@@ -16,6 +16,12 @@ export interface CreationJob {
     leaseToken?: string;
     response?: Record<string, unknown>;
     formulaAssessment?: FormulaAssessment;
+    /** 未匹配时给用户看的最近预制香（仅公开字段，供许愿弹窗使用）。 */
+    nearestPreset?: {
+        preset_id?: string;
+        name?: string;
+        starting_price_text?: string;
+    };
 }
 export declare const jobs: PersistentMap<CreationJob>;
 export declare function getOriginal(jobId: string, sourceId: string): {

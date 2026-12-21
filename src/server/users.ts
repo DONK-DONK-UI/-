@@ -34,6 +34,8 @@ export interface User {
   usernameKey: string;
   passwordSalt: string;
   passwordHash: string;
+  /** 11 位中国大陆手机号（同一手机号最多注册 2 个体验账号）。 */
+  phone?: string;
   email?: string;
   /**
    * 邮箱通过验证码验证的时间。
@@ -90,16 +92,41 @@ export function verifyPassword(password: string, user: User): boolean {
   }
 }
 
-/** 用户名规则：3–20 位，字母数字下划线，必须以字母开头。 */
-export function validateUsername(raw: unknown): { ok: boolean; value?: string; error?: string } {
-  const value = clean(raw, 40);
-  if (!value) return { ok: false, error: "用户名还没填" };
-  if (value.length < 3) return { ok: false, error: "用户名太短了，至少 3 位" };
-  if (value.length > 20) return { ok: false, error: "用户名太长了，最多 20 位" };
-  if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(value)) {
-    return { ok: false, error: "字母开头，只能用字母、数字、下划线" };
+/** 单个手机号最多可注册的体验账号数量。 */
+export const MAX_ACCOUNTS_PER_PHONE = 2;
+
+/** 校验 11 位中国大陆手机号。 */
+export function validatePhone(raw: unknown): { ok: boolean; value?: string; error?: string } {
+  const value = clean(raw, 20).replace(/\s+/g, "");
+  if (!value) return { ok: false, error: "手机号还没填" };
+  if (!/^1[3-9]\d{9}$/.test(value)) {
+    return { ok: false, error: "请输入正确的 11 位中国大陆手机号" };
   }
   return { ok: true, value };
+}
+
+/** 昵称/用户名规则：2–20 位，支持中文、字母、数字及常见符号（_ - · .）。 */
+export function validateUsername(raw: unknown): { ok: boolean; value?: string; error?: string } {
+  const value = clean(raw, 40);
+  if (!value) return { ok: false, error: "昵称还没填" };
+  if (value.length < 2) return { ok: false, error: "昵称太短了，至少 2 个字" };
+  if (value.length > 20) return { ok: false, error: "昵称太长了，最多 20 个字" };
+  if (!/^[\u4e00-\u9fa5A-Za-z0-9_\-·. ]+$/.test(value)) {
+    return { ok: false, error: "昵称支持中文、字母、数字及 _ - · 等常见符号" };
+  }
+  return { ok: true, value };
+}
+
+/** 未填昵称时，根据手机号尾号生成一个温和的默认中文昵称。 */
+export function deriveUsernameFromPhone(phone: string, taken: (name: string) => boolean): string {
+  const tail = phone.slice(-4) || "0000";
+  const base = `香友_${tail}`;
+  if (!taken(base)) return base;
+  for (let i = 2; i < 1000; i += 1) {
+    const cand = `${base}_${i}`.slice(0, 20);
+    if (!taken(cand)) return cand;
+  }
+  return `${base}_${crypto.randomBytes(2).toString("hex")}`.slice(0, 20);
 }
 
 export function validatePassword(raw: unknown): { ok: boolean; error?: string } {
@@ -236,6 +263,7 @@ function normalize(value: unknown): User | null {
     usernameKey: clean(raw.usernameKey, 40).toLowerCase() || username.toLowerCase(),
     passwordSalt: salt,
     passwordHash: hash,
+    phone: /^1[3-9]\d{9}$/.test(clean(raw.phone, 20)) ? clean(raw.phone, 20) : undefined,
     email: clean(raw.email, 120) || undefined,
     // 必须一起还原 —— 漏了它，重启后所有邮箱都变成「未验证」，
     // 于是别人可以再绑同一个邮箱（findByEmail 只认已验证的）
@@ -260,42 +288,73 @@ function normalize(value: unknown): User | null {
 // 对外接口
 // ---------------------------------------------------------------------------
 export interface RegisterInput {
-  /** 登录凭据：邮箱。 */
+  /** 登录凭据：11 位中国大陆手机号（V1.1 主流程）。 */
+  phone?: unknown;
+  /** 可选登录凭据：邮箱（兼容旧流程）。 */
   email?: unknown;
-  /** 注册时收到的验证码。 */
+  /** 注册时收到的验证码（兼容旧流程）。 */
   code?: unknown;
   password?: unknown;
   passwordConfirmation?: unknown;
-  /** 可选昵称；不填就从邮箱前缀推一个。 */
+  /** 可选昵称（支持中文）；不填则自动生成。 */
   username?: unknown;
 }
 
+export function findUsersByPhone(raw: unknown): User[] {
+  const key = clean(raw, 20).replace(/\s+/g, "");
+  if (!/^1[3-9]\d{9}$/.test(key)) return [];
+  return Array.from(users.values())
+    .filter((u) => u.phone === key)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export function countByPhone(raw: unknown): number {
+  return findUsersByPhone(raw).length;
+}
+
 export function registerUser(input: RegisterInput): { ok: true; user: User } | { ok: false; error: string } {
-  const mail = validateEmail(input.email);
-  if (!mail.ok) return { ok: false, error: mail.error! };
+  const hasPhone = typeof input.phone === "string" && input.phone.trim().length > 0;
+  let phone: string | undefined;
+  let email: string | undefined;
+
+  if (hasPhone) {
+    const p = validatePhone(input.phone);
+    if (!p.ok) return { ok: false, error: p.error! };
+    phone = p.value!;
+    if (countByPhone(phone) >= MAX_ACCOUNTS_PER_PHONE) {
+      return {
+        ok: false,
+        error: `该手机号已达到体验账号上限（最多 ${MAX_ACCOUNTS_PER_PHONE} 个），可直接用已有账号登录`,
+      };
+    }
+  } else {
+    const mail = validateEmail(input.email);
+    if (!mail.ok) return { ok: false, error: mail.error! };
+    email = mail.value!;
+    if (Array.from(users.values()).some((u) => u.email?.toLowerCase() === email)) {
+      return { ok: false, error: "这个邮箱已经注册过了，直接登录吧" };
+    }
+  }
+
   const pass = validatePassword(input.password);
   if (!pass.ok) return { ok: false, error: pass.error! };
   if (input.password !== input.passwordConfirmation) {
     return { ok: false, error: "两次密码不一样" };
   }
 
-  const email = mail.value!;
-  // 邮箱是唯一的登录标识 —— 已被占用就直接拒
-  if (Array.from(users.values()).some((u) => u.email?.toLowerCase() === email)) {
-    return { ok: false, error: "这个邮箱已经注册过了，直接登录吧" };
-  }
-
-  // 展示名：优先用用户填的，否则从邮箱推
+  // 展示名：优先用用户填的（支持中文），否则自动生成
   const taken = (name: string) =>
     Array.from(users.values()).some((u) => u.usernameKey === name.toLowerCase());
   let username: string;
   if (typeof input.username === "string" && input.username.trim()) {
     const n = validateUsername(input.username);
     if (!n.ok) return { ok: false, error: n.error! };
-    if (taken(n.value!)) return { ok: false, error: "这个名字有人用了，换一个" };
+    if (taken(n.value!)) return { ok: false, error: "这个昵称有人用了，换一个试试" };
     username = n.value!;
+  } else if (phone) {
+    username = deriveUsernameFromPhone(phone, taken);
   } else {
-    username = deriveUsername(email, taken);
+    username = deriveUsername(email!, taken);
   }
 
   const salt = crypto.randomBytes(16);
@@ -305,9 +364,8 @@ export function registerUser(input: RegisterInput): { ok: true; user: User } | {
     uid: uniqueUid(),
     username,
     usernameKey: username.toLowerCase(),
-    email,
-    // 注册时验证码已校验通过，直接标记为已验证
-    emailVerifiedAt: ts,
+    ...(phone ? { phone } : {}),
+    ...(email ? { email, emailVerifiedAt: ts } : {}),
     passwordSalt: salt.toString("base64url"),
     passwordHash: hashPassword(String(input.password), salt),
     balanceCents: 0,

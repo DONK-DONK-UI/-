@@ -10,6 +10,8 @@ export interface User {
     usernameKey: string;
     passwordSalt: string;
     passwordHash: string;
+    /** 11 位中国大陆手机号（同一手机号最多注册 2 个体验账号）。 */
+    phone?: string;
     email?: string;
     /**
      * 邮箱通过验证码验证的时间。
@@ -37,12 +39,22 @@ export interface ShippingAddress {
 export declare function hashPassword(password: string, salt: Buffer): string;
 /** 定长比较，避免时序侧信道。 */
 export declare function verifyPassword(password: string, user: User): boolean;
-/** 用户名规则：3–20 位，字母数字下划线，必须以字母开头。 */
+/** 单个手机号最多可注册的体验账号数量。 */
+export declare const MAX_ACCOUNTS_PER_PHONE = 2;
+/** 校验 11 位中国大陆手机号。 */
+export declare function validatePhone(raw: unknown): {
+    ok: boolean;
+    value?: string;
+    error?: string;
+};
+/** 昵称/用户名规则：2–20 位，支持中文、字母、数字及常见符号（_ - · .）。 */
 export declare function validateUsername(raw: unknown): {
     ok: boolean;
     value?: string;
     error?: string;
 };
+/** 未填昵称时，根据手机号尾号生成一个温和的默认中文昵称。 */
+export declare function deriveUsernameFromPhone(phone: string, taken: (name: string) => boolean): string;
 export declare function validatePassword(raw: unknown): {
     ok: boolean;
     error?: string;
@@ -82,15 +94,19 @@ export declare function getDailyRegisterQuota(): {
     remainingRegisterQuota: number;
 };
 export interface RegisterInput {
-    /** 登录凭据：邮箱。 */
+    /** 登录凭据：11 位中国大陆手机号（V1.1 主流程）。 */
+    phone?: unknown;
+    /** 可选登录凭据：邮箱（兼容旧流程）。 */
     email?: unknown;
-    /** 注册时收到的验证码。 */
+    /** 注册时收到的验证码（兼容旧流程）。 */
     code?: unknown;
     password?: unknown;
     passwordConfirmation?: unknown;
-    /** 可选昵称；不填就从邮箱前缀推一个。 */
+    /** 可选昵称（支持中文）；不填则自动生成。 */
     username?: unknown;
 }
+export declare function findUsersByPhone(raw: unknown): User[];
+export declare function countByPhone(raw: unknown): number;
 export declare function registerUser(input: RegisterInput): {
     ok: true;
     user: User;

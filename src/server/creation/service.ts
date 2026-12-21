@@ -2,9 +2,10 @@ import { runPipeline } from '../pipeline-bridge.js';
 import { splitCertificate } from '../engine.js';
 import { saveCertificate } from '../certificate-store.js';
 import { createOrder, FORMULA_PRICE_CENTS, orderView } from '../orders.js';
+import { fulfilOrder } from '../fulfil.js';
 import { generateIdentity } from '../naming.js';
 import { buildInterpretation } from '../interpretation.js';
-import { PRESET_COVERS } from '../assets.js';
+import { assetsByOwner, PRESET_COVERS } from '../assets.js';
 import { safePublicEvidence } from './contract.js';
 import { getPrivateInput, updateClaim, type CreationJob } from './jobs.js';
 import { transaction, PersistentMap } from '../storage.js';
@@ -58,9 +59,50 @@ export async function processCreation(job: CreationJob): Promise<void> {
   const clues = evidence.filter(e => e.scope !== 'EFFECTIVE_SETTING').slice(0,8)
     .map(e => `${e.sourceId}: ${e.observation}`).join('\n');
   const text = String(input.text || '');
+  const presetPublic = (out.preset_public && typeof out.preset_public === 'object')
+    ? (out.preset_public as Record<string, any>)
+    : undefined;
+  const notesPyramid = (presetPublic?.notes_pyramid && typeof presetPublic.notes_pyramid === 'object')
+    ? {
+        top: String(presetPublic.notes_pyramid.top || ''),
+        heart: String(presetPublic.notes_pyramid.heart || ''),
+        base: String(presetPublic.notes_pyramid.base || ''),
+      }
+    : undefined;
+
+  // 仅当用户输入明确提到“上一支/上次那支”时，才带入上一支作品背景；否则严禁强行对比上一支
+  let previousWorkHint: string | undefined;
+  if (/(上一支|上次那支|之前那支|上次调的|上次的香|对比上次)/.test(text)) {
+    try {
+      const prev = assetsByOwner(job.userId)[0];
+      if (prev) {
+        const prevMoods = (
+          prev.interpretation?.feelings?.length
+            ? prev.interpretation.feelings
+            : (prev.feelingProfile ?? []).flatMap((g) => g.high ?? [])
+        ).slice(0, 3);
+        const moodStr = prevMoods.length ? `（主基调：${prevMoods.join('、')}）` : '';
+        previousWorkHint = `上一支作品为《${prev.name}》${moodStr}。`;
+      }
+    } catch {
+      previousWorkHint = undefined;
+    }
+  }
+
+  const empathyCtx = {
+    presetName: presetPublic?.name ? String(presetPublic.name) : undefined,
+    notesPyramid,
+    previousWorkHint,
+  };
+
+  // 即使命中 12 支预制成品香，也保留由大模型基于本次照片/文字线索个性化生成的 story 与解读，绝不用固定静态模板覆盖。
   const [identity, interpretation] = await Promise.all([
-    generateIdentity(profile, [text, clues].filter(Boolean).join('\n').slice(0,5000), job.id, job.inputDigest),
-    buildInterpretation(profile, text, Number(cert.materialCount || 0), evidence),
+    generateIdentity(profile, [text, clues].filter(Boolean).join('\n').slice(0, 5000), job.id, job.inputDigest, empathyCtx),
+    buildInterpretation(profile, text, Number(cert.materialCount || 0), evidence, {
+      taskId: job.id,
+      inputDigest: job.inputDigest,
+      ...empathyCtx,
+    }),
   ]);
   transaction(() => {
     updateClaim(job, { status: 'SAVING', formulaAssessment: cert.formulaAssessment });
@@ -72,8 +114,16 @@ export async function processCreation(job: CreationJob): Promise<void> {
       certificateId: stored.certificateId, formulaFingerprint: cert.formulaFingerprint, identityStatus: 'READY',
       nameCandidates: identity.nameCandidates, tagline: identity.tagline, description: identity.description,
       cover: PRESET_COVERS[0], interpretation });
-    updateClaim(job, { status: 'READY', orderId: order.id, response: {
-      creationId: job.id, order: orderView(order), serviceQr: '/brand/enterprise-wechat-poster.jpg',
+    // 仅限本地开发测试免付款直出（生产环境 NODE_ENV=production 永远不生效）
+    let finalOrder = order;
+    if (process.env.NODE_ENV !== 'production' && process.env.SUNSHINE_LOCAL_AUTO_FULFIL === 'true') {
+      const fulfilled = fulfilOrder(order.id, 'admin');
+      if (fulfilled.ok && fulfilled.order) {
+        finalOrder = fulfilled.order;
+      }
+    }
+    updateClaim(job, { status: 'READY', orderId: finalOrder.id, response: {
+      creationId: job.id, order: orderView(finalOrder), serviceQr: '/brand/enterprise-wechat-poster.jpg',
       preview: { feelingProfile: profile, feeling24D: cert.feeling24D, inferredFeeling24D: cert.inferredFeeling24D,
         feelingOrigins: cert.feelingOrigins, dimensionEvidence: evidence, evidenceStatus: cert.evidenceStatus,
         inputSources: input.inputSources ?? [], materialCount: cert.materialCount,

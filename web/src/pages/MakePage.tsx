@@ -637,7 +637,12 @@ export function MakePage() {
       try { await finishMakeRequest(user.id, requestId); }
       catch { window.alert('订单已创建，但本地请求记录未能清理；请保留订单信息并联系客服。'); }
       clearAuthDraftHandoff();
-      navigate(`/app/order/${d.order.id}`);
+      if (d.order.assetId) {
+        try { sessionStorage.setItem(`sunshine_fresh_reveal_${d.order.assetId}`, '1'); } catch { /* ignore */ }
+        navigate(`/app/asset/${d.order.assetId}`, { state: { freshReveal: true } });
+      } else {
+        navigate(`/app/order/${d.order.id}`);
+      }
     } catch (e) {
       let stillPending = true;
       try { stillPending = Boolean(await readPendingMake(user.id)); } catch { /* keep blocked */ }

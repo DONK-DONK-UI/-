@@ -1,9 +1,3 @@
-/**
- * 账号路由。
- *
- * 注册只要用户名 + 密码；邮箱在「我的」里可选绑定，只允许 QQ / 163 / Gmail。
- * 会话用 httpOnly cookie，前端拿不到令牌本体。
- */
 import type { Express, NextFunction, Request, Response } from "express";
 import { adjustBalance, type User } from "./users.js";
 /** 对外暴露的用户信息 —— 绝不包含 salt / hash。 */
@@ -11,6 +5,7 @@ export declare function publicUser(user: User): {
     id: string;
     uid: string;
     username: string;
+    phone: string | null;
     email: string | null;
     /** 邮箱是否已通过验证码验证。前端据此显示「已验证」标记。 */
     emailVerified: boolean;

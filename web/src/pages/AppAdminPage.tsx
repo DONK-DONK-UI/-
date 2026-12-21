@@ -13,10 +13,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Check, CircleDollarSign, ClipboardList, Clock, FlaskConical, Loader2, LogOut,
-  RefreshCw, Truck,
-  ShoppingBag, Sparkles, Wallet,
+  Check, CircleDollarSign, ClipboardList, Clock, Copy, Download, ExternalLink, Eye,
+  FlaskConical, Loader2, LogOut, Package, RefreshCw, Truck,
+  ShoppingBag, Sparkles, User, Wallet, X,
 } from 'lucide-react';
+import {
+  downloadScentShareCard,
+  renderScentShareCardDataUrl,
+  type ShareCardPayload,
+} from '../lib/share-card';
 
 interface Stats {
   total: number;
@@ -24,6 +29,22 @@ interface Stats {
   confirmed: number;
   cancelled: number;
   revenueCents: number;
+}
+
+interface CustomerViewData {
+  assetId?: string | null;
+  sourceText?: string | null;
+  name?: string | null;
+  scentFamily?: string | null;
+  themeColor?: string | null;
+  tagline?: string | null;
+  quote?: string | null;
+  story?: string | null;
+  empathyText?: string | null;
+  interpretation?: string | null;
+  notes?: { top?: string; heart?: string; base?: string } | null;
+  keywords?: string[];
+  dateText?: string | null;
 }
 
 interface Order {
@@ -42,6 +63,7 @@ interface Order {
   tagline?: string | null;
   certificateId?: string | null;
   assetId?: string | null;
+  customerView?: CustomerViewData | null;
   // 实物发货
   specLabel?: string | null;
   shippingStage?: string | null;
@@ -147,6 +169,50 @@ function fmt(iso: string): string {
   return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
+interface AdminPresetFormula {
+  preset_id: string;
+  name: string;
+  tier: string;
+  badge: string;
+  scent_family: string;
+  starting_price_text: string;
+  price_tiers: Record<string, number>;
+  sealed_formula?: {
+    total_percentage: number;
+    ingredients: Array<{
+      material_id: string;
+      name: string;
+      supplier?: string;
+      percentage: number;
+    }>;
+    batch_guides?: Record<string, {
+      volume_ml: number;
+      concentrate_weight_g: number;
+      carrier_weight_g: number;
+      total_drops: number;
+      ingredients: Array<{
+        material_id: string;
+        name: string;
+        supplier?: string;
+        percentage: number;
+        weight_g: number;
+        drops: number;
+      }>;
+    }>;
+    sop_steps?: string[];
+  };
+}
+
+interface RealMaterialItem {
+  material_id: string;
+  name: string;
+  supplier: string;
+  type: string;
+  bottle_volume_ml: number;
+  initial_stock_ml: number;
+  unit_price_cny: number;
+}
+
 export function AppAdminPage() {
   const [authed, setAuthed] = useState<boolean | null>(null);
   const [configured, setConfigured] = useState(true);
@@ -158,6 +224,52 @@ export function AppAdminPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
+  /** 展开查看客户完整视角：存 orderId → boolean。 */
+  const [customerOpen, setCustomerOpen] = useState<Record<string, boolean>>({});
+  const [copiedSrcId, setCopiedSrcId] = useState<string | null>(null);
+  const [previewCard, setPreviewCard] = useState<{ title: string; dataUrl: string; payload: ShareCardPayload } | null>(null);
+
+  const buildOrderSharePayload = (o: Order): ShareCardPayload => {
+    const cv = o.customerView;
+    const d = o.createdAt ? new Date(o.createdAt) : new Date();
+    const fallbackDate = Number.isNaN(d.getTime())
+      ? ''
+      : `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+    return {
+      name: cv?.name || o.nameCandidates?.[0] || '专属定制香',
+      certificateId: o.certificateId || undefined,
+      scentFamily: cv?.scentFamily || undefined,
+      themeColor: cv?.themeColor || undefined,
+      tagline: cv?.tagline || o.tagline || undefined,
+      quote: cv?.quote || (o.sourceText ? o.sourceText.slice(0, 42) : undefined),
+      empathyText: cv?.empathyText || cv?.story || o.tagline || '属于此刻的专属气味记忆。',
+      interpretation: cv?.interpretation || undefined,
+      notes: cv?.notes || undefined,
+      keywords: cv?.keywords || [],
+      dateText: cv?.dateText || fallbackDate,
+    };
+  };
+
+  const copyCustomerSource = async (o: Order) => {
+    const text = o.customerView?.sourceText || o.sourceText || '';
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch { /* ignore clipboard fallback */ }
+    setCopiedSrcId(o.id);
+    window.setTimeout(() => setCopiedSrcId((cur) => (cur === o.id ? null : cur)), 2000);
+  };
+
+  const openOrderCardPreview = (o: Order) => {
+    try {
+      const payload = buildOrderSharePayload(o);
+      const dataUrl = renderScentShareCardDataUrl(payload);
+      setPreviewCard({ title: payload.name, dataUrl, payload });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '生成香卡预览失败');
+    }
+  };
+
   /** 展开查看配方明细：存 certificateId → 明细。 */
   const [formulas, setFormulas] = useState<Record<string, FormulaDetail | 'loading' | 'error'>>({});
   /** 每个配方当前选中的瓶型（10ml / 30ml / 50ml）。 */
@@ -167,6 +279,11 @@ export function AppAdminPage() {
   const [showAssetsLab, setShowAssetsLab] = useState(false);
   const [scentWishes, setScentWishes] = useState<ScentWishItem[]>([]);
   const [showWishPool, setShowWishPool] = useState(false);
+  const [adminPresets, setAdminPresets] = useState<AdminPresetFormula[]>([]);
+  const [realMaterials, setRealMaterials] = useState<RealMaterialItem[]>([]);
+  const [showPresetSop, setShowPresetSop] = useState(false);
+  const [sopSubTab, setSopSubTab] = useState<'presets' | 'materials'>('presets');
+  const [sopBatchSize, setSopBatchSize] = useState<'10ml' | '30ml' | '50ml'>('10ml');
   /** 发货表单：存 orderId → {carrier, tracking}。 */
   const [shipForm, setShipForm] = useState<Record<string, { carrier: string; tracking: string }>>({});
 
@@ -226,6 +343,17 @@ export function AppAdminPage() {
         .then((wd) => {
           if (wd && Array.isArray(wd.wishes)) {
             setScentWishes(wd.wishes as ScentWishItem[]);
+          }
+        })
+        .catch(() => {});
+      fetch('/api/admin/preset-library', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((pd) => {
+          if (pd && Array.isArray(pd.presets)) {
+            setAdminPresets(pd.presets as AdminPresetFormula[]);
+          }
+          if (pd && Array.isArray(pd.materials)) {
+            setRealMaterials(pd.materials as RealMaterialItem[]);
           }
         })
         .catch(() => {});
@@ -395,7 +523,121 @@ export function AppAdminPage() {
             <Sparkles size={15} />
             {showWishPool ? '收起新香许愿池' : `新香许愿池（${scentWishes.length}）`}
           </button>
+          <button
+            type="button"
+            className="adm-survey-link"
+            onClick={() => setShowPresetSop((v) => !v)}
+          >
+            <Package size={15} />
+            {showPresetSop ? '收起调香台 SOP & 原料库' : `调香台 SOP & 原料库（${adminPresets.length}香 / ${realMaterials.length}瓶）`}
+          </button>
         </div>
+
+        {showPresetSop && (
+          <section className="adm-lab-panel" style={{ marginBottom: 14 }}>
+            <div className="adm-lab-panel__head" style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+              <div>
+                <strong>调香台真实配方 SOP 与采购原料库（仅后台可见）</strong>
+                <small style={{ display: 'block' }}>
+                  统一 15% 精油 + 85% 挥发液（MMB/DPM），0.03g/滴 · 10ml=1.50g(50滴) / 30ml=4.50g(150滴) / 50ml=7.50g(250滴)
+                </small>
+              </div>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                <button
+                  type="button"
+                  className="adm-survey-link"
+                  style={{ background: sopSubTab === 'presets' ? '#18362B' : undefined, color: sopSubTab === 'presets' ? '#FFF' : undefined }}
+                  onClick={() => setSopSubTab('presets')}
+                >
+                  18 支成品香 SOP
+                </button>
+                <button
+                  type="button"
+                  className="adm-survey-link"
+                  style={{ background: sopSubTab === 'materials' ? '#18362B' : undefined, color: sopSubTab === 'materials' ? '#FFF' : undefined }}
+                  onClick={() => setSopSubTab('materials')}
+                >
+                  31 瓶真实采购原料
+                </button>
+                {sopSubTab === 'presets' && (['10ml', '30ml', '50ml'] as const).map((sz) => (
+                  <button
+                    key={sz}
+                    type="button"
+                    className="adm-survey-link"
+                    style={{
+                      padding: '4px 10px',
+                      background: sopBatchSize === sz ? '#8B6914' : undefined,
+                      color: sopBatchSize === sz ? '#FFF' : undefined,
+                    }}
+                    onClick={() => setSopBatchSize(sz)}
+                  >
+                    {sz}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {sopSubTab === 'presets' ? (
+              <ul className="adm-lab-list">
+                {adminPresets.map((p) => {
+                  const guide = p.sealed_formula?.batch_guides?.[sopBatchSize];
+                  return (
+                    <li key={p.preset_id} className="adm-lab-item">
+                      <div className="adm-lab-item__row">
+                        <div>
+                          <strong className="font-mono">{p.preset_id}</strong>
+                          <strong style={{ marginLeft: 8 }}>{p.name}</strong>
+                          <small style={{ marginLeft: 8, color: '#68706A' }}>
+                            {p.scent_family} · {p.starting_price_text}
+                          </small>
+                        </div>
+                        <span className="adm-batch-fallback-tag">
+                          {sopBatchSize}：精油 {guide?.concentrate_weight_g ?? 0}g（{guide?.total_drops ?? 0}滴）+ 挥发液 {guide?.carrier_weight_g ?? 0}g
+                        </span>
+                      </div>
+                      <div style={{ marginTop: 6, fontSize: 12.5, color: '#18362B', display: 'grid', gap: 3 }}>
+                        {(guide?.ingredients ?? []).map((ing) => (
+                          <div key={`${p.preset_id}-${ing.material_id}`}>
+                            <span className="font-mono" style={{ color: '#68706A' }}>[{ing.material_id}]</span>{' '}
+                            <strong>{ing.name}</strong>（{ing.supplier}）：{ing.percentage}% →{' '}
+                            <strong>{ing.weight_g}g / {ing.drops} 滴</strong>
+                          </div>
+                        ))}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div style={{ overflowX: 'auto', marginTop: 10 }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
+                  <thead>
+                    <tr style={{ borderBottom: '1px solid #D8DFDA', textAlign: 'left', color: '#4A544E' }}>
+                      <th style={{ padding: '6px 8px' }}>编号</th>
+                      <th style={{ padding: '6px 8px' }}>原料名称</th>
+                      <th style={{ padding: '6px 8px' }}>供应商</th>
+                      <th style={{ padding: '6px 8px' }}>类型</th>
+                      <th style={{ padding: '6px 8px' }}>初始库存</th>
+                      <th style={{ padding: '6px 8px' }}>采购单价</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {realMaterials.map((m) => (
+                      <tr key={m.material_id} style={{ borderBottom: '1px dashed #E5EAE7' }}>
+                        <td className="font-mono" style={{ padding: '6px 8px' }}>{m.material_id}</td>
+                        <td style={{ padding: '6px 8px', fontWeight: 600 }}>{m.name}</td>
+                        <td style={{ padding: '6px 8px' }}>{m.supplier}</td>
+                        <td style={{ padding: '6px 8px' }}>{m.type === 'essential_oil' ? '纯单方精油' : '成品香精'}</td>
+                        <td style={{ padding: '6px 8px' }}>{m.initial_stock_ml} ml</td>
+                        <td style={{ padding: '6px 8px' }}>¥{m.unit_price_cny.toFixed(2)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        )}
 
         {showWishPool && (
           <section className="adm-lab-panel">
@@ -573,6 +815,121 @@ export function AppAdminPage() {
                   <p className="adm-order__cert font-mono">编号 {o.certificateId}</p>
                 )}
 
+                {/* 客户完整视角 / 定制资料 */}
+                {(o.customerView || o.sourceText || o.kind !== 'TOPUP') && (
+                  <div className="adm-formula" style={{ marginTop: 8 }}>
+                    <button
+                      type="button"
+                      className="adm-formula__toggle"
+                      onClick={() => setCustomerOpen((prev) => ({ ...prev, [o.id]: !prev[o.id] }))}
+                    >
+                      <User size={14} />
+                      {customerOpen[o.id] ? '收起客户视角' : '查看客户视角 / 定制资料'}
+                    </button>
+
+                    {customerOpen[o.id] && (() => {
+                      const cv = o.customerView;
+                      const src = cv?.sourceText || o.sourceText;
+                      const assetId = cv?.assetId || o.assetId;
+                      return (
+                        <div
+                          style={{
+                            marginTop: 8,
+                            padding: '12px 14px',
+                            borderRadius: 10,
+                            background: '#FAF8F3',
+                            border: '1px solid rgba(31, 68, 50, 0.14)',
+                            fontSize: 13,
+                            lineHeight: 1.65,
+                            color: '#2A2824',
+                          }}
+                        >
+                          {src && (
+                            <div style={{ marginBottom: 10, paddingBottom: 10, borderBottom: '1px dashed rgba(31,68,50,0.14)' }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                                <strong style={{ color: '#1F4432', fontSize: 12 }}>客户原始描述</strong>
+                                <button
+                                  type="button"
+                                  className="adm-btn adm-btn--ghost"
+                                  style={{ padding: '3px 8px', fontSize: 12 }}
+                                  onClick={() => void copyCustomerSource(o)}
+                                >
+                                  <Copy size={12} /> {copiedSrcId === o.id ? '已复制' : '一键复制描述'}
+                                </button>
+                              </div>
+                              <p style={{ margin: 0, color: '#4B473F', whiteSpace: 'pre-wrap' }}>{src}</p>
+                            </div>
+                          )}
+
+                          <div style={{ display: 'grid', gap: 6 }}>
+                            <div>
+                              <strong style={{ color: '#1F4432' }}>作品名：</strong>
+                              <span>{cv?.name || o.nameCandidates?.[0] || '待生成'}</span>
+                              {cv?.scentFamily && (
+                                <span
+                                  style={{
+                                    marginLeft: 8,
+                                    padding: '1px 7px',
+                                    borderRadius: 99,
+                                    background: cv.themeColor || '#1F4432',
+                                    color: '#FAF7F0',
+                                    fontSize: 11,
+                                  }}
+                                >
+                                  {cv.scentFamily}
+                                </span>
+                              )}
+                            </div>
+                            {(cv?.tagline || o.tagline) && (
+                              <div><strong style={{ color: '#1F4432' }}>主引文：</strong>{cv?.tagline || o.tagline}</div>
+                            )}
+                            {(cv?.empathyText || cv?.story) && (
+                              <div><strong style={{ color: '#1F4432' }}>调香手记：</strong>{cv?.empathyText || cv?.story}</div>
+                            )}
+                            {cv?.interpretation && (
+                              <div><strong style={{ color: '#1F4432' }}>适用场景：</strong>{cv.interpretation}</div>
+                            )}
+                            {cv?.notes && (cv.notes.top || cv.notes.heart || cv.notes.base) && (
+                              <div>
+                                <strong style={{ color: '#1F4432' }}>三阶香调：</strong>
+                                前调 {cv.notes.top || '—'} · 中调 {cv.notes.heart || '—'} · 后调 {cv.notes.base || '—'}
+                              </div>
+                            )}
+                          </div>
+
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+                            <button
+                              type="button"
+                              className="adm-btn adm-btn--ghost"
+                              onClick={() => openOrderCardPreview(o)}
+                            >
+                              <Eye size={13} /> 预览香卡
+                            </button>
+                            <button
+                              type="button"
+                              className="adm-btn adm-btn--primary"
+                              onClick={() => downloadScentShareCard(buildOrderSharePayload(o))}
+                            >
+                              <Download size={13} /> 保存香卡 PNG
+                            </button>
+                            {assetId && (
+                              <a
+                                href={`/app/asset/${encodeURIComponent(assetId)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="adm-btn adm-btn--ghost"
+                                style={{ textDecoration: 'none' }}
+                              >
+                                <ExternalLink size={13} /> 打开客户结果页
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                )}
+
                 {/* 配方明细 —— 客服照这个下料做香水 */}
                 {o.kind === 'FORMULA' && o.certificateId && (
                   <div className="adm-formula">
@@ -729,6 +1086,72 @@ export function AppAdminPage() {
           </ul>
         )}
       </div>
+
+      {previewCard && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 120,
+            background: 'rgba(15, 22, 18, 0.72)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+          }}
+          onClick={() => setPreviewCard(null)}
+        >
+          <div
+            style={{
+              background: '#FAF8F3',
+              borderRadius: 16,
+              padding: 16,
+              maxWidth: 420,
+              width: '100%',
+              maxHeight: '92vh',
+              overflow: 'auto',
+              boxShadow: '0 24px 60px rgba(0,0,0,0.35)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <strong style={{ color: '#1F4432', fontSize: 15 }}>气味香卡预览 · {previewCard.title}</strong>
+              <button
+                type="button"
+                className="adm-btn adm-btn--ghost"
+                style={{ padding: '4px 8px' }}
+                onClick={() => setPreviewCard(null)}
+              >
+                <X size={15} />
+              </button>
+            </div>
+            <img
+              src={previewCard.dataUrl}
+              alt={previewCard.title}
+              style={{ width: '100%', height: 'auto', borderRadius: 10, display: 'block', border: '1px solid rgba(0,0,0,0.08)' }}
+            />
+            <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+              <button
+                type="button"
+                className="adm-btn adm-btn--primary"
+                style={{ flex: 1, justifyContent: 'center' }}
+                onClick={() => downloadScentShareCard(previewCard.payload)}
+              >
+                <Download size={14} /> 保存香卡 PNG
+              </button>
+              <button
+                type="button"
+                className="adm-btn adm-btn--ghost"
+                onClick={() => setPreviewCard(null)}
+              >
+                关闭
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -269,6 +269,126 @@ export const PRESET_SCENTS_PUBLIC: PresetScentPublic[] = [
     moods: ['深烘咖啡', '乌木沉香', '主理人压场'],
     feeling_24d: { darkness: 'HIGH', density: 'HIGH', richness: 'HIGH', woodiness: 'HIGH', warmth: 'HIGH', tension: 'HIGH', sweetness: 'LOW', airiness: 'LOW', brightness: 'LOW' },
   },
+  {
+    preset_id: 'PRESET-13',
+    name: '空山禅茶',
+    tier: 'value_pick',
+    rank: 13,
+    badge: '人气新香',
+    scent_family: '茶香调',
+    aura: 'forest',
+    gradient: 'linear-gradient(145deg, #102B22 0%, #1F5140 54%, #13362B 100%)',
+    accent: '#9EE0C5',
+    svgKind: 'tea',
+    price_tiers: { '10ml': 9.9, '30ml': 19.9, '50ml': 29.9 },
+    starting_price_text: '¥9.9 起',
+    sweetness_level: 'LOW',
+    notes_pyramid: { top: '青翠茶芽 · 微凉山雾', heart: '全季禅茶 · 焙火乌龙', base: '干爽雪松 · 静谧木韵' },
+    story: '全季大堂那种一进门就让人安静下来的禅茶底子，加了一点干爽雪松收尾，放宿舍或书房特别稳心。',
+    evidence_refs: ['高平静度与低甜度对应全季禅茶与微苦茶芽结构', '清透木质收尾适合独处阅读、复习与午后静心'],
+    moods: ['全季禅茶', '清苦稳心', '书桌静气'],
+    feeling_24d: { calmness: 'HIGH', transparency: 'HIGH', woodiness: 'HIGH', dryness: 'HIGH', freshness: 'HIGH', openness: 'HIGH', sweetness: 'LOW', density: 'LOW', richness: 'LOW', tension: 'LOW' },
+  },
+  {
+    preset_id: 'PRESET-14',
+    name: '夏夜栀子茉莉',
+    tier: 'value_pick',
+    rank: 14,
+    badge: '人气新香',
+    scent_family: '花果调',
+    aura: 'pink',
+    gradient: 'linear-gradient(145deg, #213626 0%, #3F694A 54%, #28422F 100%)',
+    accent: '#E9F2C9',
+    svgKind: 'blossom',
+    price_tiers: { '10ml': 9.9, '30ml': 19.9, '50ml': 29.9 },
+    starting_price_text: '¥9.9 起',
+    sweetness_level: 'MEDIUM',
+    notes_pyramid: { top: '清润橙花 · 晚风露水', heart: '含露栀子花 · 银泉茉莉', base: '洁净白花尾韵 · 轻柔绿意' },
+    story: '夏夜路过花坛闻到的那种干净白花香，栀子带一点水灵绿意，茉莉和橙花托在后面，清甜不发腻。',
+    evidence_refs: ['花香与柔和度由栀子花与银泉茉莉呈现水灵白花层次', '橙花提亮避免白花调发闷发晕'],
+    moods: ['水灵白花', '夏夜晚风', '清甜干净'],
+    feeling_24d: { floral: 'HIGH', freshness: 'HIGH', softness: 'HIGH', brightness: 'HIGH', intimacy: 'HIGH', sweetness: 'MEDIUM', darkness: 'LOW', sharpness: 'LOW', density: 'LOW' },
+  },
+  {
+    preset_id: 'PRESET-15',
+    name: '青梅煮茶',
+    tier: 'value_pick',
+    rank: 15,
+    badge: '人气新香',
+    scent_family: '茶香调',
+    aura: 'mist',
+    gradient: 'linear-gradient(145deg, #143326 0%, #2B664B 54%, #1A402F 100%)',
+    accent: '#C4F0A8',
+    svgKind: 'tea',
+    price_tiers: { '10ml': 9.9, '30ml': 22.9, '50ml': 32.9 },
+    starting_price_text: '¥9.9 起',
+    sweetness_level: 'MEDIUM',
+    notes_pyramid: { top: '脆青梅 · 鲜爽煎茶', heart: '龙井绿茶 · 微酸果香', base: '清雅柏木 · 干净茶尾' },
+    story: '酸甜爽口的青梅撞进热气腾腾的绿茶汤，后端有一点点柏木收口，闻着解腻提神，越闻越上头。',
+    evidence_refs: ['鲜活绿意与微酸果感来自梅子煎茶与龙井绿茶', '柏木轻收尾让茶果香更耐闻不甜腻'],
+    moods: ['青梅果茶', '解腻提神', '鲜爽绿意'],
+    feeling_24d: { freshness: 'HIGH', greenness: 'HIGH', brightness: 'HIGH', transparency: 'HIGH', airiness: 'HIGH', sweetness: 'MEDIUM', darkness: 'LOW', density: 'LOW', richness: 'LOW' },
+  },
+  {
+    preset_id: 'PRESET-16',
+    name: '云端酒店大堂',
+    tier: 'luxury_reserve',
+    rank: 16,
+    badge: '高奢典藏',
+    scent_family: '木质调',
+    aura: 'amber',
+    gradient: 'linear-gradient(145deg, #241D14 0%, #4E3E2A 54%, #2E251A 100%)',
+    accent: '#F0D399',
+    svgKind: 'moon',
+    price_tiers: { '30ml': 68, '50ml礼盒': 108 },
+    starting_price_text: '¥68 起',
+    sweetness_level: 'LOW',
+    notes_pyramid: { top: '清雅佛手柑 · 酒店白茶', heart: '香格里拉典藏 · 丽思卡尔顿木香', base: '干爽雪松 · 沉稳高定木质' },
+    story: '推开五星酒店旋转门迎面而来的高级感，香格里拉的温润加上丽思卡尔顿的冷冽木质，放客厅或卧室立刻显质感。',
+    evidence_refs: ['高开阔感与木质结构复刻五星级酒店大堂高级空间香', '雪松兜底让留香立体持久、沉稳大气'],
+    moods: ['五星酒店', '大气空间', '沉稳木质'],
+    feeling_24d: { openness: 'HIGH', woodiness: 'HIGH', calmness: 'HIGH', richness: 'HIGH', warmth: 'MEDIUM', distance: 'HIGH', sweetness: 'LOW', sharpness: 'LOW' },
+  },
+  {
+    preset_id: 'PRESET-17',
+    name: '深夜好眠薰衣草',
+    tier: 'value_pick',
+    rank: 17,
+    badge: '人气新香',
+    scent_family: '木质调',
+    aura: 'twilight',
+    gradient: 'linear-gradient(145deg, #1E1938 0%, #3D326E 54%, #272047 100%)',
+    accent: '#D5C6FF',
+    svgKind: 'moon',
+    price_tiers: { '10ml': 9.9, '30ml': 19.9, '50ml': 29.9 },
+    starting_price_text: '¥9.9 起',
+    sweetness_level: 'LOW',
+    notes_pyramid: { top: '舒缓草本薰衣草 · 晚风', heart: '柔润香草 · 轻木质', base: '沉稳雪松 · 安心眠意' },
+    story: '不是刺鼻的廉价花露水薰衣草，加了天然香草和雪松把草本味揉软，晚上放床头特别容易把紧绷神经松下来。',
+    evidence_refs: ['高平静度与柔和度由薰衣草与香草精油舒缓搭配', '雪松木质托底营造安稳助眠的卧室氛围'],
+    moods: ['床头助眠', '柔和草本', '放松神经'],
+    feeling_24d: { calmness: 'HIGH', softness: 'HIGH', intimacy: 'HIGH', warmth: 'MEDIUM', woodiness: 'MEDIUM', sweetness: 'LOW', sharpness: 'LOW', tension: 'LOW' },
+  },
+  {
+    preset_id: 'PRESET-18',
+    name: '轻甜小苍兰邂逅',
+    tier: 'luxury_reserve',
+    rank: 18,
+    badge: '高奢典藏',
+    scent_family: '花果调',
+    aura: 'pink',
+    gradient: 'linear-gradient(145deg, #3D1C2B 0%, #753753 54%, #4D2436 100%)',
+    accent: '#FFD1E3',
+    svgKind: 'blossom',
+    price_tiers: { '30ml': 59, '50ml礼盒': 99 },
+    starting_price_text: '¥59 起',
+    sweetness_level: 'MEDIUM',
+    notes_pyramid: { top: '清脆英国梨 · 初绽小苍兰', heart: '温柔白花 · 柔粉花束', base: '优雅邂逅尾韵 · 洁净广藿木香' },
+    story: '多汁清脆的梨子混着刚摘的小苍兰，后段带一点邂逅的温柔高级脂粉木香，女生宿舍和梳妆台闭眼入不踩雷。',
+    evidence_refs: ['明亮花果与轻甜层次由英梨小苍兰与小苍兰叠加', '邂逅尾韵提升整体留香质感与温柔氛围'],
+    moods: ['英梨小苍兰', '温柔邂逅', '轻甜气质'],
+    feeling_24d: { floral: 'HIGH', brightness: 'HIGH', softness: 'HIGH', sweetness: 'MEDIUM', intimacy: 'HIGH', airiness: 'HIGH', darkness: 'LOW', sharpness: 'LOW' },
+  },
 ];
 
 const BAND_SCORE: Record<string, number> = { LOW: 0.15, MEDIUM: 0.5, HIGH: 0.85, UNKNOWN: 0.5 };
@@ -282,10 +402,16 @@ const PRESET_KEYWORDS: Record<string, string[]> = {
   'PRESET-06': ['白衬衫', '皂感', '棉麻', '洗衣'],
   'PRESET-07': ['壁炉', '冬夜', '琥珀', '烟熏'],
   'PRESET-08': ['玫瑰', '微醺', '香槟'],
-  'PRESET-09': ['檀木', '焚香', '乳香', '禅'],
+  'PRESET-09': ['檀木', '焚香', '乳香', '寺庙'],
   'PRESET-10': ['旧书店', '皮革', '书页', '广藿'],
   'PRESET-11': ['星夜', '冷杉', '龙涎', '银河'],
   'PRESET-12': ['咖啡', '沉香', '乌木'],
+  'PRESET-13': ['禅茶', '空山', '全季'],
+  'PRESET-14': ['栀子', '茉莉', '夏夜'],
+  'PRESET-15': ['青梅', '煎茶', '煮茶', '梅子'],
+  'PRESET-16': ['酒店大堂', '香格里拉', '丽思卡尔顿', '五星酒店'],
+  'PRESET-17': ['薰衣草', '好眠', '助眠', '安睡'],
+  'PRESET-18': ['小苍兰', '英梨', '邂逅'],
 };
 
 const NICHE_UNCOVERED_KEYWORDS = [
@@ -348,14 +474,33 @@ export function matchPresetByFeeling(
     return { matchStatus: 'MATCHED', preset: keywordHit, score: Number(Math.max(best.score, 0.92).toFixed(4)) };
   }
 
-  if (hitNiche || best.score < 0.58) {
+  if (hitNiche || best.score < 0.42) {
     return {
       matchStatus: 'UNMATCHED_DEVELOPING',
       nearestPreset: best.preset,
       score: Number(best.score.toFixed(4)),
-      reason: hitNiche ? `检测到暂无对应成品香的小众灵感「${hitNiche}」` : '当前 12 支成品香匹配度低于阈值 0.58',
+      reason: hitNiche ? `检测到暂无对应成品香的小众灵感「${hitNiche}」` : '当前 12 支成品香匹配度低于阈值 0.42',
     };
   }
 
   return { matchStatus: 'MATCHED', preset: best.preset, score: Number(best.score.toFixed(4)) };
+}
+
+/** 根据凭证号或作品名反查对应的预制成品香公开档案（供结果页展示规格与摊位取香编号）。 */
+export function findPresetByCertificateOrName(
+  certificateId?: string | null,
+  name?: string | null,
+): PresetScentPublic | null {
+  const cert = String(certificateId || '').toUpperCase();
+  const idMatch = cert.match(/PRESET-\d{2}/);
+  if (idMatch) {
+    const byId = PRESET_SCENTS_PUBLIC.find((p) => p.preset_id === idMatch[0]);
+    if (byId) return byId;
+  }
+  const title = String(name || '');
+  if (title) {
+    const byName = PRESET_SCENTS_PUBLIC.find((p) => title.includes(p.name));
+    if (byName) return byName;
+  }
+  return null;
 }

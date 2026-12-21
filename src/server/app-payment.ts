@@ -204,7 +204,7 @@ export function buildPaymentForm(order: AppOrder): string {
   if (!sdk) throw new Error("支付宝密钥尚未配置");
   const base = publicBaseUrl();
 
-  return sdk.pageExecute("alipay.trade.wap.pay", "POST", {
+  return sdk.pageExecute("alipay.trade.wap.pay", "GET", {
     returnUrl: `${base}/app/order/${encodeURIComponent(order.id)}?returned=1`,
     notifyUrl: `${base}/api/alipay/app-notify`,
     timestamp: alipayTimestamp(),
@@ -291,10 +291,8 @@ export function registerAppPaymentRoutes(app: Express): void {
   });
 
   /**
-   * 发起支付：返回支付表单 HTML。
-   *
-   * 前端必须把这段 HTML 渲染出来并提交表单，
-   * 不能当成 URL 去跳转（那样只会看到一堆参数）。
+   * 发起支付：返回带完整签名的支付宝跳转 URL（GET）。
+   * 跨浏览器或移动端跳转时不会丢失 POST 参数，避免 openapi.alipay.com 白屏。
    */
   app.post("/api/app/orders/:id/pay", requireUser, async (req: Request, res: Response) => {
     const order = getOrder(req.params.id);
@@ -324,11 +322,11 @@ export function registerAppPaymentRoutes(app: Express): void {
     }
 
     try {
-      const paymentHtml = buildPaymentForm(order);
-      return res.json({ paymentHtml });
+      const paymentUrl = buildPaymentForm(order);
+      return res.json({ paymentUrl, url: paymentUrl });
     } catch (err) {
       const detail = err instanceof Error ? err.message : String(err);
-      console.error("[pay] 生成支付表单失败:", detail);
+      console.error("[pay] 生成支付链接失败:", detail);
       return res.status(502).json({ error: "暂时无法创建支付，稍后再试" });
     }
   });

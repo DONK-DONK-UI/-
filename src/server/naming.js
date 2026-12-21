@@ -49,37 +49,45 @@ export function templateNames(feelingProfile, seedText) {
     ].map((n) => n.trim()).filter(Boolean);
 }
 /**
- * 让模型根据感觉画像起名并写简介。
+ * 让模型根据感觉画像起名并写高共鸣「写给你的此刻」短文。
  * 失败时抛错，由调用方回退到模板。
  */
-async function modelName(feelingProfile, sourceText, taskId, inputDigest) {
+async function modelName(feelingProfile, sourceText, taskId, inputDigest, context) {
     const profileText = feelingProfile
         .filter((g) => g.high.length || g.low.length)
         .map((g) => `${g.label}：${g.high.length ? g.high.join("、") : "—"}${g.low.length ? `（克制 ${g.low.join("、")}）` : ""}`)
         .join("\n");
-    const prompt = `你是一位香水命名师。下面是这支香水的气味画像：
+    const presetLabel = context?.presetName ? `《${context.presetName}》` : "";
+    const notesLine = context?.notesPyramid
+        ? `本次选中的室内无火香薰${presetLabel}气味元素（仅作选词参考，严禁按“前调/中调/后调”背说明书）：${[context.notesPyramid.top, context.notesPyramid.heart, context.notesPyramid.base].filter(Boolean).join("、")}\n`
+        : "";
+    const historyLine = context?.previousWorkHint
+        ? `用户主动提到了上一支香：${context.previousWorkHint}\n`
+        : "";
+    const prompt = `你是西安本地一家无火香薰工作室的主理人，面对的顾客主要是西安的大学生和年轻上班族，正在像朋友聊天一样顺嘴推荐一支摆在宿舍、书桌或卧室里的【室内无火香薰】。下面是这支香薰的气味画像：
 
 ${profileText}
 
-${sourceText ? `用户的原始描述：「${sourceText}」\n` : ""}
+${sourceText ? `用户当下的状态与场景：\n${sourceText}\n` : ""}${notesLine}${historyLine}
 请完成三件事，用 JSON 输出：
 
-1. "names"：给 5 个中文名字候选。要求：
-   - 每个 2–6 个字，像人取的名字，有画面感，不要文绉绉
-   - 不要出现「香」「调」「配方」「香水」这类词
-   - 不要出现具体原料名（客户看不到配方）
-   - 5 个之间风格要有差异，不要全是「X的Y」句式
-   - 避免生僻字，念着要顺口
+1. "names"：给 5 个中文名字候选（2–6 字，自然有画面感，不带“香/调/配方/香水”和工业术语，避免生僻字）。
 
-2. "tagline"：作品页最显眼的那一句**气味描述**，15–30 字。
-   - 要有画面感、像诗，写「闻起来的世界」而不是介绍产品
-   - 可以用「、」并列两三个意象，结尾落在一个具体的感受上
-   - 例：「雨后的空气、潮湿的树皮，和一点远处的冷意。」
-   - 不要广告腔；不要「仿佛」「令人」「交织」「氤氲」「宛如」这类词
-   - 不要出现具体原料名，不要出现「香」「调」「配方」这类词
+2. "tagline"：一句话概括这支室内无火香薰在屋里的体感（12–24 字，口语自然，无冒号/破折号/双引号）。
 
-3. "description"：一段 60–110 字，接着说这支气味前中后怎么变、什么场合用。
-   同样只写闻起来的感觉，不写成分、不写工艺。
+3. "description"（主手记，严格 45–75 字，只写 2 句话！像微信给朋友顺嘴回消息一样自然）：
+   - 第一句：直接点出西安本地日常环境或当下状态的真实体感（例如西安秋冬连阴雨的湿冷、冬天宿舍暖气开太足的燥闷、自习室熬夜刷题/写代码，严禁用“看你写/你提到/我读到了”开头，严禁“十三朝古都/大唐/兵马俑/网红打卡”等景区宣传腔）。
+   - 第二句：直接说这支【室内无火香薰】${presetLabel}摆在屋里实际闻起来什么感觉、怎么解这个劲（暖木/花香写放松踏实，草木/茶香写清神解闷）。允许长短句不工整，说完就停，严禁结尾升华鸡汤。
+   - 【硬性黑名单，全文命中数必须为 0】严禁出现：“最忌讳”“最怕甜得发腻”“不抢戏”“空气是透亮的”“恰到好处”“仿佛”“宛如”“一丝”“一抹”“交织”“治愈”“温柔地”“陪你”“贴着皮肤”“手腕”“喷在”“前调/中调/后调”“表面……其实……”“并非……而是……”。未提供上一支香信息时严禁提“上一支”。
+   - 【标点】严禁使用冒号（：）、破折号（——）、双引号（“”），禁止排比。
+
+【微信顺嘴回消息式 Few-Shot 示范（严格 2 句、45–75 字）】
+- 示范 1（《雨后松林》）：
+  西安一下连阴雨屋里又冷又潮，背单词很容易越看越烦。这支《雨后松林》带点冷杉和湿树叶的清苦劲，闻着不腻，刚好把屋里那股闷压下去。
+- 示范 2（《白茶清欢》）：
+  冬天宿舍暖气开太足，半夜写代码脑子容易发木。《白茶清欢》就是干净微凉的茶汤味，闻着清净，不会甜得头晕。
+- 示范 3（《微醺玫瑰与雪松》）：
+  忙完一摊子事回宿舍其实不想再被浓味刺激，就想松口气。《微醺玫瑰与雪松》把玫瑰压得很低，靠雪松兜底，暖融融的。
 
 只输出 JSON，格式：
 {"names":["名1","名2","名3","名4","名5"],"tagline":"...","description":"..."}`;
@@ -113,11 +121,11 @@ ${sourceText ? `用户的原始描述：「${sourceText}」\n` : ""}
  *
  * 模型失败时用模板兜底 —— 名字不能因为模型抖动就生成不出来。
  */
-export async function generateIdentity(feelingProfile, sourceText, taskId, inputDigest) {
+export async function generateIdentity(feelingProfile, sourceText, taskId, inputDigest, context) {
     const fallbackNames = templateNames(feelingProfile, sourceText);
     if (cpaConfigured()) {
         try {
-            const m = await modelName(feelingProfile, sourceText, taskId, inputDigest);
+            const m = await modelName(feelingProfile, sourceText, taskId, inputDigest, context);
             return {
                 // 模型候选在前，模板候选兜底（避免全部重名时无解）
                 nameCandidates: [...m.names, ...fallbackNames],
@@ -165,6 +173,6 @@ function fallbackDescription(profile) {
     const opening = parts[0] ?? "";
     const later = parts.slice(1, 3).join("、");
     return later
-        ? `刚喷上是${opening}，过一会儿${later}慢慢出来。不吵，靠近才闻得到，适合平时自己用。`
-        : `主要就是${opening}，一条线走到底。不复杂，但耐闻。`;
+        ? `放书桌边先散出一阵${opening}，过一会儿${later}慢慢稳住房间空气，不抢戏，也不发闷。`
+        : `摆在屋里就是干干净净的${opening}，不甜不腻，放桌角耐闻。`;
 }

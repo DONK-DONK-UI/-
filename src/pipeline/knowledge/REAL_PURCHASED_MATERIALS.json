@@ -1,0 +1,304 @@
+{
+  "schema_version": "REAL_PURCHASED_MATERIALS_V1",
+  "summary": {
+    "total_bottles": 31,
+    "unique_scent_count": 29,
+    "duplicate_scent_names": [
+      "薰衣草",
+      "香格里拉"
+    ],
+    "default_concentrate_ratio_pct": 15,
+    "default_carrier_ratio_pct": 85,
+    "grams_per_drop": 0.03
+  },
+  "carrier": {
+    "material_id": "CARRIER-MMB",
+    "name": "无火香薰挥发液（MMB/DPM）",
+    "supplier": "标准无火香薰扩香基液",
+    "type": "carrier",
+    "carrier_ratio_pct": 85,
+    "concentrate_ratio_pct": 15,
+    "grams_per_drop": 0.03
+  },
+  "materials": [
+    {
+      "material_id": "MAT-NVT-01",
+      "name": "小苍兰",
+      "supplier": "诺维塔",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 1.5
+    },
+    {
+      "material_id": "MAT-NVT-02",
+      "name": "薰衣草",
+      "supplier": "诺维塔",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 1.5
+    },
+    {
+      "material_id": "MAT-NVT-03",
+      "name": "沉香",
+      "supplier": "诺维塔",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 1.5
+    },
+    {
+      "material_id": "MAT-NVT-04",
+      "name": "橙花",
+      "supplier": "诺维塔",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 1.5
+    },
+    {
+      "material_id": "MAT-NVT-05",
+      "name": "玫瑰",
+      "supplier": "诺维塔",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 1.5
+    },
+    {
+      "material_id": "MAT-NVT-06",
+      "name": "白桃",
+      "supplier": "诺维塔",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 1.5
+    },
+    {
+      "material_id": "MAT-NVT-07",
+      "name": "禅茶",
+      "supplier": "诺维塔",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 1.5
+    },
+    {
+      "material_id": "MAT-NVT-08",
+      "name": "香格里拉",
+      "supplier": "诺维塔",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 1.5
+    },
+    {
+      "material_id": "MAT-NVT-09",
+      "name": "檀香",
+      "supplier": "诺维塔",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 1.5
+    },
+    {
+      "material_id": "MAT-NVT-10",
+      "name": "古龙",
+      "supplier": "诺维塔",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 1.5
+    },
+    {
+      "material_id": "MAT-WY-01",
+      "name": "柏木精油",
+      "supplier": "广州物源",
+      "type": "essential_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 5.33
+    },
+    {
+      "material_id": "MAT-WY-02",
+      "name": "香草精油",
+      "supplier": "广州物源",
+      "type": "essential_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 5.33
+    },
+    {
+      "material_id": "MAT-WY-03",
+      "name": "雪松精油",
+      "supplier": "广州物源",
+      "type": "essential_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 5.33
+    },
+    {
+      "material_id": "MAT-DY-01",
+      "name": "白桃乌龙",
+      "supplier": "抖音店",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 3.99
+    },
+    {
+      "material_id": "MAT-DY-02",
+      "name": "英梨小苍兰",
+      "supplier": "抖音店",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 3.99
+    },
+    {
+      "material_id": "MAT-DY-03",
+      "name": "蓝风铃",
+      "supplier": "抖音店",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 3.99
+    },
+    {
+      "material_id": "MAT-DY-04",
+      "name": "栀子花",
+      "supplier": "抖音店",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 3.99
+    },
+    {
+      "material_id": "MAT-DY-05",
+      "name": "香格里拉",
+      "supplier": "抖音店",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 3.99
+    },
+    {
+      "material_id": "MAT-DY-06",
+      "name": "威斯汀白茶",
+      "supplier": "抖音店",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 3.99
+    },
+    {
+      "material_id": "MAT-DY-07",
+      "name": "全季禅茶",
+      "supplier": "抖音店",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 3.99
+    },
+    {
+      "material_id": "MAT-DY-08",
+      "name": "丽思卡尔顿",
+      "supplier": "抖音店",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 3.99
+    },
+    {
+      "material_id": "MAT-DY-09",
+      "name": "龙井绿茶",
+      "supplier": "抖音店",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 3.99
+    },
+    {
+      "material_id": "MAT-DY-10",
+      "name": "酒店白茶",
+      "supplier": "抖音店",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 3.99
+    },
+    {
+      "material_id": "MAT-DY-11",
+      "name": "邂逅",
+      "supplier": "抖音店",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 3.99
+    },
+    {
+      "material_id": "MAT-DY-12",
+      "name": "乌木檀香",
+      "supplier": "抖音店",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 3.99
+    },
+    {
+      "material_id": "MAT-DY-13",
+      "name": "银泉茉莉",
+      "supplier": "抖音店",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 3.99
+    },
+    {
+      "material_id": "MAT-DY-14",
+      "name": "颐和金桂",
+      "supplier": "抖音店",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 3.99
+    },
+    {
+      "material_id": "MAT-DY-15",
+      "name": "梅子煎茶",
+      "supplier": "抖音店",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 3.99
+    },
+    {
+      "material_id": "MAT-DY-16",
+      "name": "可可小姐",
+      "supplier": "抖音店",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 3.99
+    },
+    {
+      "material_id": "MAT-DY-17",
+      "name": "海盐鼠尾草",
+      "supplier": "抖音店",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 3.99
+    },
+    {
+      "material_id": "MAT-DY-18",
+      "name": "薰衣草",
+      "supplier": "抖音店",
+      "type": "compound_oil",
+      "bottle_volume_ml": 10,
+      "initial_stock_ml": 10,
+      "unit_price_cny": 3.99
+    }
+  ]
+}

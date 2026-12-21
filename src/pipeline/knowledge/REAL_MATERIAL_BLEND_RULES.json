@@ -1,0 +1,260 @@
+{
+  "schema_version": "REAL_MATERIAL_BLEND_RULES_V1",
+  "materials_ref": "REAL_PURCHASED_MATERIALS.json",
+  "ratios": {
+    "primary_base": { "min_pct": 55, "max_pct": 70 },
+    "modifier": { "min_pct": 15, "max_pct": 30 },
+    "fixative": { "min_pct": 10, "max_pct": 20 }
+  },
+  "diffuser_system": {
+    "carrier_id": "CARRIER-MMB",
+    "carrier_name": "无火香薰挥发液（MMB/DPM）",
+    "concentrate_ratio_pct": 15,
+    "carrier_ratio_pct": 85,
+    "grams_per_drop": 0.03
+  },
+  "fixatives": [
+    {
+      "material_id": "MAT-WY-03",
+      "name": "雪松精油",
+      "sweetness_level": "LOW",
+      "character": "清冷干爽雪松木质，收拢空气杂味、托底不甜腻"
+    },
+    {
+      "material_id": "MAT-WY-01",
+      "name": "柏木精油",
+      "sweetness_level": "LOW",
+      "character": "雨后湿润针叶松柏气，微凉通透、压住甜闷"
+    },
+    {
+      "material_id": "MAT-WY-02",
+      "name": "香草精油",
+      "sweetness_level": "HIGH",
+      "character": "柔暖奶感香草豆荚，柔和锐角、增加深夜暖意"
+    },
+    {
+      "material_id": "MAT-NVT-09",
+      "name": "檀香",
+      "sweetness_level": "LOW",
+      "character": "沉静温润奶檀木，拉长后调留香、稳住心神"
+    },
+    {
+      "material_id": "MAT-DY-09",
+      "name": "龙井绿茶",
+      "sweetness_level": "LOW",
+      "character": "微苦清鲜茶汤底，削薄花果甜感、保持耐闻"
+    }
+  ],
+  "primary_bases": [
+    {
+      "material_id": "MAT-DY-06",
+      "name": "威斯汀白茶",
+      "scent_family": "茶香调",
+      "sweetness_level": "LOW",
+      "aura": "twilight",
+      "character": "干净通透的白茶与微凉空气感，安静书桌首选",
+      "compatible_modifiers": ["MAT-DY-10", "MAT-DY-13", "MAT-DY-04", "MAT-DY-15", "MAT-DY-09", "MAT-NVT-04"],
+      "compatible_fixatives": ["MAT-WY-03", "MAT-WY-01", "MAT-NVT-09", "MAT-DY-09"]
+    },
+    {
+      "material_id": "MAT-DY-10",
+      "name": "酒店白茶",
+      "scent_family": "茶香调",
+      "sweetness_level": "LOW",
+      "aura": "dawn",
+      "character": "明亮洁净的大堂白茶调，带微弱柑橘清鲜感",
+      "compatible_modifiers": ["MAT-DY-06", "MAT-DY-13", "MAT-NVT-04", "MAT-DY-09", "MAT-DY-15"],
+      "compatible_fixatives": ["MAT-WY-03", "MAT-WY-01", "MAT-NVT-09", "MAT-DY-09"]
+    },
+    {
+      "material_id": "MAT-DY-07",
+      "name": "全季禅茶",
+      "scent_family": "茶香调",
+      "sweetness_level": "LOW",
+      "aura": "twilight",
+      "character": "沉静克制的禅意茶木气，适合独处、自习与夜读",
+      "compatible_modifiers": ["MAT-NVT-07", "MAT-DY-09", "MAT-DY-06", "MAT-DY-15", "MAT-DY-13"],
+      "compatible_fixatives": ["MAT-WY-03", "MAT-NVT-09", "MAT-WY-01", "MAT-DY-09"]
+    },
+    {
+      "material_id": "MAT-NVT-07",
+      "name": "禅茶",
+      "scent_family": "茶香调",
+      "sweetness_level": "LOW",
+      "aura": "twilight",
+      "character": "干爽茶末与木质清气，极低甜度、稳重清心",
+      "compatible_modifiers": ["MAT-DY-07", "MAT-DY-09", "MAT-DY-06", "MAT-DY-13"],
+      "compatible_fixatives": ["MAT-WY-03", "MAT-NVT-09", "MAT-WY-01", "MAT-DY-09"]
+    },
+    {
+      "material_id": "MAT-DY-09",
+      "name": "龙井绿茶",
+      "scent_family": "茶香调",
+      "sweetness_level": "LOW",
+      "aura": "jade",
+      "character": "带微苦涩感的鲜爽嫩茶芽，醒神去闷",
+      "compatible_modifiers": ["MAT-DY-06", "MAT-NVT-04", "MAT-DY-15", "MAT-DY-13", "MAT-DY-14"],
+      "compatible_fixatives": ["MAT-WY-03", "MAT-WY-01", "MAT-NVT-09"]
+    },
+    {
+      "material_id": "MAT-DY-15",
+      "name": "梅子煎茶",
+      "scent_family": "茶香调",
+      "sweetness_level": "MEDIUM",
+      "aura": "jade",
+      "character": "微酸青梅搭焙火煎茶，酸甜清冽不发腻",
+      "compatible_modifiers": ["MAT-DY-09", "MAT-NVT-04", "MAT-DY-06", "MAT-DY-07", "MAT-DY-13"],
+      "compatible_fixatives": ["MAT-WY-01", "MAT-WY-03", "MAT-DY-09", "MAT-NVT-09"]
+    },
+    {
+      "material_id": "MAT-DY-17",
+      "name": "海盐鼠尾草",
+      "scent_family": "柑橘水生",
+      "sweetness_level": "LOW",
+      "aura": "ocean",
+      "character": "海风矿物咸意与草本清凉感，透亮不闷",
+      "compatible_modifiers": ["MAT-NVT-04", "MAT-NVT-10", "MAT-DY-03", "MAT-DY-09", "MAT-DY-02"],
+      "compatible_fixatives": ["MAT-WY-03", "MAT-WY-01", "MAT-DY-09"]
+    },
+    {
+      "material_id": "MAT-DY-03",
+      "name": "蓝风铃",
+      "scent_family": "柑橘水生",
+      "sweetness_level": "LOW",
+      "aura": "ocean",
+      "character": "清甜露水感与洁净皂感空气，像刚洗完的白衬衫",
+      "compatible_modifiers": ["MAT-DY-02", "MAT-NVT-01", "MAT-NVT-04", "MAT-DY-17", "MAT-DY-13"],
+      "compatible_fixatives": ["MAT-WY-03", "MAT-WY-01", "MAT-DY-09"]
+    },
+    {
+      "material_id": "MAT-DY-01",
+      "name": "白桃乌龙",
+      "scent_family": "花果调",
+      "sweetness_level": "HIGH",
+      "aura": "peach",
+      "character": "脆甜白桃果香落在轻烘焙乌龙茶底上",
+      "compatible_modifiers": ["MAT-NVT-06", "MAT-DY-09", "MAT-NVT-04", "MAT-NVT-01", "MAT-DY-13"],
+      "compatible_fixatives": ["MAT-DY-09", "MAT-WY-03", "MAT-WY-02", "MAT-NVT-09"]
+    },
+    {
+      "material_id": "MAT-DY-14",
+      "name": "颐和金桂",
+      "scent_family": "花果调",
+      "sweetness_level": "MEDIUM",
+      "aura": "amber",
+      "character": "秋日街边真实金桂花气，温润带甜但不冲鼻",
+      "compatible_modifiers": ["MAT-DY-09", "MAT-NVT-04", "MAT-DY-06", "MAT-DY-13"],
+      "compatible_fixatives": ["MAT-DY-09", "MAT-NVT-09", "MAT-WY-03", "MAT-WY-02"]
+    },
+    {
+      "material_id": "MAT-DY-04",
+      "name": "栀子花",
+      "scent_family": "花果调",
+      "sweetness_level": "MEDIUM",
+      "aura": "jade",
+      "character": "夏夜带绿叶湿气的白栀子花瓣，温婉舒展",
+      "compatible_modifiers": ["MAT-DY-13", "MAT-NVT-04", "MAT-DY-06", "MAT-NVT-01"],
+      "compatible_fixatives": ["MAT-WY-03", "MAT-DY-09", "MAT-NVT-09", "MAT-WY-02"]
+    },
+    {
+      "material_id": "MAT-DY-02",
+      "name": "英梨小苍兰",
+      "scent_family": "花果调",
+      "sweetness_level": "MEDIUM",
+      "aura": "dawn",
+      "character": "多汁清脆梨香与透明小苍兰，轻盈明快",
+      "compatible_modifiers": ["MAT-NVT-01", "MAT-DY-03", "MAT-DY-11", "MAT-NVT-04", "MAT-DY-06"],
+      "compatible_fixatives": ["MAT-WY-03", "MAT-DY-09", "MAT-WY-01"]
+    },
+    {
+      "material_id": "MAT-NVT-01",
+      "name": "小苍兰",
+      "scent_family": "花果调",
+      "sweetness_level": "MEDIUM",
+      "aura": "dawn",
+      "character": "清甜干净的白色小花与微弱皂感，日常百搭",
+      "compatible_modifiers": ["MAT-DY-02", "MAT-DY-11", "MAT-NVT-04", "MAT-DY-03", "MAT-DY-06"],
+      "compatible_fixatives": ["MAT-WY-03", "MAT-DY-09", "MAT-WY-01"]
+    },
+    {
+      "material_id": "MAT-DY-11",
+      "name": "邂逅",
+      "scent_family": "花果调",
+      "sweetness_level": "MEDIUM",
+      "aura": "peach",
+      "character": "温柔明媚的柑橘花香调，带柔和轻熟余韵",
+      "compatible_modifiers": ["MAT-DY-02", "MAT-NVT-01", "MAT-NVT-04", "MAT-NVT-05", "MAT-DY-06"],
+      "compatible_fixatives": ["MAT-WY-03", "MAT-WY-02", "MAT-NVT-09", "MAT-DY-09"]
+    },
+    {
+      "material_id": "MAT-NVT-05",
+      "name": "玫瑰",
+      "scent_family": "花果调",
+      "sweetness_level": "MEDIUM",
+      "aura": "rose",
+      "character": "带露水与微甜花蜜的红玫瑰，浪漫不俗气",
+      "compatible_modifiers": ["MAT-DY-16", "MAT-DY-11", "MAT-DY-13", "MAT-NVT-09", "MAT-NVT-03"],
+      "compatible_fixatives": ["MAT-WY-03", "MAT-NVT-09", "MAT-WY-02"]
+    },
+    {
+      "material_id": "MAT-DY-16",
+      "name": "可可小姐",
+      "scent_family": "琥珀焚香",
+      "sweetness_level": "HIGH",
+      "aura": "amber",
+      "character": "馥郁广藿香柑橘花香，有精致松弛的晚间氛围",
+      "compatible_modifiers": ["MAT-NVT-05", "MAT-DY-11", "MAT-NVT-09", "MAT-NVT-04"],
+      "compatible_fixatives": ["MAT-WY-02", "MAT-WY-03", "MAT-NVT-09"]
+    },
+    {
+      "material_id": "MAT-DY-12",
+      "name": "乌木檀香",
+      "scent_family": "木质调",
+      "sweetness_level": "LOW",
+      "aura": "obsidian",
+      "character": "干燥深沉的乌木与暖檀香，稳定压躁、极富质感",
+      "compatible_modifiers": ["MAT-NVT-09", "MAT-NVT-03", "MAT-NVT-05", "MAT-DY-07"],
+      "compatible_fixatives": ["MAT-WY-03", "MAT-WY-01", "MAT-WY-02", "MAT-NVT-09"]
+    },
+    {
+      "material_id": "MAT-NVT-03",
+      "name": "沉香",
+      "scent_family": "木质调",
+      "sweetness_level": "LOW",
+      "aura": "obsidian",
+      "character": "微带药感与烟熏木香的深邃沉香，极耐回味",
+      "compatible_modifiers": ["MAT-NVT-09", "MAT-DY-12", "MAT-NVT-05", "MAT-DY-07"],
+      "compatible_fixatives": ["MAT-WY-03", "MAT-WY-01", "MAT-WY-02", "MAT-NVT-09"]
+    },
+    {
+      "material_id": "MAT-DY-05",
+      "name": "香格里拉",
+      "scent_family": "琥珀焚香",
+      "sweetness_level": "MEDIUM",
+      "aura": "amber",
+      "character": "五星酒店大堂式轻奢木质白茶香，体面大气",
+      "compatible_modifiers": ["MAT-DY-08", "MAT-DY-06", "MAT-NVT-09", "MAT-NVT-04"],
+      "compatible_fixatives": ["MAT-WY-03", "MAT-NVT-09", "MAT-WY-02"]
+    },
+    {
+      "material_id": "MAT-DY-08",
+      "name": "丽思卡尔顿",
+      "scent_family": "琥珀焚香",
+      "sweetness_level": "MEDIUM",
+      "aura": "amber",
+      "character": "清贵海洋雪松与白茶木质调，克制高级感",
+      "compatible_modifiers": ["MAT-DY-05", "MAT-DY-06", "MAT-NVT-09", "MAT-NVT-04"],
+      "compatible_fixatives": ["MAT-WY-03", "MAT-NVT-09", "MAT-WY-01"]
+    },
+    {
+      "material_id": "MAT-DY-18",
+      "name": "薰衣草",
+      "scent_family": "木质调",
+      "sweetness_level": "LOW",
+      "aura": "twilight",
+      "character": "草本微凉的真实薰衣草，放松神经、睡前安神",
+      "compatible_modifiers": ["MAT-NVT-04", "MAT-DY-07", "MAT-DY-06", "MAT-NVT-09"],
+      "compatible_fixatives": ["MAT-WY-03", "MAT-WY-02", "MAT-NVT-09", "MAT-WY-01"]
+    }
+  ]
+}

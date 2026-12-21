@@ -21,12 +21,12 @@
  * 展示的感受一定与后台筛料用的一致：interpretation.feelings 就是
  * profile.high 的展开，服务端从模型那里拿不到改写它的机会。
  */
-import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { readDemoWork } from '../lib/demo-engine';
 import {
-  ArrowRight, CheckCircle2, ChevronDown, CircleHelp,
-  ImageIcon, Loader2, Lock, Package, RefreshCw, Sparkles,
+  ArrowRight, Check, CheckCircle2, ChevronDown, CircleHelp, Copy, Download,
+  ImageIcon, Loader2, Lock, Package, RefreshCw, Sparkles, Ticket,
 } from 'lucide-react';
 
 import { AppShell, AppLoading } from '../components/AppShell';
@@ -35,6 +35,8 @@ import { buildReverseReading } from '../lib/astro-wuxing';
 import { useAuth } from '../lib/auth';
 import { displayCover } from '../lib/cover-style';
 import { glossOf, GROUP_GLOSS } from '../lib/feeling-glossary';
+import { findPresetByCertificateOrName } from '../lib/preset-scents';
+import { downloadScentShareCard } from '../lib/share-card';
 import { EvidenceList, FeelingRadar, GroupBands } from '../components/v2/ScentReport';
 import {
   DIM_CN, ROLE_CN, highDims, knownCount, originOf,
@@ -92,8 +94,104 @@ function fmtDate(iso: string): string {
   return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}`;
 }
 
+/**
+ * 兜底清洗展示给顾客的调香师手记（对照 renwei 规则）：
+ * 1. 彻底剔除 (woodiness: HIGH) / TEXT_01: 等任何英文系统维度代码；
+ * 2. 拦截“表面……其实…… / 看起来……其实…… / 并非……而是……”等机械二元对比套话。
+ */
+function sanitizePerfumerNote(raw: string | null | undefined): string {
+  if (!raw || typeof raw !== 'string') return '';
+  return raw
+    .replace(/[（(]\s*[a-z_]+\s*[:：]\s*(?:HIGH|MEDIUM|LOW|UNKNOWN)\s*[）)]/gi, '')
+    .replace(/\b(?:TEXT|IMAGE|DOC|SRC)_\d+\s*[:：]\s*/g, '')
+    .replace(/(?:表面上?|看起来|乍一看)(?:看起来)?(?:是|像|只是)?[^，。！？\n]{2,22}[，,]\s*(?:但?其实|内心真正|心底真正|真正)/g, '')
+    .replace(/并非([^，。！？\n]{2,18})[，,]\s*而是/g, '不是$1，更偏向')
+    .replace(/([，,]){2,}/g, '，')
+    .replace(/([。！？])\s*[，,]+/g, '$1')
+    .trim();
+}
+
+type RevealStage = 'waiting' | 'pouring' | 'settling' | 'done';
+
+interface RevealTheme {
+  base: string;
+  orb1: string;
+  orb2: string;
+  ringColor: string;
+  dropTop: string;
+  dropMid: string;
+  dropBot: string;
+}
+
+function getRevealTheme(scentFamily?: string, aura?: string): RevealTheme {
+  if (scentFamily === '花果调' || aura === 'pink') {
+    return {
+      base: '#F9F3F0',
+      orb1: 'rgba(232, 162, 178, 0.34)',
+      orb2: 'rgba(236, 202, 148, 0.30)',
+      ringColor: 'rgba(155, 76, 98, 0.34)',
+      dropTop: '#F3CFA8',
+      dropMid: '#9B4C62',
+      dropBot: '#4E2231',
+    };
+  }
+  if (scentFamily === '柑橘水生' || aura === 'mist') {
+    return {
+      base: '#F2F6F7',
+      orb1: 'rgba(116, 178, 206, 0.34)',
+      orb2: 'rgba(226, 202, 136, 0.26)',
+      ringColor: 'rgba(35, 97, 122, 0.34)',
+      dropTop: '#D4ECF5',
+      dropMid: '#23617A',
+      dropBot: '#123647',
+    };
+  }
+  if (scentFamily === '琥珀焚香' || aura === 'amber' || aura === 'sunset') {
+    return {
+      base: '#F7F1E7',
+      orb1: 'rgba(218, 164, 86, 0.36)',
+      orb2: 'rgba(152, 98, 52, 0.24)',
+      ringColor: 'rgba(139, 87, 36, 0.34)',
+      dropTop: '#F5D692',
+      dropMid: '#8B5724',
+      dropBot: '#3E240E',
+    };
+  }
+  if (scentFamily === '木质调' || aura === 'forest') {
+    return {
+      base: '#F3F2EC',
+      orb1: 'rgba(48, 104, 76, 0.30)',
+      orb2: 'rgba(206, 168, 98, 0.28)',
+      ringColor: 'rgba(31, 68, 50, 0.36)',
+      dropTop: '#E4C27A',
+      dropMid: '#21523A',
+      dropBot: '#102C1E',
+    };
+  }
+  // 默认青瓷茶香（茶香调 / twilight）
+  return {
+    base: '#F4F5F0',
+    orb1: 'rgba(122, 176, 148, 0.34)',
+    orb2: 'rgba(216, 188, 128, 0.28)',
+    ringColor: 'rgba(38, 90, 66, 0.34)',
+    dropTop: '#DFC482',
+    dropMid: '#2D634B',
+    dropBot: '#143426',
+  };
+}
+
+const REVEAL_MIST_DOTS = [
+  { left: '16%', top: '24%', size: 5, delay: '0s', dur: '7.5s' },
+  { left: '82%', top: '22%', size: 4, delay: '1.2s', dur: '8.4s' },
+  { left: '26%', top: '74%', size: 6, delay: '0.6s', dur: '9.2s' },
+  { left: '74%', top: '70%', size: 4, delay: '2.1s', dur: '7.8s' },
+  { left: '52%', top: '16%', size: 3.5, delay: '1.6s', dur: '8.8s' },
+  { left: '88%', top: '52%', size: 5, delay: '0.9s', dur: '9.6s' },
+];
+
 export function AssetPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { assetId } = useParams();
   const { loading: authLoading } = useAuth();
   const [work, setWork] = useState<Work | null>(null);
@@ -102,9 +200,73 @@ export function AssetPage() {
   const [pickingCover, setPickingCover] = useState(false);
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState<AssetTab>('scent');
+  const [selectedSpec, setSelectedSpec] = useState<string>('');
+  const [copiedVoucher, setCopiedVoucher] = useState(false);
+  const [cardSaved, setCardSaved] = useState(false);
+  const [revealStage, setRevealStage] = useState<RevealStage>('done');
+  const [justRevealed, setJustRevealed] = useState(false);
+  const revealInitRef = useRef<string | null>(null);
   const astro = useAstroBirthday();
 
   const isDemoWork = Boolean(assetId?.startsWith('demo_'));
+
+  // 仅当从调香页刚刚生成新作品跳入且未播过时，进入第一阶段常驻停留（绝不自动倒计时切走）
+  useEffect(() => {
+    if (!assetId || !work) return;
+    if (revealInitRef.current === assetId) return;
+    revealInitRef.current = assetId;
+    const playedKey = `sunshine_revealed_${assetId}`;
+    const pendingKey = `sunshine_fresh_reveal_${assetId}`;
+    let alreadyPlayed = false;
+    let hasPending = false;
+    try {
+      alreadyPlayed = sessionStorage.getItem(playedKey) === '1';
+      hasPending = sessionStorage.getItem(pendingKey) === '1';
+    } catch { /* ignore */ }
+    const devPreviewReveal = import.meta.env.DEV
+      && new URLSearchParams(location.search).get('reveal') === '1';
+    const routeFresh = Boolean((location.state as { freshReveal?: boolean } | null)?.freshReveal);
+    if (devPreviewReveal || ((routeFresh || hasPending) && !alreadyPlayed)) {
+      if (!devPreviewReveal) {
+        try {
+          sessionStorage.removeItem(pendingKey);
+          sessionStorage.setItem(playedKey, '1');
+        } catch { /* ignore */ }
+      }
+      setJustRevealed(true);
+      setRevealStage('waiting');
+      return;
+    }
+    setRevealStage('done');
+  }, [assetId, work, location.state]);
+
+  // 点击触发连续无断层第二阶段：文字水波晕开 ↔ SUNSHINE 滴管叠化蓄滴(悬垂0.25s) → 脱离坠落三圈微澜 → 第三阶段展开
+  useEffect(() => {
+    if (revealStage === 'pouring') {
+      const t = window.setTimeout(() => setRevealStage('settling'), 1440);
+      return () => window.clearTimeout(t);
+    }
+    if (revealStage === 'settling') {
+      const t = window.setTimeout(() => setRevealStage('done'), 460);
+      return () => window.clearTimeout(t);
+    }
+    return undefined;
+  }, [revealStage]);
+
+  const handleRevealClick = () => {
+    if (revealStage === 'waiting') {
+      setRevealStage('pouring');
+    } else if (revealStage === 'pouring') {
+      setRevealStage('settling');
+    }
+  };
+
+  /** 正式版随时重播入口：从头重新体验完整的「水波纹滴落揭晓仪式」。 */
+  const handleReplayReveal = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setJustRevealed(true);
+    setRevealStage('waiting');
+  };
 
   // 从调香页跳过来时保留了滚动位置；作品从封面看起
   useEffect(() => { window.scrollTo(0, 0); }, [assetId]);
@@ -175,7 +337,12 @@ export function AssetPage() {
   const userSet = f24 ? Object.keys(f24).filter((d) => ['USER_EXPLICIT', 'USER_OVERRIDE'].includes(originOf(origins, d))) : [];
   const roles = Object.entries(work.structureSummary ?? {}).filter(([, n]) => Number(n) > 0);
   const readableRefs = (work.evidence_refs ?? [])
-    .filter((r) => typeof r === 'string' && /[\u4e00-\u9fa5]/.test(r) && !/\b[A-Z]{2,}[-_]?\d{2,}\b/.test(r));
+    .filter((r) =>
+      typeof r === 'string'
+      && /[\u4e00-\u9fa5]/.test(r)
+      && !/\b[A-Z]{2,}[-_]?\d{2,}\b/.test(r)
+      && !/[a-z_]+\s*[:：]\s*(?:HIGH|MEDIUM|LOW|UNKNOWN)/i.test(r),
+    );
   const keywords = (f24 ? highDims(f24).map((d) => DIM_CN[d]) : (work.feelingProfile ?? []).flatMap((g) => g.high ?? [])).slice(0, 5);
   const feelings = work.interpretation?.feelings?.length ? work.interpretation.feelings : [];
   const hasWhy = Boolean(feelings.length || work.sourceText || (work.dimensionEvidence ?? []).length || readableRefs.length);
@@ -189,6 +356,62 @@ export function AssetPage() {
   ];
   const activeTab = TABS.find((t) => t.id === tab && t.show) ? tab : 'scent';
   const astroReading = astro.birthday ? buildReverseReading(astro.birthday, keywords.slice(0, 4), work.name) : null;
+  const matchedPreset = findPresetByCertificateOrName(work.certificateId, work.name);
+  const revealTheme = getRevealTheme(matchedPreset?.scent_family, matchedPreset?.aura);
+  const perfumerNote = sanitizePerfumerNote(
+    work.description || work.interpretation?.translation || matchedPreset?.story || '',
+  );
+  const specEntries = matchedPreset ? Object.entries(matchedPreset.price_tiers) : [];
+  const activeSpecKey = (selectedSpec && matchedPreset?.price_tiers[selectedSpec] !== undefined)
+    ? selectedSpec
+    : (matchedPreset?.price_tiers['30ml'] !== undefined ? '30ml' : specEntries[0]?.[0] ?? '');
+  const activeSpecPrice = activeSpecKey && matchedPreset ? matchedPreset.price_tiers[activeSpecKey] : undefined;
+
+  const handleDownloadCard = () => {
+    try {
+      const empathyText = perfumerNote || work.tagline || '属于此刻的专属气味记忆。';
+      const astroSeal = astroReading ? astroReading.elementBadge : undefined;
+      const inferredFamily = matchedPreset?.scent_family || keywords.slice(0, 3).join(' ') || undefined;
+      const closingQuote = (
+        work.interpretation?.translation && work.interpretation.translation !== empathyText
+          ? work.interpretation.translation
+          : work.interpretation?.source
+      ) || undefined;
+      downloadScentShareCard({
+        name: work.name,
+        certificateId: work.certificateId,
+        presetId: matchedPreset?.preset_id,
+        scentFamily: inferredFamily,
+        themeKey: matchedPreset?.aura || inferredFamily,
+        themeColor: revealTheme.dropBot,
+        tagline: work.tagline,
+        quote: work.interpretation?.quote || (work.sourceText ? work.sourceText.slice(0, 42) : undefined),
+        empathyText,
+        interpretation: closingQuote,
+        notes: matchedPreset?.notes_pyramid,
+        keywords,
+        astroSeal,
+        dateText: fmtDate(work.createdAt),
+      });
+      setCardSaved(true);
+      window.setTimeout(() => setCardSaved(false), 2400);
+    } catch {
+      setError('气味名片生成失败，请重试');
+    }
+  };
+
+  const handleCopyVoucher = async () => {
+    if (!matchedPreset) return;
+    const text = `阳光调香师取香凭证｜${matchedPreset.preset_id} ${matchedPreset.name}｜规格 ${activeSpecKey || '30ml'}（参考价 ¥${activeSpecPrice ?? ''}）｜作品号 ${work.certificateId || work.id}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedVoucher(true);
+      window.setTimeout(() => setCopiedVoucher(false), 2200);
+    } catch {
+      setCopiedVoucher(true);
+      window.setTimeout(() => setCopiedVoucher(false), 2200);
+    }
+  };
   const openTab = (id: AssetTab) => {
     setTab(id);
     // 在长分页里往下读过、或在手机上从摘要点过来时，回到分页开头
@@ -202,29 +425,522 @@ export function AssetPage() {
 
   return (
     <AppShell title="作品档案" back>
-      <div className="v3-reveal v4-asset">
-      {/* ── 左：一眼看完的摘要（桌面端吸顶） ── */}
+      <style>{`
+        @keyframes scentNoteReveal {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes actTextIn {
+          from { opacity: 0; transform: translateY(14px) scale(0.985); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes orbDriftA {
+          0%, 100% { transform: translate(-10%, -8%) scale(1); opacity: 0.86; }
+          50% { transform: translate(8%, 6%) scale(1.12); opacity: 1; }
+        }
+        @keyframes orbDriftB {
+          0%, 100% { transform: translate(10%, 8%) scale(1.06); opacity: 0.82; }
+          50% { transform: translate(-8%, -6%) scale(0.94); opacity: 1; }
+        }
+        @keyframes mistFloat {
+          0%, 100% { transform: translateY(0px) scale(0.9); opacity: 0.16; }
+          50% { transform: translateY(-18px) scale(1.25); opacity: 0.52; }
+        }
+        @keyframes ctaHaloPulse {
+          0% { transform: scale(0.92); opacity: 0.55; }
+          70% { transform: scale(1.42); opacity: 0; }
+          100% { transform: scale(1.42); opacity: 0; }
+        }
+        @keyframes textRippleDissolve {
+          0% { opacity: 1; transform: translateY(0) scale(1); filter: url(#water-ripple-filter) blur(0px); }
+          45% { opacity: 0.68; transform: translateY(-6px) scale(0.92); filter: url(#water-ripple-filter) blur(1.4px); }
+          100% { opacity: 0; transform: translateY(-22px) scale(0.7); filter: url(#water-ripple-filter) blur(5px); }
+        }
+        @keyframes surfaceRippleScan {
+          0% { opacity: 0.65; transform: translate(-50%, -50%) scale(0.28); }
+          100% { opacity: 0; transform: translate(-50%, -50%) scale(2.85); }
+        }
+        @keyframes logoArcsFlow {
+          0% { opacity: 0; transform: scale(0.94); }
+          25% { opacity: 1; transform: scale(1); }
+          72% { opacity: 0.9; transform: scale(1); }
+          100% { opacity: 0; transform: scale(1.03); }
+        }
+        @keyframes logoTeardropDrip {
+          0% { opacity: 0; transform: translateY(-6px) scale(0.94); }
+          24% { opacity: 1; transform: translateY(0px) scale(1, 1); }
+          44% { opacity: 1; transform: translateY(10px) scale(0.96, 1.07); }
+          88% { opacity: 1; transform: translateY(148px) scale(0.88, 1.12); }
+          100% { opacity: 0; transform: translateY(168px) scale(1.15, 0.55); }
+        }
+        @keyframes impactRipple {
+          0% { opacity: 0; transform: translate(-50%, -50%) scale(0.16); }
+          22% { opacity: 0.66; transform: translate(-50%, -50%) scale(0.48); }
+          100% { opacity: 0; transform: translate(-50%, -50%) scale(2.6); }
+        }
+        .scent-note-reveal {
+          animation: scentNoteReveal 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .reveal-stage-overlay {
+          position: fixed;
+          inset: 0;
+          z-index: 999;
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding: 32px 20px;
+          cursor: pointer;
+          transition: opacity 460ms cubic-bezier(0.22, 1, 0.36, 1);
+          will-change: opacity;
+        }
+        .reveal-stage-overlay.is-fading {
+          opacity: 0;
+          pointer-events: none;
+        }
+        .reveal-bg-orb {
+          position: absolute;
+          border-radius: 50%;
+          filter: blur(68px);
+          pointer-events: none;
+          will-change: transform, opacity;
+        }
+        .reveal-bg-orb--a {
+          width: min(62vw, 520px);
+          height: min(62vw, 520px);
+          top: 6%;
+          left: 8%;
+          animation: orbDriftA 11s ease-in-out infinite;
+        }
+        .reveal-bg-orb--b {
+          width: min(58vw, 480px);
+          height: min(58vw, 480px);
+          bottom: 4%;
+          right: 6%;
+          animation: orbDriftB 13s ease-in-out infinite;
+        }
+        .reveal-paper-grain {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          opacity: 0.22;
+          background-image: radial-gradient(rgba(31, 68, 50, 0.08) 0.6px, transparent 0.6px);
+          background-size: 14px 14px;
+        }
+        .reveal-dial-svg {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          width: min(88vw, 580px);
+          height: min(88vw, 580px);
+          transform: translate(-50%, -50%);
+          pointer-events: none;
+          opacity: 0.12;
+        }
+        .reveal-mist-dot {
+          position: absolute;
+          border-radius: 50%;
+          background: radial-gradient(circle, rgba(230, 199, 131, 0.85) 0%, rgba(255, 255, 255, 0) 70%);
+          pointer-events: none;
+          animation-name: mistFloat;
+          animation-timing-function: ease-in-out;
+          animation-iteration-count: infinite;
+        }
+        .reveal-text-wrap {
+          position: relative;
+          z-index: 2;
+          width: min(520px, 90vw);
+          text-align: center;
+          padding: 34px 30px 32px;
+          border-radius: 22px;
+          background: rgba(255, 253, 249, 0.72);
+          backdrop-filter: blur(18px);
+          -webkit-backdrop-filter: blur(18px);
+          border: 1px solid rgba(255, 255, 255, 0.88);
+          box-shadow:
+            0 20px 56px rgba(24, 46, 35, 0.09),
+            inset 0 1px 0 rgba(255, 255, 255, 0.92);
+          animation: actTextIn 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+          will-change: transform, opacity;
+        }
+        .reveal-text-wrap.is-rippling {
+          animation: textRippleDissolve 660ms cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+        }
+        .reveal-corner {
+          position: absolute;
+          width: 12px;
+          height: 12px;
+          border-color: rgba(168, 133, 66, 0.48);
+          border-style: solid;
+          pointer-events: none;
+        }
+        .reveal-corner--tl { top: 11px; left: 11px; border-width: 1px 0 0 1px; border-radius: 3px 0 0 0; }
+        .reveal-corner--tr { top: 11px; right: 11px; border-width: 1px 1px 0 0; border-radius: 0 3px 0 0; }
+        .reveal-corner--bl { bottom: 11px; left: 11px; border-width: 0 0 1px 1px; border-radius: 0 0 0 3px; }
+        .reveal-corner--br { bottom: 11px; right: 11px; border-width: 0 1px 1px 0; border-radius: 0 0 3px 0; }
+        .reveal-surface-ring {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          width: 150px;
+          height: 150px;
+          border-radius: 50%;
+          border: 1.5px solid rgba(31, 68, 50, 0.28);
+          box-shadow: 0 0 24px rgba(214, 180, 108, 0.22), inset 0 0 18px rgba(255, 255, 255, 0.35);
+          pointer-events: none;
+          animation: surfaceRippleScan 780ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+          will-change: transform, opacity;
+        }
+        .reveal-surface-ring--delay {
+          width: 116px;
+          height: 116px;
+          border-color: rgba(181, 146, 76, 0.34);
+          animation-delay: 140ms;
+        }
+        .reveal-drop-stage {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          transform: translate(-50%, -50%);
+          z-index: 3;
+          width: 240px;
+          height: 320px;
+          pointer-events: none;
+        }
+        .reveal-logo-svg {
+          position: absolute;
+          left: 50%;
+          top: 10px;
+          transform: translateX(-50%);
+          width: 136px;
+          height: 168px;
+          overflow: visible;
+        }
+        .reveal-logo-arcs {
+          transform-origin: 512px 390px;
+          opacity: 0;
+          animation: logoArcsFlow 1020ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+          will-change: transform, opacity;
+        }
+        .reveal-droplet {
+          transform-origin: 512px 520px;
+          opacity: 0;
+          animation: logoTeardropDrip 1140ms cubic-bezier(0.42, 0.04, 0.68, 0.24) 160ms forwards;
+          will-change: transform, opacity;
+        }
+        .reveal-impact-ring {
+          position: absolute;
+          left: 50%;
+          top: 236px;
+          width: 92px;
+          height: 30px;
+          border-radius: 50%;
+          border: 1.5px solid rgba(31, 68, 50, 0.44);
+          opacity: 0;
+          animation: impactRipple 560ms cubic-bezier(0.22, 1, 0.36, 1) 1140ms forwards;
+          will-change: transform, opacity;
+        }
+        .reveal-impact-ring--mid {
+          width: 124px;
+          height: 40px;
+          border-color: rgba(181, 146, 76, 0.36);
+          animation-delay: 1220ms;
+        }
+        .reveal-impact-ring--outer {
+          width: 160px;
+          height: 52px;
+          border-color: rgba(31, 68, 50, 0.22);
+          animation-delay: 1300ms;
+        }
+        .reveal-cta-pill {
+          position: fixed;
+          bottom: 34px;
+          z-index: 3;
+          display: inline-flex;
+          align-items: center;
+          gap: 9px;
+          padding: 9px 18px 9px 14px;
+          border-radius: 999px;
+          background: rgba(255, 253, 249, 0.78);
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+          border: 1px solid rgba(168, 133, 66, 0.32);
+          box-shadow: 0 8px 24px rgba(24, 46, 35, 0.09);
+          color: #1F4432;
+          font-size: 12.5px;
+          font-weight: 500;
+          letter-spacing: 0.08em;
+          user-select: none;
+        }
+        .reveal-cta-dot {
+          position: relative;
+          width: 22px;
+          height: 22px;
+          border-radius: 50%;
+          background: rgba(31, 68, 50, 0.09);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .reveal-cta-dot::after {
+          content: '';
+          position: absolute;
+          inset: -2px;
+          border-radius: 50%;
+          border: 1px solid rgba(168, 133, 66, 0.55);
+          animation: ctaHaloPulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+        .reveal-stagger-1 { animation: scentNoteReveal 520ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both; }
+        .reveal-stagger-2 { animation: scentNoteReveal 520ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both; }
+        .reveal-stagger-3 { animation: scentNoteReveal 520ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both; }
+        .reveal-stagger-4 { animation: scentNoteReveal 560ms cubic-bezier(0.22, 1, 0.36, 1) 340ms both; }
+      `}</style>
+
+      {/* SVG 透明水波滤镜（仅供点击后文字水波晕开使用） */}
+      <svg width="0" height="0" style={{ position: 'absolute', pointerEvents: 'none' }} aria-hidden="true">
+        <defs>
+          <filter id="water-ripple-filter" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.022 0.042" numOctaves="2" seed="7" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs>
+      </svg>
+
+      {/* 新生成作品专属 / 重温滴香仪式：动态氛围磨砂手笺 → 水波纹晕开 → 晶莹凝滴坠落三圈微澜 → 定格展开 */}
+      {revealStage !== 'done' && (
+        <div
+          className={`reveal-stage-overlay ${revealStage === 'settling' ? 'is-fading' : ''}`}
+          style={{ backgroundColor: revealTheme.base }}
+          role="dialog"
+          aria-label="轻点文字，滴落这支香"
+          onClick={handleRevealClick}
+        >
+          {/* 两团随香型主题色缓慢呼吸流动的径向柔雾光晕 */}
+          <span className="reveal-bg-orb reveal-bg-orb--a" style={{ background: revealTheme.orb1 }} aria-hidden="true" />
+          <span className="reveal-bg-orb reveal-bg-orb--b" style={{ background: revealTheme.orb2 }} aria-hidden="true" />
+          <span className="reveal-paper-grain" aria-hidden="true" />
+
+          {/* 中央极细低透明度同心圆与调香刻度弧线 */}
+          <svg className="reveal-dial-svg" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+            <circle cx="200" cy="200" r="182" stroke="#1F4432" strokeWidth="0.9" strokeDasharray="3 6" />
+            <circle cx="200" cy="200" r="144" stroke="#8B6914" strokeWidth="0.7" />
+            <circle cx="200" cy="200" r="102" stroke="#1F4432" strokeWidth="0.6" strokeDasharray="2 8" />
+            <path d="M56 200 A144 144 0 0 1 200 56" stroke="#8B6914" strokeWidth="1.2" />
+            <path d="M344 200 A144 144 0 0 1 200 344" stroke="#1F4432" strokeWidth="1.1" />
+            <line x1="200" y1="8" x2="200" y2="24" stroke="#8B6914" strokeWidth="1" />
+            <line x1="200" y1="376" x2="200" y2="392" stroke="#8B6914" strokeWidth="1" />
+            <line x1="8" y1="200" x2="24" y2="200" stroke="#1F4432" strokeWidth="1" />
+            <line x1="376" y1="200" x2="392" y2="200" stroke="#1F4432" strokeWidth="1" />
+          </svg>
+
+          {/* 极微弱漂浮香雾光点 */}
+          {REVEAL_MIST_DOTS.map((dot, idx) => (
+            <span
+              key={idx}
+              className="reveal-mist-dot"
+              aria-hidden="true"
+              style={{
+                left: dot.left,
+                top: dot.top,
+                width: dot.size,
+                height: dot.size,
+                animationDelay: dot.delay,
+                animationDuration: dot.dur,
+              }}
+            />
+          ))}
+
+          {(revealStage === 'waiting' || revealStage === 'pouring') && (
+            <div className={`reveal-text-wrap ${revealStage === 'pouring' ? 'is-rippling' : ''}`}>
+              <span className="reveal-corner reveal-corner--tl" aria-hidden="true" />
+              <span className="reveal-corner reveal-corner--tr" aria-hidden="true" />
+              <span className="reveal-corner reveal-corner--bl" aria-hidden="true" />
+              <span className="reveal-corner reveal-corner--br" aria-hidden="true" />
+
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 10,
+                  marginBottom: 22,
+                }}
+              >
+                <span style={{ width: 22, height: 1, background: 'rgba(168, 133, 66, 0.45)' }} />
+                <span style={{ fontSize: 11.5, letterSpacing: '0.16em', color: '#8B6914', fontWeight: 600 }}>
+                  SUNSHINE PERFUMER · 气味手笺
+                </span>
+                <span style={{ width: 22, height: 1, background: 'rgba(168, 133, 66, 0.45)' }} />
+              </div>
+
+              <p
+                style={{
+                  margin: 0,
+                  fontFamily: '"Noto Serif SC", "Songti SC", "STSong", Georgia, serif',
+                  fontSize: 'clamp(17px, 2.4vw, 20.5px)',
+                  lineHeight: 2.05,
+                  color: '#22201C',
+                  fontWeight: 500,
+                  letterSpacing: '0.04em',
+                }}
+              >
+                {perfumerNote || work.tagline || '为你选好了此刻这支室内无火香薰。'}
+              </p>
+
+              {revealStage === 'pouring' && (
+                <>
+                  <span className="reveal-surface-ring" style={{ borderColor: revealTheme.ringColor }} aria-hidden="true" />
+                  <span className="reveal-surface-ring reveal-surface-ring--delay" aria-hidden="true" />
+                </>
+              )}
+            </div>
+          )}
+
+          {/* 原封不动照搬官方 SUNSHINE Logo：两侧花瓣弧柔和隐去，中央香滴顺势向下滴落激起三圈微澜 */}
+          {(revealStage === 'pouring' || revealStage === 'settling') && (
+            <div className="reveal-drop-stage" aria-hidden="true">
+              <svg className="reveal-logo-svg" viewBox="304 224 416 513" fill="#1F4432">
+                <g className="reveal-logo-arcs">
+                  <path d="M 492 256 A 142 134 0 0 0 444 518 L 451 514 A 135 126 0 0 1 499 256 Z" />
+                  <path d="M 532 256 A 142 134 0 0 1 580 518 L 573 514 A 135 126 0 0 0 525 256 Z" />
+                </g>
+                <path
+                  className="reveal-droplet"
+                  fillRule="evenodd"
+                  d="M 509 264 Q 512 257 515 264
+                     C 523 302 541 456 566 619
+                     C 568 668 545 702 513 707
+                     C 478 709 454 676 460 619
+                     C 460 580 467 540 473 509
+                     C 483 451 495 382 509 264 Z
+                     M 512 388 C 506 425 492 500 484 579
+                     C 478 630 482 672 498 691
+                     C 487 678 482 648 482 611
+                     C 482 553 491 484 500 430
+                     C 504 412 508 397 512 388 Z
+                     M 520 430 C 516 472 512 531 512 611
+                     C 512 653 514 679 521 692
+                     C 516 683 515 659 516 625
+                     C 516 555 518 498 520 446
+                     C 520 439 520 434 520 430 Z"
+                />
+              </svg>
+              <span className="reveal-impact-ring" style={{ borderColor: revealTheme.ringColor }} />
+              <span className="reveal-impact-ring reveal-impact-ring--mid" />
+              <span className="reveal-impact-ring reveal-impact-ring--outer" />
+            </div>
+          )}
+
+          {revealStage === 'waiting' && (
+            <div className="reveal-cta-pill">
+              <span className="reveal-cta-dot" aria-hidden="true">
+                <svg width="11" height="14" viewBox="0 0 11 14" fill="none">
+                  <path
+                    d="M5.5 1C5.5 1 10 6.6 10 9.4C10 11.9 8 13.5 5.5 13.5C3 13.5 1 11.9 1 9.4C1 6.6 5.5 1 5.5 1Z"
+                    fill="#1F4432"
+                  />
+                </svg>
+              </span>
+              <span>轻点文字，滴落这支香</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="v3-reveal v4-asset" style={{ opacity: revealStage === 'waiting' || revealStage === 'pouring' ? 0 : 1, transition: 'opacity 420ms ease' }}>
+      {/* ── 左：已选定成品香卡片 + 柔和浮现调香师手记 + 首屏保存名片按钮 ── */}
       <div className="v4-asset__summary">
-        <section className="asset-cover v4-asset__cover">
+        <section className={`asset-cover v4-asset__cover ${justRevealed && revealStage === 'done' ? 'reveal-stagger-1' : ''}`}>
           <img src={displayCover(work.cover)} alt="" />
           <div className="asset-cover__shade" />
           <span className="asset-cover__brand" aria-hidden="true">SUNSHINE<small>DIGITAL SCENT / PERSONAL EDITION</small></span>
           <div className="work-title">
             <h1>{work.name}</h1>
-            <p className="work-title__belong">属于你的气味作品 · {fmtDate(work.createdAt)}</p>
+            <p className="work-title__belong">
+              {matchedPreset ? `${matchedPreset.preset_id} · ${matchedPreset.scent_family}` : '属于你的气味作品'} · {fmtDate(work.createdAt)}
+            </p>
           </div>
         </section>
         {isDemoWork && (
           <p className="v3-demo-stamp"><Sparkles size={12} aria-hidden="true" /> 演示生成 · 本机解读，不含执行级配方</p>
         )}
-        {work.tagline && <p className="v4-asset__poem">{work.tagline}</p>}
+        {work.tagline && <p className={`v4-asset__poem ${justRevealed && revealStage === 'done' ? 'reveal-stagger-2' : ''}`}>{work.tagline}</p>}
+
+        {/* 选定香后柔和浮现的唯一一段真人调香师手记（无机械分栏与英文代码） */}
+        {perfumerNote && (
+          <div
+            className={justRevealed && revealStage === 'done' ? 'reveal-stagger-2' : 'scent-note-reveal'}
+            style={{
+              marginTop: 12,
+              marginBottom: 14,
+              padding: '15px 16px',
+              borderRadius: 14,
+              background: 'linear-gradient(180deg, #FCFBF8 0%, #F6F1E7 100%)',
+              border: '1px solid rgba(31, 68, 50, 0.12)',
+              color: '#2B2823',
+              fontSize: 14,
+              lineHeight: 1.85,
+              letterSpacing: '0.01em',
+            }}
+          >
+            {perfumerNote}
+          </div>
+        )}
+
+        {/* 第一眼可见的深林绿/暖金线框「保存我的气味名片」按钮，紧跟浮现手记正下方 */}
+        <button
+          type="button"
+          onClick={handleDownloadCard}
+          className={justRevealed && revealStage === 'done' ? 'reveal-stagger-3' : 'scent-note-reveal'}
+          style={{
+            width: '100%',
+            padding: '12px 16px',
+            marginBottom: 12,
+            borderRadius: 12,
+            border: '1.5px solid #C8A45D',
+            background: 'linear-gradient(135deg, #183A2B 0%, #24523D 100%)',
+            color: '#FAF6EC',
+            fontSize: 14.5,
+            fontWeight: 600,
+            letterSpacing: '0.04em',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+            cursor: 'pointer',
+            boxShadow: '0 8px 20px rgba(24, 58, 43, 0.16)',
+          }}
+        >
+          {cardSaved ? <Check size={16} color="#E6C783" /> : <Download size={16} color="#E6C783" />}
+          <span>{cardSaved ? '已保存气味手账名片 PNG' : '保存我的气味名片'}</span>
+        </button>
+
         {keywords.length > 0 && (
-          <ul className="v4-asset__keys" aria-label="这支香最突出的感觉">
+          <ul className={`v4-asset__keys ${justRevealed && revealStage === 'done' ? 'reveal-stagger-4' : ''}`} aria-label="这支香最突出的感觉">
             {keywords.map((k) => <li key={k}>{k}</li>)}
           </ul>
         )}
-        <div className="v4-asset__actions">
-          <button type="button" className="app-btn app-btn--primary" onClick={() => navigate('/app/me')}>
+        <div className={`v4-asset__actions ${justRevealed && revealStage === 'done' ? 'reveal-stagger-4' : ''}`}>
+          <button
+            type="button"
+            className="app-btn app-btn--ghost"
+            onClick={handleReplayReveal}
+            style={{
+              borderRadius: 999,
+              borderColor: 'rgba(168, 133, 66, 0.36)',
+              color: '#1F4432',
+            }}
+          >
+            <svg width="11" height="14" viewBox="0 0 11 14" fill="none" aria-hidden="true">
+              <path
+                d="M5.5 1C5.5 1 10 6.6 10 9.4C10 11.9 8 13.5 5.5 13.5C3 13.5 1 11.9 1 9.4C1 6.6 5.5 1 5.5 1Z"
+                fill="#1F4432"
+              />
+            </svg>
+            重温滴香仪式
+          </button>
+          <button type="button" className="app-btn app-btn--ghost" onClick={() => navigate('/app/me')}>
             我的作品 <ArrowRight size={15} />
           </button>
           {work.sourceText && (
@@ -267,7 +983,29 @@ export function AssetPage() {
         <div key={activeTab} className={`v4-panel ${activeTab === 'astro' ? 'v4-panel--bare' : ''}`} role="tabpanel" id={`asset-panel-${activeTab}`} aria-labelledby={`asset-tab-${activeTab}`}>
           {activeTab === 'scent' && (
             <>
-              {work.description && <p className="work-desc__story v4-panel__lead">{work.description}</p>}
+              {matchedPreset && (
+                <section
+                  style={{
+                    background: '#FAF8F4',
+                    border: '1px solid rgba(31, 68, 50, 0.10)',
+                    borderRadius: 14,
+                    padding: '14px 16px',
+                    marginBottom: 16,
+                    display: 'grid',
+                    gap: 8,
+                  }}
+                >
+                  <div style={{ fontSize: 12, fontWeight: 700, color: '#1F4432', letterSpacing: '0.04em' }}>
+                    三阶香调层次
+                  </div>
+                  <div style={{ fontSize: 13.5, color: '#3B3730', lineHeight: 1.65 }}>
+                    <div><strong style={{ color: '#8B6914' }}>前调</strong>　{matchedPreset.notes_pyramid.top}</div>
+                    <div><strong style={{ color: '#1F4432' }}>中调</strong>　{matchedPreset.notes_pyramid.heart}</div>
+                    <div><strong style={{ color: '#3E3A34' }}>后调</strong>　{matchedPreset.notes_pyramid.base}</div>
+                  </div>
+                </section>
+              )}
+
               {roles.length > 0 && (
                 <>
                   <h3 className="v4-panel__sub">气味结构</h3>
@@ -293,7 +1031,7 @@ export function AssetPage() {
                   <p className="v4-panel__note"><Lock size={12} aria-hidden="true" /> 具体原料与比例由 SUNSHINE 封存，这里只说每一层在做什么。</p>
                 </>
               )}
-              {!work.description && !roles.length && <p className="v4-panel__note">这件作品还没有气味描述。</p>}
+              {!matchedPreset && !roles.length && <p className="v4-panel__note">具体气味手记已在左侧卡片呈现。</p>}
             </>
           )}
 
@@ -390,6 +1128,112 @@ export function AssetPage() {
         </div>
 
         {error && <p className="app-error">{error}</p>}
+
+        {/* V1.1 底部成品香规格参考与摊位取香凭证（不泄露底层原料克重） */}
+        {matchedPreset && (
+          <section
+            style={{
+              marginTop: 18,
+              background: '#FFFFFF',
+              border: '1px solid rgba(31, 68, 50, 0.14)',
+              borderRadius: 18,
+              padding: '18px 18px 16px',
+              boxShadow: '0 8px 24px rgba(24, 38, 30, 0.05)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#1F4432', fontWeight: 700, fontSize: 14 }}>
+                <Ticket size={16} /> 成品香规格与摊位取香凭证
+              </div>
+              <span style={{ fontSize: 12, color: '#8B6914', fontWeight: 600 }}>
+                对应成品：{matchedPreset.preset_id} · {matchedPreset.name}
+              </span>
+            </div>
+
+            {/* 并排可点选规格价格卡 */}
+            <div style={{ display: 'grid', gridTemplateColumns: `repeat(${specEntries.length || 3}, minmax(0, 1fr))`, gap: 10, marginBottom: 14 }}>
+              {specEntries.map(([sizeKey, priceVal]) => {
+                const isSelected = sizeKey === activeSpecKey;
+                const labelMap: Record<string, string> = {
+                  '10ml': '10ml 试香装',
+                  '30ml': '30ml 主力瓶',
+                  '50ml': '50ml 礼盒装',
+                  '50ml礼盒': '50ml 典藏礼盒',
+                };
+                return (
+                  <button
+                    key={sizeKey}
+                    type="button"
+                    onClick={() => setSelectedSpec(sizeKey)}
+                    style={{
+                      padding: '10px 8px',
+                      borderRadius: 12,
+                      border: isSelected ? '1.5px solid #1F4432' : '1px solid rgba(31, 68, 50, 0.14)',
+                      background: isSelected ? 'rgba(31, 68, 50, 0.06)' : '#FAF8F4',
+                      cursor: 'pointer',
+                      textAlign: 'center',
+                      transition: 'all 150ms ease',
+                    }}
+                  >
+                    <div style={{ fontSize: 12, color: '#3E3A34', fontWeight: 600 }}>
+                      {labelMap[sizeKey] || sizeKey}
+                    </div>
+                    <div style={{ fontSize: 16, fontWeight: 700, color: '#9E731A', marginTop: 4 }}>
+                      ¥{priceVal}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* 摊位取香凭证条 */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+                flexWrap: 'wrap',
+                background: 'linear-gradient(135deg, #173728 0%, #23503B 100%)',
+                color: '#FAF7F0',
+                borderRadius: 14,
+                padding: '12px 14px',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: 11, color: '#E6C783', letterSpacing: '0.06em' }}>
+                  STALL PICKUP VOUCHER · 线下摊位 / 企微核对编号
+                </div>
+                <div style={{ fontSize: 15, fontWeight: 700, marginTop: 3 }}>
+                  {matchedPreset.preset_id} · {matchedPreset.name}（{activeSpecKey} · ¥{activeSpecPrice}）
+                </div>
+                <div style={{ fontSize: 11.5, opacity: 0.78, marginTop: 2 }}>
+                  到摊位出示此编号或截图，调香师直接按编号为你现调装瓶。
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleCopyVoucher()}
+                style={{
+                  border: '1px solid rgba(230, 199, 131, 0.5)',
+                  background: 'rgba(255, 255, 255, 0.12)',
+                  color: '#FAF7F0',
+                  borderRadius: 10,
+                  padding: '8px 12px',
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                }}
+              >
+                {copiedVoucher ? <Check size={14} /> : <Copy size={14} />}
+                {copiedVoucher ? '已复制编号' : '复制取香编号'}
+              </button>
+            </div>
+          </section>
+        )}
       </div>
       </div>
     </AppShell>
@@ -501,13 +1345,13 @@ function WhyThis({
         <blockquote className="why__quote">“{interpretation.quote}”</blockquote>
       )}
       {interpretation?.source && (
-        <p className="why__reason">{interpretation.source}</p>
+        <p className="why__reason">{sanitizePerfumerNote(interpretation.source)}</p>
       )}
 
       {interpretation?.translation && (
         <div className="why__translation">
-          <h3>这些感受，如何成为气味</h3>
-          <p>{interpretation.translation}</p>
+          <h3>摆放与使用建议</h3>
+          <p>{sanitizePerfumerNote(interpretation.translation)}</p>
         </div>
       )}
 

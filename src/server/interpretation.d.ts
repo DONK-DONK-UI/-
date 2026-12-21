@@ -37,6 +37,16 @@ export declare function ownText(sourceText: string): string;
  * 「附件：a.jpg」），拿它们当引文会让人以为是用户写的话。
  */
 export declare function pickQuote(sourceText: string): string;
+export interface InterpretationContext {
+    presetName?: string;
+    notesPyramid?: {
+        top?: string;
+        heart?: string;
+        base?: string;
+    };
+    previousWorkHint?: string;
+    observations?: string[];
+}
 /**
  * 从磁盘还原解读字段。
  *
@@ -54,5 +64,15 @@ export declare function buildInterpretation(profile: Profile | undefined, source
     dimension?: string;
     sourceId?: string;
     observation?: string;
-}>): Promise<Interpretation>;
+}>, options?: {
+    taskId?: string;
+    inputDigest?: string;
+    presetName?: string;
+    notesPyramid?: {
+        top?: string;
+        heart?: string;
+        base?: string;
+    };
+    previousWorkHint?: string;
+}): Promise<Interpretation>;
 export {};

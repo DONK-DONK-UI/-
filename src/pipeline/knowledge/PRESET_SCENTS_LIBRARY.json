@@ -1,6 +1,7 @@
 {
-  "schema_version": "PRESET_SCENTS_V1",
-  "count": 12,
+  "schema_version": "PRESET_SCENTS_V2_REAL_INVENTORY",
+  "count": 18,
+  "materials_ref": "REAL_PURCHASED_MATERIALS.json",
   "presets": [
     {
       "preset_id": "PRESET-01",
@@ -55,60 +56,61 @@
       },
       "ingredients": [
         {
-          "material_id": "LY-BASE-TEA",
-          "name": "白毫银针茶香基",
+          "material_id": "MAT-DY-06",
+          "name": "威斯汀白茶",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
           "role": "CORE",
-          "percentage": 42.0
+          "percentage": 60.0
         },
         {
-          "material_id": "LY-BASE-BERG",
-          "name": "绿佛手柑冷压精油",
-          "role": "SUPPORT",
-          "percentage": 22.0
+          "material_id": "MAT-DY-10",
+          "name": "酒店白茶",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
+          "role": "BRIDGE",
+          "percentage": 25.0
         },
         {
-          "material_id": "LY-BASE-CEDAR",
-          "name": "浅色雪松木质香基",
-          "role": "CORE",
-          "percentage": 20.0
-        },
-        {
-          "material_id": "LY-BASE-MUSK",
-          "name": "洁净白麝香定香基",
-          "role": "SUPPORT",
-          "percentage": 16.0
+          "material_id": "MAT-DY-13",
+          "name": "银泉茉莉",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
+          "role": "BASE_SUPPORT",
+          "percentage": 15.0
         }
       ],
       "sealed_formula": {
         "total_percentage": 100.0,
         "ingredients": [
           {
-            "material_id": "LY-BASE-TEA",
-            "name": "白毫银针茶香基",
+            "material_id": "MAT-DY-06",
+            "name": "威斯汀白茶",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
             "role": "CORE",
-            "percentage": 42.0
+            "percentage": 60.0
           },
           {
-            "material_id": "LY-BASE-BERG",
-            "name": "绿佛手柑冷压精油",
-            "role": "SUPPORT",
-            "percentage": 22.0
+            "material_id": "MAT-DY-10",
+            "name": "酒店白茶",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
+            "role": "BRIDGE",
+            "percentage": 25.0
           },
           {
-            "material_id": "LY-BASE-CEDAR",
-            "name": "浅色雪松木质香基",
-            "role": "CORE",
-            "percentage": 20.0
-          },
-          {
-            "material_id": "LY-BASE-MUSK",
-            "name": "洁净白麝香定香基",
-            "role": "SUPPORT",
-            "percentage": 16.0
+            "material_id": "MAT-DY-13",
+            "name": "银泉茉莉",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
+            "role": "BASE_SUPPORT",
+            "percentage": 15.0
           }
         ],
         "diffuser_system": {
-          "carrier_name": "无火香薰专用扩香基液（MMB / DPM 环保挥发溶剂）",
+          "carrier_id": "CARRIER-MMB",
+          "carrier_name": "无火香薰挥发液（MMB/DPM）",
           "concentrate_ratio_pct": 15,
           "carrier_ratio_pct": 85,
           "grams_per_drop": 0.03
@@ -122,36 +124,31 @@
             "total_drops": 50,
             "ingredients": [
               {
-                "material_id": "LY-BASE-TEA",
-                "name": "白毫银针茶香基",
+                "material_id": "MAT-DY-06",
+                "name": "威斯汀白茶",
+                "supplier": "抖音店",
                 "role": "CORE",
-                "percentage": 42.0,
-                "weight_g": 0.63,
-                "drops": 21
+                "percentage": 60.0,
+                "weight_g": 0.9,
+                "drops": 30
               },
               {
-                "material_id": "LY-BASE-BERG",
-                "name": "绿佛手柑冷压精油",
-                "role": "SUPPORT",
-                "percentage": 22.0,
-                "weight_g": 0.33,
-                "drops": 11
+                "material_id": "MAT-DY-10",
+                "name": "酒店白茶",
+                "supplier": "抖音店",
+                "role": "BRIDGE",
+                "percentage": 25.0,
+                "weight_g": 0.38,
+                "drops": 13
               },
               {
-                "material_id": "LY-BASE-CEDAR",
-                "name": "浅色雪松木质香基",
-                "role": "CORE",
-                "percentage": 20.0,
-                "weight_g": 0.3,
-                "drops": 10
-              },
-              {
-                "material_id": "LY-BASE-MUSK",
-                "name": "洁净白麝香定香基",
-                "role": "SUPPORT",
-                "percentage": 16.0,
-                "weight_g": 0.24,
-                "drops": 8
+                "material_id": "MAT-DY-13",
+                "name": "银泉茉莉",
+                "supplier": "抖音店",
+                "role": "BASE_SUPPORT",
+                "percentage": 15.0,
+                "weight_g": 0.22,
+                "drops": 7
               }
             ]
           },
@@ -163,36 +160,31 @@
             "total_drops": 150,
             "ingredients": [
               {
-                "material_id": "LY-BASE-TEA",
-                "name": "白毫银针茶香基",
+                "material_id": "MAT-DY-06",
+                "name": "威斯汀白茶",
+                "supplier": "抖音店",
                 "role": "CORE",
-                "percentage": 42.0,
-                "weight_g": 1.89,
-                "drops": 63
+                "percentage": 60.0,
+                "weight_g": 2.7,
+                "drops": 90
               },
               {
-                "material_id": "LY-BASE-BERG",
-                "name": "绿佛手柑冷压精油",
-                "role": "SUPPORT",
-                "percentage": 22.0,
-                "weight_g": 0.99,
-                "drops": 33
+                "material_id": "MAT-DY-10",
+                "name": "酒店白茶",
+                "supplier": "抖音店",
+                "role": "BRIDGE",
+                "percentage": 25.0,
+                "weight_g": 1.13,
+                "drops": 38
               },
               {
-                "material_id": "LY-BASE-CEDAR",
-                "name": "浅色雪松木质香基",
-                "role": "CORE",
-                "percentage": 20.0,
-                "weight_g": 0.9,
-                "drops": 30
-              },
-              {
-                "material_id": "LY-BASE-MUSK",
-                "name": "洁净白麝香定香基",
-                "role": "SUPPORT",
-                "percentage": 16.0,
-                "weight_g": 0.72,
-                "drops": 24
+                "material_id": "MAT-DY-13",
+                "name": "银泉茉莉",
+                "supplier": "抖音店",
+                "role": "BASE_SUPPORT",
+                "percentage": 15.0,
+                "weight_g": 0.67,
+                "drops": 22
               }
             ]
           },
@@ -204,46 +196,41 @@
             "total_drops": 250,
             "ingredients": [
               {
-                "material_id": "LY-BASE-TEA",
-                "name": "白毫银针茶香基",
+                "material_id": "MAT-DY-06",
+                "name": "威斯汀白茶",
+                "supplier": "抖音店",
                 "role": "CORE",
-                "percentage": 42.0,
-                "weight_g": 3.15,
-                "drops": 105
+                "percentage": 60.0,
+                "weight_g": 4.5,
+                "drops": 150
               },
               {
-                "material_id": "LY-BASE-BERG",
-                "name": "绿佛手柑冷压精油",
-                "role": "SUPPORT",
-                "percentage": 22.0,
-                "weight_g": 1.65,
-                "drops": 55
+                "material_id": "MAT-DY-10",
+                "name": "酒店白茶",
+                "supplier": "抖音店",
+                "role": "BRIDGE",
+                "percentage": 25.0,
+                "weight_g": 1.88,
+                "drops": 63
               },
               {
-                "material_id": "LY-BASE-CEDAR",
-                "name": "浅色雪松木质香基",
-                "role": "CORE",
-                "percentage": 20.0,
-                "weight_g": 1.5,
-                "drops": 50
-              },
-              {
-                "material_id": "LY-BASE-MUSK",
-                "name": "洁净白麝香定香基",
-                "role": "SUPPORT",
-                "percentage": 16.0,
-                "weight_g": 1.2,
-                "drops": 40
+                "material_id": "MAT-DY-13",
+                "name": "银泉茉莉",
+                "supplier": "抖音店",
+                "role": "BASE_SUPPORT",
+                "percentage": 15.0,
+                "weight_g": 1.12,
+                "drops": 37
               }
             ]
           }
         },
         "sop_steps": [
-          "01 器皿清洁与去皮：取洁净干燥烧杯置于 0.01g 精密电子秤上，按归零（Tare）键。",
-          "02 称取核心香基：按当前瓶型下料表由多到少依次滴加/称取各支香基原料，每加入一支核对一次累计克重。",
-          "03 预混香精浓缩液：轻柔顺时针晃动烧杯 20–30 秒，使各香基充分融合均匀，无挂壁分层。",
-          "04 注入扩香基液：缓缓倒入对应克重的无火香薰扩香基液（MMB/DPM，占总量 85%），温和搅拌至澄澈透明。",
-          "05 灌装静置熟化：缓慢注入洁净香薰瓶并旋紧内塞，贴上档案编号标签，避光静置熟化 24–72 小时后插藤条使用。"
+          "1. 准备洁净干燥的无火香薰玻璃瓶与精密电子秤（精度 0.01g），电子秤归零。",
+          "2. 按对应规格（10ml/30ml/50ml）依次滴入/称取各支香精与单方精油（总占比 15%，按 0.03g/滴核对滴数）。",
+          "3. 轻晃瓶身 15 秒，让复合香精与单方精油在底部先充分融合。",
+          "4. 沿瓶壁缓缓加入 85% 比例的无火香薰挥发液（MMB/DPM），顺时针轻柔摇匀 30 秒至澄澈无分层。",
+          "5. 贴上对应编号标签并静置陈化 12–24 小时；交付时配 3–5 根纤维扩香棒即可使用。"
         ]
       }
     },
@@ -300,60 +287,61 @@
       },
       "ingredients": [
         {
-          "material_id": "LY-BASE-CITRUS",
-          "name": "青皮柑橘冷压香基",
+          "material_id": "MAT-DY-17",
+          "name": "海盐鼠尾草",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
           "role": "CORE",
-          "percentage": 40.0
+          "percentage": 70.0
         },
         {
-          "material_id": "LY-BASE-SALT",
-          "name": "海盐矿物水生香基",
-          "role": "CORE",
-          "percentage": 28.0
+          "material_id": "MAT-NVT-04",
+          "name": "橙花",
+          "supplier": "诺维塔",
+          "material_type": "compound_oil",
+          "role": "BRIDGE",
+          "percentage": 20.0
         },
         {
-          "material_id": "LY-BASE-SAGE",
-          "name": "海滨鼠尾草香基",
-          "role": "SUPPORT",
-          "percentage": 18.0
-        },
-        {
-          "material_id": "LY-BASE-DRIFT",
-          "name": "浮木白麝香基",
-          "role": "SUPPORT",
-          "percentage": 14.0
+          "material_id": "MAT-NVT-10",
+          "name": "古龙",
+          "supplier": "诺维塔",
+          "material_type": "compound_oil",
+          "role": "BASE_SUPPORT",
+          "percentage": 10.0
         }
       ],
       "sealed_formula": {
         "total_percentage": 100.0,
         "ingredients": [
           {
-            "material_id": "LY-BASE-CITRUS",
-            "name": "青皮柑橘冷压香基",
+            "material_id": "MAT-DY-17",
+            "name": "海盐鼠尾草",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
             "role": "CORE",
-            "percentage": 40.0
+            "percentage": 70.0
           },
           {
-            "material_id": "LY-BASE-SALT",
-            "name": "海盐矿物水生香基",
-            "role": "CORE",
-            "percentage": 28.0
+            "material_id": "MAT-NVT-04",
+            "name": "橙花",
+            "supplier": "诺维塔",
+            "material_type": "compound_oil",
+            "role": "BRIDGE",
+            "percentage": 20.0
           },
           {
-            "material_id": "LY-BASE-SAGE",
-            "name": "海滨鼠尾草香基",
-            "role": "SUPPORT",
-            "percentage": 18.0
-          },
-          {
-            "material_id": "LY-BASE-DRIFT",
-            "name": "浮木白麝香基",
-            "role": "SUPPORT",
-            "percentage": 14.0
+            "material_id": "MAT-NVT-10",
+            "name": "古龙",
+            "supplier": "诺维塔",
+            "material_type": "compound_oil",
+            "role": "BASE_SUPPORT",
+            "percentage": 10.0
           }
         ],
         "diffuser_system": {
-          "carrier_name": "无火香薰专用扩香基液（MMB / DPM 环保挥发溶剂）",
+          "carrier_id": "CARRIER-MMB",
+          "carrier_name": "无火香薰挥发液（MMB/DPM）",
           "concentrate_ratio_pct": 15,
           "carrier_ratio_pct": 85,
           "grams_per_drop": 0.03
@@ -367,36 +355,31 @@
             "total_drops": 50,
             "ingredients": [
               {
-                "material_id": "LY-BASE-CITRUS",
-                "name": "青皮柑橘冷压香基",
+                "material_id": "MAT-DY-17",
+                "name": "海盐鼠尾草",
+                "supplier": "抖音店",
                 "role": "CORE",
-                "percentage": 40.0,
-                "weight_g": 0.6,
-                "drops": 20
+                "percentage": 70.0,
+                "weight_g": 1.05,
+                "drops": 35
               },
               {
-                "material_id": "LY-BASE-SALT",
-                "name": "海盐矿物水生香基",
-                "role": "CORE",
-                "percentage": 28.0,
-                "weight_g": 0.42,
-                "drops": 14
+                "material_id": "MAT-NVT-04",
+                "name": "橙花",
+                "supplier": "诺维塔",
+                "role": "BRIDGE",
+                "percentage": 20.0,
+                "weight_g": 0.3,
+                "drops": 10
               },
               {
-                "material_id": "LY-BASE-SAGE",
-                "name": "海滨鼠尾草香基",
-                "role": "SUPPORT",
-                "percentage": 18.0,
-                "weight_g": 0.27,
-                "drops": 9
-              },
-              {
-                "material_id": "LY-BASE-DRIFT",
-                "name": "浮木白麝香基",
-                "role": "SUPPORT",
-                "percentage": 14.0,
-                "weight_g": 0.21,
-                "drops": 7
+                "material_id": "MAT-NVT-10",
+                "name": "古龙",
+                "supplier": "诺维塔",
+                "role": "BASE_SUPPORT",
+                "percentage": 10.0,
+                "weight_g": 0.15,
+                "drops": 5
               }
             ]
           },
@@ -408,36 +391,31 @@
             "total_drops": 150,
             "ingredients": [
               {
-                "material_id": "LY-BASE-CITRUS",
-                "name": "青皮柑橘冷压香基",
+                "material_id": "MAT-DY-17",
+                "name": "海盐鼠尾草",
+                "supplier": "抖音店",
                 "role": "CORE",
-                "percentage": 40.0,
-                "weight_g": 1.8,
-                "drops": 60
+                "percentage": 70.0,
+                "weight_g": 3.15,
+                "drops": 105
               },
               {
-                "material_id": "LY-BASE-SALT",
-                "name": "海盐矿物水生香基",
-                "role": "CORE",
-                "percentage": 28.0,
-                "weight_g": 1.26,
-                "drops": 42
+                "material_id": "MAT-NVT-04",
+                "name": "橙花",
+                "supplier": "诺维塔",
+                "role": "BRIDGE",
+                "percentage": 20.0,
+                "weight_g": 0.9,
+                "drops": 30
               },
               {
-                "material_id": "LY-BASE-SAGE",
-                "name": "海滨鼠尾草香基",
-                "role": "SUPPORT",
-                "percentage": 18.0,
-                "weight_g": 0.81,
-                "drops": 27
-              },
-              {
-                "material_id": "LY-BASE-DRIFT",
-                "name": "浮木白麝香基",
-                "role": "SUPPORT",
-                "percentage": 14.0,
-                "weight_g": 0.63,
-                "drops": 21
+                "material_id": "MAT-NVT-10",
+                "name": "古龙",
+                "supplier": "诺维塔",
+                "role": "BASE_SUPPORT",
+                "percentage": 10.0,
+                "weight_g": 0.45,
+                "drops": 15
               }
             ]
           },
@@ -449,46 +427,41 @@
             "total_drops": 250,
             "ingredients": [
               {
-                "material_id": "LY-BASE-CITRUS",
-                "name": "青皮柑橘冷压香基",
+                "material_id": "MAT-DY-17",
+                "name": "海盐鼠尾草",
+                "supplier": "抖音店",
                 "role": "CORE",
-                "percentage": 40.0,
-                "weight_g": 3.0,
-                "drops": 100
+                "percentage": 70.0,
+                "weight_g": 5.25,
+                "drops": 175
               },
               {
-                "material_id": "LY-BASE-SALT",
-                "name": "海盐矿物水生香基",
-                "role": "CORE",
-                "percentage": 28.0,
-                "weight_g": 2.1,
-                "drops": 70
+                "material_id": "MAT-NVT-04",
+                "name": "橙花",
+                "supplier": "诺维塔",
+                "role": "BRIDGE",
+                "percentage": 20.0,
+                "weight_g": 1.5,
+                "drops": 50
               },
               {
-                "material_id": "LY-BASE-SAGE",
-                "name": "海滨鼠尾草香基",
-                "role": "SUPPORT",
-                "percentage": 18.0,
-                "weight_g": 1.35,
-                "drops": 45
-              },
-              {
-                "material_id": "LY-BASE-DRIFT",
-                "name": "浮木白麝香基",
-                "role": "SUPPORT",
-                "percentage": 14.0,
-                "weight_g": 1.05,
-                "drops": 35
+                "material_id": "MAT-NVT-10",
+                "name": "古龙",
+                "supplier": "诺维塔",
+                "role": "BASE_SUPPORT",
+                "percentage": 10.0,
+                "weight_g": 0.75,
+                "drops": 25
               }
             ]
           }
         },
         "sop_steps": [
-          "01 器皿清洁与去皮：取洁净干燥烧杯置于 0.01g 精密电子秤上，按归零（Tare）键。",
-          "02 称取核心香基：按当前瓶型下料表由多到少依次滴加/称取各支香基原料，每加入一支核对一次累计克重。",
-          "03 预混香精浓缩液：轻柔顺时针晃动烧杯 20–30 秒，使各香基充分融合均匀，无挂壁分层。",
-          "04 注入扩香基液：缓缓倒入对应克重的无火香薰扩香基液（MMB/DPM，占总量 85%），温和搅拌至澄澈透明。",
-          "05 灌装静置熟化：缓慢注入洁净香薰瓶并旋紧内塞，贴上档案编号标签，避光静置熟化 24–72 小时后插藤条使用。"
+          "1. 准备洁净干燥的无火香薰玻璃瓶与精密电子秤（精度 0.01g），电子秤归零。",
+          "2. 按对应规格（10ml/30ml/50ml）依次滴入/称取各支香精与单方精油（总占比 15%，按 0.03g/滴核对滴数）。",
+          "3. 轻晃瓶身 15 秒，让复合香精与单方精油在底部先充分融合。",
+          "4. 沿瓶壁缓缓加入 85% 比例的无火香薰挥发液（MMB/DPM），顺时针轻柔摇匀 30 秒至澄澈无分层。",
+          "5. 贴上对应编号标签并静置陈化 12–24 小时；交付时配 3–5 根纤维扩香棒即可使用。"
         ]
       }
     },
@@ -545,60 +518,61 @@
       },
       "ingredients": [
         {
-          "material_id": "LY-BASE-PEACH",
-          "name": "鲜脆白桃果香基",
+          "material_id": "MAT-DY-01",
+          "name": "白桃乌龙",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
           "role": "CORE",
-          "percentage": 38.0
+          "percentage": 75.0
         },
         {
-          "material_id": "LY-BASE-OOLONG",
-          "name": "炭焙乌龙茶香基",
-          "role": "CORE",
-          "percentage": 34.0
+          "material_id": "MAT-NVT-06",
+          "name": "白桃",
+          "supplier": "诺维塔",
+          "material_type": "compound_oil",
+          "role": "BRIDGE",
+          "percentage": 15.0
         },
         {
-          "material_id": "LY-BASE-GARC",
-          "name": "浅栀子花香基",
-          "role": "SUPPORT",
-          "percentage": 14.0
-        },
-        {
-          "material_id": "LY-BASE-MUSK",
-          "name": "洁净白麝香定香基",
-          "role": "SUPPORT",
-          "percentage": 14.0
+          "material_id": "MAT-DY-09",
+          "name": "龙井绿茶",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
+          "role": "BASE_SUPPORT",
+          "percentage": 10.0
         }
       ],
       "sealed_formula": {
         "total_percentage": 100.0,
         "ingredients": [
           {
-            "material_id": "LY-BASE-PEACH",
-            "name": "鲜脆白桃果香基",
+            "material_id": "MAT-DY-01",
+            "name": "白桃乌龙",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
             "role": "CORE",
-            "percentage": 38.0
+            "percentage": 75.0
           },
           {
-            "material_id": "LY-BASE-OOLONG",
-            "name": "炭焙乌龙茶香基",
-            "role": "CORE",
-            "percentage": 34.0
+            "material_id": "MAT-NVT-06",
+            "name": "白桃",
+            "supplier": "诺维塔",
+            "material_type": "compound_oil",
+            "role": "BRIDGE",
+            "percentage": 15.0
           },
           {
-            "material_id": "LY-BASE-GARC",
-            "name": "浅栀子花香基",
-            "role": "SUPPORT",
-            "percentage": 14.0
-          },
-          {
-            "material_id": "LY-BASE-MUSK",
-            "name": "洁净白麝香定香基",
-            "role": "SUPPORT",
-            "percentage": 14.0
+            "material_id": "MAT-DY-09",
+            "name": "龙井绿茶",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
+            "role": "BASE_SUPPORT",
+            "percentage": 10.0
           }
         ],
         "diffuser_system": {
-          "carrier_name": "无火香薰专用扩香基液（MMB / DPM 环保挥发溶剂）",
+          "carrier_id": "CARRIER-MMB",
+          "carrier_name": "无火香薰挥发液（MMB/DPM）",
           "concentrate_ratio_pct": 15,
           "carrier_ratio_pct": 85,
           "grams_per_drop": 0.03
@@ -612,36 +586,31 @@
             "total_drops": 50,
             "ingredients": [
               {
-                "material_id": "LY-BASE-PEACH",
-                "name": "鲜脆白桃果香基",
+                "material_id": "MAT-DY-01",
+                "name": "白桃乌龙",
+                "supplier": "抖音店",
                 "role": "CORE",
-                "percentage": 38.0,
-                "weight_g": 0.57,
-                "drops": 19
+                "percentage": 75.0,
+                "weight_g": 1.13,
+                "drops": 38
               },
               {
-                "material_id": "LY-BASE-OOLONG",
-                "name": "炭焙乌龙茶香基",
-                "role": "CORE",
-                "percentage": 34.0,
-                "weight_g": 0.51,
-                "drops": 17
-              },
-              {
-                "material_id": "LY-BASE-GARC",
-                "name": "浅栀子花香基",
-                "role": "SUPPORT",
-                "percentage": 14.0,
-                "weight_g": 0.21,
+                "material_id": "MAT-NVT-06",
+                "name": "白桃",
+                "supplier": "诺维塔",
+                "role": "BRIDGE",
+                "percentage": 15.0,
+                "weight_g": 0.22,
                 "drops": 7
               },
               {
-                "material_id": "LY-BASE-MUSK",
-                "name": "洁净白麝香定香基",
-                "role": "SUPPORT",
-                "percentage": 14.0,
-                "weight_g": 0.21,
-                "drops": 7
+                "material_id": "MAT-DY-09",
+                "name": "龙井绿茶",
+                "supplier": "抖音店",
+                "role": "BASE_SUPPORT",
+                "percentage": 10.0,
+                "weight_g": 0.15,
+                "drops": 5
               }
             ]
           },
@@ -653,36 +622,31 @@
             "total_drops": 150,
             "ingredients": [
               {
-                "material_id": "LY-BASE-PEACH",
-                "name": "鲜脆白桃果香基",
+                "material_id": "MAT-DY-01",
+                "name": "白桃乌龙",
+                "supplier": "抖音店",
                 "role": "CORE",
-                "percentage": 38.0,
-                "weight_g": 1.71,
-                "drops": 57
+                "percentage": 75.0,
+                "weight_g": 3.38,
+                "drops": 113
               },
               {
-                "material_id": "LY-BASE-OOLONG",
-                "name": "炭焙乌龙茶香基",
-                "role": "CORE",
-                "percentage": 34.0,
-                "weight_g": 1.53,
-                "drops": 51
+                "material_id": "MAT-NVT-06",
+                "name": "白桃",
+                "supplier": "诺维塔",
+                "role": "BRIDGE",
+                "percentage": 15.0,
+                "weight_g": 0.67,
+                "drops": 22
               },
               {
-                "material_id": "LY-BASE-GARC",
-                "name": "浅栀子花香基",
-                "role": "SUPPORT",
-                "percentage": 14.0,
-                "weight_g": 0.63,
-                "drops": 21
-              },
-              {
-                "material_id": "LY-BASE-MUSK",
-                "name": "洁净白麝香定香基",
-                "role": "SUPPORT",
-                "percentage": 14.0,
-                "weight_g": 0.63,
-                "drops": 21
+                "material_id": "MAT-DY-09",
+                "name": "龙井绿茶",
+                "supplier": "抖音店",
+                "role": "BASE_SUPPORT",
+                "percentage": 10.0,
+                "weight_g": 0.45,
+                "drops": 15
               }
             ]
           },
@@ -694,46 +658,41 @@
             "total_drops": 250,
             "ingredients": [
               {
-                "material_id": "LY-BASE-PEACH",
-                "name": "鲜脆白桃果香基",
+                "material_id": "MAT-DY-01",
+                "name": "白桃乌龙",
+                "supplier": "抖音店",
                 "role": "CORE",
-                "percentage": 38.0,
-                "weight_g": 2.85,
-                "drops": 95
+                "percentage": 75.0,
+                "weight_g": 5.63,
+                "drops": 188
               },
               {
-                "material_id": "LY-BASE-OOLONG",
-                "name": "炭焙乌龙茶香基",
-                "role": "CORE",
-                "percentage": 34.0,
-                "weight_g": 2.55,
-                "drops": 85
+                "material_id": "MAT-NVT-06",
+                "name": "白桃",
+                "supplier": "诺维塔",
+                "role": "BRIDGE",
+                "percentage": 15.0,
+                "weight_g": 1.12,
+                "drops": 37
               },
               {
-                "material_id": "LY-BASE-GARC",
-                "name": "浅栀子花香基",
-                "role": "SUPPORT",
-                "percentage": 14.0,
-                "weight_g": 1.05,
-                "drops": 35
-              },
-              {
-                "material_id": "LY-BASE-MUSK",
-                "name": "洁净白麝香定香基",
-                "role": "SUPPORT",
-                "percentage": 14.0,
-                "weight_g": 1.05,
-                "drops": 35
+                "material_id": "MAT-DY-09",
+                "name": "龙井绿茶",
+                "supplier": "抖音店",
+                "role": "BASE_SUPPORT",
+                "percentage": 10.0,
+                "weight_g": 0.75,
+                "drops": 25
               }
             ]
           }
         },
         "sop_steps": [
-          "01 器皿清洁与去皮：取洁净干燥烧杯置于 0.01g 精密电子秤上，按归零（Tare）键。",
-          "02 称取核心香基：按当前瓶型下料表由多到少依次滴加/称取各支香基原料，每加入一支核对一次累计克重。",
-          "03 预混香精浓缩液：轻柔顺时针晃动烧杯 20–30 秒，使各香基充分融合均匀，无挂壁分层。",
-          "04 注入扩香基液：缓缓倒入对应克重的无火香薰扩香基液（MMB/DPM，占总量 85%），温和搅拌至澄澈透明。",
-          "05 灌装静置熟化：缓慢注入洁净香薰瓶并旋紧内塞，贴上档案编号标签，避光静置熟化 24–72 小时后插藤条使用。"
+          "1. 准备洁净干燥的无火香薰玻璃瓶与精密电子秤（精度 0.01g），电子秤归零。",
+          "2. 按对应规格（10ml/30ml/50ml）依次滴入/称取各支香精与单方精油（总占比 15%，按 0.03g/滴核对滴数）。",
+          "3. 轻晃瓶身 15 秒，让复合香精与单方精油在底部先充分融合。",
+          "4. 沿瓶壁缓缓加入 85% 比例的无火香薰挥发液（MMB/DPM），顺时针轻柔摇匀 30 秒至澄澈无分层。",
+          "5. 贴上对应编号标签并静置陈化 12–24 小时；交付时配 3–5 根纤维扩香棒即可使用。"
         ]
       }
     },
@@ -790,60 +749,61 @@
       },
       "ingredients": [
         {
-          "material_id": "LY-BASE-OSM",
-          "name": "金桂花净油香基",
+          "material_id": "MAT-DY-14",
+          "name": "颐和金桂",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
           "role": "CORE",
-          "percentage": 44.0
+          "percentage": 75.0
         },
         {
-          "material_id": "LY-BASE-HONEY",
-          "name": "暖蜜杏甜润香基",
-          "role": "SUPPORT",
-          "percentage": 22.0
+          "material_id": "MAT-DY-09",
+          "name": "龙井绿茶",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
+          "role": "BRIDGE",
+          "percentage": 15.0
         },
         {
-          "material_id": "LY-BASE-OOLONG",
-          "name": "炭焙乌龙茶香基",
-          "role": "SUPPORT",
-          "percentage": 20.0
-        },
-        {
-          "material_id": "LY-BASE-CEDAR",
-          "name": "浅色雪松木质香基",
-          "role": "SUPPORT",
-          "percentage": 14.0
+          "material_id": "MAT-NVT-04",
+          "name": "橙花",
+          "supplier": "诺维塔",
+          "material_type": "compound_oil",
+          "role": "BASE_SUPPORT",
+          "percentage": 10.0
         }
       ],
       "sealed_formula": {
         "total_percentage": 100.0,
         "ingredients": [
           {
-            "material_id": "LY-BASE-OSM",
-            "name": "金桂花净油香基",
+            "material_id": "MAT-DY-14",
+            "name": "颐和金桂",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
             "role": "CORE",
-            "percentage": 44.0
+            "percentage": 75.0
           },
           {
-            "material_id": "LY-BASE-HONEY",
-            "name": "暖蜜杏甜润香基",
-            "role": "SUPPORT",
-            "percentage": 22.0
+            "material_id": "MAT-DY-09",
+            "name": "龙井绿茶",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
+            "role": "BRIDGE",
+            "percentage": 15.0
           },
           {
-            "material_id": "LY-BASE-OOLONG",
-            "name": "炭焙乌龙茶香基",
-            "role": "SUPPORT",
-            "percentage": 20.0
-          },
-          {
-            "material_id": "LY-BASE-CEDAR",
-            "name": "浅色雪松木质香基",
-            "role": "SUPPORT",
-            "percentage": 14.0
+            "material_id": "MAT-NVT-04",
+            "name": "橙花",
+            "supplier": "诺维塔",
+            "material_type": "compound_oil",
+            "role": "BASE_SUPPORT",
+            "percentage": 10.0
           }
         ],
         "diffuser_system": {
-          "carrier_name": "无火香薰专用扩香基液（MMB / DPM 环保挥发溶剂）",
+          "carrier_id": "CARRIER-MMB",
+          "carrier_name": "无火香薰挥发液（MMB/DPM）",
           "concentrate_ratio_pct": 15,
           "carrier_ratio_pct": 85,
           "grams_per_drop": 0.03
@@ -857,36 +817,31 @@
             "total_drops": 50,
             "ingredients": [
               {
-                "material_id": "LY-BASE-OSM",
-                "name": "金桂花净油香基",
+                "material_id": "MAT-DY-14",
+                "name": "颐和金桂",
+                "supplier": "抖音店",
                 "role": "CORE",
-                "percentage": 44.0,
-                "weight_g": 0.66,
-                "drops": 22
+                "percentage": 75.0,
+                "weight_g": 1.13,
+                "drops": 38
               },
               {
-                "material_id": "LY-BASE-HONEY",
-                "name": "暖蜜杏甜润香基",
-                "role": "SUPPORT",
-                "percentage": 22.0,
-                "weight_g": 0.33,
-                "drops": 11
-              },
-              {
-                "material_id": "LY-BASE-OOLONG",
-                "name": "炭焙乌龙茶香基",
-                "role": "SUPPORT",
-                "percentage": 20.0,
-                "weight_g": 0.3,
-                "drops": 10
-              },
-              {
-                "material_id": "LY-BASE-CEDAR",
-                "name": "浅色雪松木质香基",
-                "role": "SUPPORT",
-                "percentage": 14.0,
-                "weight_g": 0.21,
+                "material_id": "MAT-DY-09",
+                "name": "龙井绿茶",
+                "supplier": "抖音店",
+                "role": "BRIDGE",
+                "percentage": 15.0,
+                "weight_g": 0.22,
                 "drops": 7
+              },
+              {
+                "material_id": "MAT-NVT-04",
+                "name": "橙花",
+                "supplier": "诺维塔",
+                "role": "BASE_SUPPORT",
+                "percentage": 10.0,
+                "weight_g": 0.15,
+                "drops": 5
               }
             ]
           },
@@ -898,36 +853,31 @@
             "total_drops": 150,
             "ingredients": [
               {
-                "material_id": "LY-BASE-OSM",
-                "name": "金桂花净油香基",
+                "material_id": "MAT-DY-14",
+                "name": "颐和金桂",
+                "supplier": "抖音店",
                 "role": "CORE",
-                "percentage": 44.0,
-                "weight_g": 1.98,
-                "drops": 66
+                "percentage": 75.0,
+                "weight_g": 3.38,
+                "drops": 113
               },
               {
-                "material_id": "LY-BASE-HONEY",
-                "name": "暖蜜杏甜润香基",
-                "role": "SUPPORT",
-                "percentage": 22.0,
-                "weight_g": 0.99,
-                "drops": 33
+                "material_id": "MAT-DY-09",
+                "name": "龙井绿茶",
+                "supplier": "抖音店",
+                "role": "BRIDGE",
+                "percentage": 15.0,
+                "weight_g": 0.67,
+                "drops": 22
               },
               {
-                "material_id": "LY-BASE-OOLONG",
-                "name": "炭焙乌龙茶香基",
-                "role": "SUPPORT",
-                "percentage": 20.0,
-                "weight_g": 0.9,
-                "drops": 30
-              },
-              {
-                "material_id": "LY-BASE-CEDAR",
-                "name": "浅色雪松木质香基",
-                "role": "SUPPORT",
-                "percentage": 14.0,
-                "weight_g": 0.63,
-                "drops": 21
+                "material_id": "MAT-NVT-04",
+                "name": "橙花",
+                "supplier": "诺维塔",
+                "role": "BASE_SUPPORT",
+                "percentage": 10.0,
+                "weight_g": 0.45,
+                "drops": 15
               }
             ]
           },
@@ -939,46 +889,41 @@
             "total_drops": 250,
             "ingredients": [
               {
-                "material_id": "LY-BASE-OSM",
-                "name": "金桂花净油香基",
+                "material_id": "MAT-DY-14",
+                "name": "颐和金桂",
+                "supplier": "抖音店",
                 "role": "CORE",
-                "percentage": 44.0,
-                "weight_g": 3.3,
-                "drops": 110
+                "percentage": 75.0,
+                "weight_g": 5.63,
+                "drops": 188
               },
               {
-                "material_id": "LY-BASE-HONEY",
-                "name": "暖蜜杏甜润香基",
-                "role": "SUPPORT",
-                "percentage": 22.0,
-                "weight_g": 1.65,
-                "drops": 55
+                "material_id": "MAT-DY-09",
+                "name": "龙井绿茶",
+                "supplier": "抖音店",
+                "role": "BRIDGE",
+                "percentage": 15.0,
+                "weight_g": 1.12,
+                "drops": 37
               },
               {
-                "material_id": "LY-BASE-OOLONG",
-                "name": "炭焙乌龙茶香基",
-                "role": "SUPPORT",
-                "percentage": 20.0,
-                "weight_g": 1.5,
-                "drops": 50
-              },
-              {
-                "material_id": "LY-BASE-CEDAR",
-                "name": "浅色雪松木质香基",
-                "role": "SUPPORT",
-                "percentage": 14.0,
-                "weight_g": 1.05,
-                "drops": 35
+                "material_id": "MAT-NVT-04",
+                "name": "橙花",
+                "supplier": "诺维塔",
+                "role": "BASE_SUPPORT",
+                "percentage": 10.0,
+                "weight_g": 0.75,
+                "drops": 25
               }
             ]
           }
         },
         "sop_steps": [
-          "01 器皿清洁与去皮：取洁净干燥烧杯置于 0.01g 精密电子秤上，按归零（Tare）键。",
-          "02 称取核心香基：按当前瓶型下料表由多到少依次滴加/称取各支香基原料，每加入一支核对一次累计克重。",
-          "03 预混香精浓缩液：轻柔顺时针晃动烧杯 20–30 秒，使各香基充分融合均匀，无挂壁分层。",
-          "04 注入扩香基液：缓缓倒入对应克重的无火香薰扩香基液（MMB/DPM，占总量 85%），温和搅拌至澄澈透明。",
-          "05 灌装静置熟化：缓慢注入洁净香薰瓶并旋紧内塞，贴上档案编号标签，避光静置熟化 24–72 小时后插藤条使用。"
+          "1. 准备洁净干燥的无火香薰玻璃瓶与精密电子秤（精度 0.01g），电子秤归零。",
+          "2. 按对应规格（10ml/30ml/50ml）依次滴入/称取各支香精与单方精油（总占比 15%，按 0.03g/滴核对滴数）。",
+          "3. 轻晃瓶身 15 秒，让复合香精与单方精油在底部先充分融合。",
+          "4. 沿瓶壁缓缓加入 85% 比例的无火香薰挥发液（MMB/DPM），顺时针轻柔摇匀 30 秒至澄澈无分层。",
+          "5. 贴上对应编号标签并静置陈化 12–24 小时；交付时配 3–5 根纤维扩香棒即可使用。"
         ]
       }
     },
@@ -1035,60 +980,61 @@
       },
       "ingredients": [
         {
-          "material_id": "LY-BASE-CEDAR",
-          "name": "浅色雪松木质香基",
+          "material_id": "MAT-WY-03",
+          "name": "雪松精油",
+          "supplier": "广州物源",
+          "material_type": "essential_oil",
           "role": "CORE",
-          "percentage": 36.0
+          "percentage": 50.0
         },
         {
-          "material_id": "LY-BASE-PINE",
-          "name": "冷杉松针绿意香基",
-          "role": "CORE",
-          "percentage": 30.0
+          "material_id": "MAT-WY-01",
+          "name": "柏木精油",
+          "supplier": "广州物源",
+          "material_type": "essential_oil",
+          "role": "BRIDGE",
+          "percentage": 35.0
         },
         {
-          "material_id": "LY-BASE-MOSS",
-          "name": "雨后青苔香基",
-          "role": "SUPPORT",
-          "percentage": 18.0
-        },
-        {
-          "material_id": "LY-BASE-VET",
-          "name": "岩兰草根部香基",
-          "role": "SUPPORT",
-          "percentage": 16.0
+          "material_id": "MAT-DY-09",
+          "name": "龙井绿茶",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
+          "role": "BASE_SUPPORT",
+          "percentage": 15.0
         }
       ],
       "sealed_formula": {
         "total_percentage": 100.0,
         "ingredients": [
           {
-            "material_id": "LY-BASE-CEDAR",
-            "name": "浅色雪松木质香基",
+            "material_id": "MAT-WY-03",
+            "name": "雪松精油",
+            "supplier": "广州物源",
+            "material_type": "essential_oil",
             "role": "CORE",
-            "percentage": 36.0
+            "percentage": 50.0
           },
           {
-            "material_id": "LY-BASE-PINE",
-            "name": "冷杉松针绿意香基",
-            "role": "CORE",
-            "percentage": 30.0
+            "material_id": "MAT-WY-01",
+            "name": "柏木精油",
+            "supplier": "广州物源",
+            "material_type": "essential_oil",
+            "role": "BRIDGE",
+            "percentage": 35.0
           },
           {
-            "material_id": "LY-BASE-MOSS",
-            "name": "雨后青苔香基",
-            "role": "SUPPORT",
-            "percentage": 18.0
-          },
-          {
-            "material_id": "LY-BASE-VET",
-            "name": "岩兰草根部香基",
-            "role": "SUPPORT",
-            "percentage": 16.0
+            "material_id": "MAT-DY-09",
+            "name": "龙井绿茶",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
+            "role": "BASE_SUPPORT",
+            "percentage": 15.0
           }
         ],
         "diffuser_system": {
-          "carrier_name": "无火香薰专用扩香基液（MMB / DPM 环保挥发溶剂）",
+          "carrier_id": "CARRIER-MMB",
+          "carrier_name": "无火香薰挥发液（MMB/DPM）",
           "concentrate_ratio_pct": 15,
           "carrier_ratio_pct": 85,
           "grams_per_drop": 0.03
@@ -1102,36 +1048,31 @@
             "total_drops": 50,
             "ingredients": [
               {
-                "material_id": "LY-BASE-CEDAR",
-                "name": "浅色雪松木质香基",
+                "material_id": "MAT-WY-03",
+                "name": "雪松精油",
+                "supplier": "广州物源",
                 "role": "CORE",
-                "percentage": 36.0,
-                "weight_g": 0.54,
+                "percentage": 50.0,
+                "weight_g": 0.75,
+                "drops": 25
+              },
+              {
+                "material_id": "MAT-WY-01",
+                "name": "柏木精油",
+                "supplier": "广州物源",
+                "role": "BRIDGE",
+                "percentage": 35.0,
+                "weight_g": 0.53,
                 "drops": 18
               },
               {
-                "material_id": "LY-BASE-PINE",
-                "name": "冷杉松针绿意香基",
-                "role": "CORE",
-                "percentage": 30.0,
-                "weight_g": 0.45,
-                "drops": 15
-              },
-              {
-                "material_id": "LY-BASE-MOSS",
-                "name": "雨后青苔香基",
-                "role": "SUPPORT",
-                "percentage": 18.0,
-                "weight_g": 0.27,
-                "drops": 9
-              },
-              {
-                "material_id": "LY-BASE-VET",
-                "name": "岩兰草根部香基",
-                "role": "SUPPORT",
-                "percentage": 16.0,
-                "weight_g": 0.24,
-                "drops": 8
+                "material_id": "MAT-DY-09",
+                "name": "龙井绿茶",
+                "supplier": "抖音店",
+                "role": "BASE_SUPPORT",
+                "percentage": 15.0,
+                "weight_g": 0.22,
+                "drops": 7
               }
             ]
           },
@@ -1143,36 +1084,31 @@
             "total_drops": 150,
             "ingredients": [
               {
-                "material_id": "LY-BASE-CEDAR",
-                "name": "浅色雪松木质香基",
+                "material_id": "MAT-WY-03",
+                "name": "雪松精油",
+                "supplier": "广州物源",
                 "role": "CORE",
-                "percentage": 36.0,
-                "weight_g": 1.62,
-                "drops": 54
+                "percentage": 50.0,
+                "weight_g": 2.25,
+                "drops": 75
               },
               {
-                "material_id": "LY-BASE-PINE",
-                "name": "冷杉松针绿意香基",
-                "role": "CORE",
-                "percentage": 30.0,
-                "weight_g": 1.35,
-                "drops": 45
+                "material_id": "MAT-WY-01",
+                "name": "柏木精油",
+                "supplier": "广州物源",
+                "role": "BRIDGE",
+                "percentage": 35.0,
+                "weight_g": 1.58,
+                "drops": 53
               },
               {
-                "material_id": "LY-BASE-MOSS",
-                "name": "雨后青苔香基",
-                "role": "SUPPORT",
-                "percentage": 18.0,
-                "weight_g": 0.81,
-                "drops": 27
-              },
-              {
-                "material_id": "LY-BASE-VET",
-                "name": "岩兰草根部香基",
-                "role": "SUPPORT",
-                "percentage": 16.0,
-                "weight_g": 0.72,
-                "drops": 24
+                "material_id": "MAT-DY-09",
+                "name": "龙井绿茶",
+                "supplier": "抖音店",
+                "role": "BASE_SUPPORT",
+                "percentage": 15.0,
+                "weight_g": 0.67,
+                "drops": 22
               }
             ]
           },
@@ -1184,46 +1120,41 @@
             "total_drops": 250,
             "ingredients": [
               {
-                "material_id": "LY-BASE-CEDAR",
-                "name": "浅色雪松木质香基",
+                "material_id": "MAT-WY-03",
+                "name": "雪松精油",
+                "supplier": "广州物源",
                 "role": "CORE",
-                "percentage": 36.0,
-                "weight_g": 2.7,
-                "drops": 90
+                "percentage": 50.0,
+                "weight_g": 3.75,
+                "drops": 125
               },
               {
-                "material_id": "LY-BASE-PINE",
-                "name": "冷杉松针绿意香基",
-                "role": "CORE",
-                "percentage": 30.0,
-                "weight_g": 2.25,
-                "drops": 75
+                "material_id": "MAT-WY-01",
+                "name": "柏木精油",
+                "supplier": "广州物源",
+                "role": "BRIDGE",
+                "percentage": 35.0,
+                "weight_g": 2.63,
+                "drops": 88
               },
               {
-                "material_id": "LY-BASE-MOSS",
-                "name": "雨后青苔香基",
-                "role": "SUPPORT",
-                "percentage": 18.0,
-                "weight_g": 1.35,
-                "drops": 45
-              },
-              {
-                "material_id": "LY-BASE-VET",
-                "name": "岩兰草根部香基",
-                "role": "SUPPORT",
-                "percentage": 16.0,
-                "weight_g": 1.2,
-                "drops": 40
+                "material_id": "MAT-DY-09",
+                "name": "龙井绿茶",
+                "supplier": "抖音店",
+                "role": "BASE_SUPPORT",
+                "percentage": 15.0,
+                "weight_g": 1.12,
+                "drops": 37
               }
             ]
           }
         },
         "sop_steps": [
-          "01 器皿清洁与去皮：取洁净干燥烧杯置于 0.01g 精密电子秤上，按归零（Tare）键。",
-          "02 称取核心香基：按当前瓶型下料表由多到少依次滴加/称取各支香基原料，每加入一支核对一次累计克重。",
-          "03 预混香精浓缩液：轻柔顺时针晃动烧杯 20–30 秒，使各香基充分融合均匀，无挂壁分层。",
-          "04 注入扩香基液：缓缓倒入对应克重的无火香薰扩香基液（MMB/DPM，占总量 85%），温和搅拌至澄澈透明。",
-          "05 灌装静置熟化：缓慢注入洁净香薰瓶并旋紧内塞，贴上档案编号标签，避光静置熟化 24–72 小时后插藤条使用。"
+          "1. 准备洁净干燥的无火香薰玻璃瓶与精密电子秤（精度 0.01g），电子秤归零。",
+          "2. 按对应规格（10ml/30ml/50ml）依次滴入/称取各支香精与单方精油（总占比 15%，按 0.03g/滴核对滴数）。",
+          "3. 轻晃瓶身 15 秒，让复合香精与单方精油在底部先充分融合。",
+          "4. 沿瓶壁缓缓加入 85% 比例的无火香薰挥发液（MMB/DPM），顺时针轻柔摇匀 30 秒至澄澈无分层。",
+          "5. 贴上对应编号标签并静置陈化 12–24 小时；交付时配 3–5 根纤维扩香棒即可使用。"
         ]
       }
     },
@@ -1280,60 +1211,61 @@
       },
       "ingredients": [
         {
-          "material_id": "LY-BASE-COTTON",
-          "name": "洁净棉麻皂感香基",
+          "material_id": "MAT-DY-03",
+          "name": "蓝风铃",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
           "role": "CORE",
-          "percentage": 42.0
+          "percentage": 50.0
         },
         {
-          "material_id": "LY-BASE-PETIT",
-          "name": "苦橙叶清冽香基",
-          "role": "SUPPORT",
-          "percentage": 24.0
+          "material_id": "MAT-DY-02",
+          "name": "英梨小苍兰",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
+          "role": "BRIDGE",
+          "percentage": 30.0
         },
         {
-          "material_id": "LY-BASE-LILY",
-          "name": "微风铃兰香基",
-          "role": "SUPPORT",
-          "percentage": 16.0
-        },
-        {
-          "material_id": "LY-BASE-MUSK",
-          "name": "洁净白麝香定香基",
-          "role": "CORE",
-          "percentage": 18.0
+          "material_id": "MAT-NVT-04",
+          "name": "橙花",
+          "supplier": "诺维塔",
+          "material_type": "compound_oil",
+          "role": "BASE_SUPPORT",
+          "percentage": 20.0
         }
       ],
       "sealed_formula": {
         "total_percentage": 100.0,
         "ingredients": [
           {
-            "material_id": "LY-BASE-COTTON",
-            "name": "洁净棉麻皂感香基",
+            "material_id": "MAT-DY-03",
+            "name": "蓝风铃",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
             "role": "CORE",
-            "percentage": 42.0
+            "percentage": 50.0
           },
           {
-            "material_id": "LY-BASE-PETIT",
-            "name": "苦橙叶清冽香基",
-            "role": "SUPPORT",
-            "percentage": 24.0
+            "material_id": "MAT-DY-02",
+            "name": "英梨小苍兰",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
+            "role": "BRIDGE",
+            "percentage": 30.0
           },
           {
-            "material_id": "LY-BASE-LILY",
-            "name": "微风铃兰香基",
-            "role": "SUPPORT",
-            "percentage": 16.0
-          },
-          {
-            "material_id": "LY-BASE-MUSK",
-            "name": "洁净白麝香定香基",
-            "role": "CORE",
-            "percentage": 18.0
+            "material_id": "MAT-NVT-04",
+            "name": "橙花",
+            "supplier": "诺维塔",
+            "material_type": "compound_oil",
+            "role": "BASE_SUPPORT",
+            "percentage": 20.0
           }
         ],
         "diffuser_system": {
-          "carrier_name": "无火香薰专用扩香基液（MMB / DPM 环保挥发溶剂）",
+          "carrier_id": "CARRIER-MMB",
+          "carrier_name": "无火香薰挥发液（MMB/DPM）",
           "concentrate_ratio_pct": 15,
           "carrier_ratio_pct": 85,
           "grams_per_drop": 0.03
@@ -1347,36 +1279,31 @@
             "total_drops": 50,
             "ingredients": [
               {
-                "material_id": "LY-BASE-COTTON",
-                "name": "洁净棉麻皂感香基",
+                "material_id": "MAT-DY-03",
+                "name": "蓝风铃",
+                "supplier": "抖音店",
                 "role": "CORE",
-                "percentage": 42.0,
-                "weight_g": 0.63,
-                "drops": 21
+                "percentage": 50.0,
+                "weight_g": 0.75,
+                "drops": 25
               },
               {
-                "material_id": "LY-BASE-PETIT",
-                "name": "苦橙叶清冽香基",
-                "role": "SUPPORT",
-                "percentage": 24.0,
-                "weight_g": 0.36,
-                "drops": 12
+                "material_id": "MAT-DY-02",
+                "name": "英梨小苍兰",
+                "supplier": "抖音店",
+                "role": "BRIDGE",
+                "percentage": 30.0,
+                "weight_g": 0.45,
+                "drops": 15
               },
               {
-                "material_id": "LY-BASE-LILY",
-                "name": "微风铃兰香基",
-                "role": "SUPPORT",
-                "percentage": 16.0,
-                "weight_g": 0.24,
-                "drops": 8
-              },
-              {
-                "material_id": "LY-BASE-MUSK",
-                "name": "洁净白麝香定香基",
-                "role": "CORE",
-                "percentage": 18.0,
-                "weight_g": 0.27,
-                "drops": 9
+                "material_id": "MAT-NVT-04",
+                "name": "橙花",
+                "supplier": "诺维塔",
+                "role": "BASE_SUPPORT",
+                "percentage": 20.0,
+                "weight_g": 0.3,
+                "drops": 10
               }
             ]
           },
@@ -1388,36 +1315,31 @@
             "total_drops": 150,
             "ingredients": [
               {
-                "material_id": "LY-BASE-COTTON",
-                "name": "洁净棉麻皂感香基",
+                "material_id": "MAT-DY-03",
+                "name": "蓝风铃",
+                "supplier": "抖音店",
                 "role": "CORE",
-                "percentage": 42.0,
-                "weight_g": 1.89,
-                "drops": 63
+                "percentage": 50.0,
+                "weight_g": 2.25,
+                "drops": 75
               },
               {
-                "material_id": "LY-BASE-PETIT",
-                "name": "苦橙叶清冽香基",
-                "role": "SUPPORT",
-                "percentage": 24.0,
-                "weight_g": 1.08,
-                "drops": 36
+                "material_id": "MAT-DY-02",
+                "name": "英梨小苍兰",
+                "supplier": "抖音店",
+                "role": "BRIDGE",
+                "percentage": 30.0,
+                "weight_g": 1.35,
+                "drops": 45
               },
               {
-                "material_id": "LY-BASE-LILY",
-                "name": "微风铃兰香基",
-                "role": "SUPPORT",
-                "percentage": 16.0,
-                "weight_g": 0.72,
-                "drops": 24
-              },
-              {
-                "material_id": "LY-BASE-MUSK",
-                "name": "洁净白麝香定香基",
-                "role": "CORE",
-                "percentage": 18.0,
-                "weight_g": 0.81,
-                "drops": 27
+                "material_id": "MAT-NVT-04",
+                "name": "橙花",
+                "supplier": "诺维塔",
+                "role": "BASE_SUPPORT",
+                "percentage": 20.0,
+                "weight_g": 0.9,
+                "drops": 30
               }
             ]
           },
@@ -1429,46 +1351,41 @@
             "total_drops": 250,
             "ingredients": [
               {
-                "material_id": "LY-BASE-COTTON",
-                "name": "洁净棉麻皂感香基",
+                "material_id": "MAT-DY-03",
+                "name": "蓝风铃",
+                "supplier": "抖音店",
                 "role": "CORE",
-                "percentage": 42.0,
-                "weight_g": 3.15,
-                "drops": 105
+                "percentage": 50.0,
+                "weight_g": 3.75,
+                "drops": 125
               },
               {
-                "material_id": "LY-BASE-PETIT",
-                "name": "苦橙叶清冽香基",
-                "role": "SUPPORT",
-                "percentage": 24.0,
-                "weight_g": 1.8,
-                "drops": 60
+                "material_id": "MAT-DY-02",
+                "name": "英梨小苍兰",
+                "supplier": "抖音店",
+                "role": "BRIDGE",
+                "percentage": 30.0,
+                "weight_g": 2.25,
+                "drops": 75
               },
               {
-                "material_id": "LY-BASE-LILY",
-                "name": "微风铃兰香基",
-                "role": "SUPPORT",
-                "percentage": 16.0,
-                "weight_g": 1.2,
-                "drops": 40
-              },
-              {
-                "material_id": "LY-BASE-MUSK",
-                "name": "洁净白麝香定香基",
-                "role": "CORE",
-                "percentage": 18.0,
-                "weight_g": 1.35,
-                "drops": 45
+                "material_id": "MAT-NVT-04",
+                "name": "橙花",
+                "supplier": "诺维塔",
+                "role": "BASE_SUPPORT",
+                "percentage": 20.0,
+                "weight_g": 1.5,
+                "drops": 50
               }
             ]
           }
         },
         "sop_steps": [
-          "01 器皿清洁与去皮：取洁净干燥烧杯置于 0.01g 精密电子秤上，按归零（Tare）键。",
-          "02 称取核心香基：按当前瓶型下料表由多到少依次滴加/称取各支香基原料，每加入一支核对一次累计克重。",
-          "03 预混香精浓缩液：轻柔顺时针晃动烧杯 20–30 秒，使各香基充分融合均匀，无挂壁分层。",
-          "04 注入扩香基液：缓缓倒入对应克重的无火香薰扩香基液（MMB/DPM，占总量 85%），温和搅拌至澄澈透明。",
-          "05 灌装静置熟化：缓慢注入洁净香薰瓶并旋紧内塞，贴上档案编号标签，避光静置熟化 24–72 小时后插藤条使用。"
+          "1. 准备洁净干燥的无火香薰玻璃瓶与精密电子秤（精度 0.01g），电子秤归零。",
+          "2. 按对应规格（10ml/30ml/50ml）依次滴入/称取各支香精与单方精油（总占比 15%，按 0.03g/滴核对滴数）。",
+          "3. 轻晃瓶身 15 秒，让复合香精与单方精油在底部先充分融合。",
+          "4. 沿瓶壁缓缓加入 85% 比例的无火香薰挥发液（MMB/DPM），顺时针轻柔摇匀 30 秒至澄澈无分层。",
+          "5. 贴上对应编号标签并静置陈化 12–24 小时；交付时配 3–5 根纤维扩香棒即可使用。"
         ]
       }
     },
@@ -1524,60 +1441,61 @@
       },
       "ingredients": [
         {
-          "material_id": "LY-LUX-AMBER",
-          "name": "高定暖琥珀树脂香基",
+          "material_id": "MAT-WY-02",
+          "name": "香草精油",
+          "supplier": "广州物源",
+          "material_type": "essential_oil",
           "role": "CORE",
-          "percentage": 38.0
+          "percentage": 40.0
         },
         {
-          "material_id": "LY-LUX-SMOKE",
-          "name": "壁炉烟熏愈创木香基",
-          "role": "CORE",
-          "percentage": 32.0
+          "material_id": "MAT-DY-12",
+          "name": "乌木檀香",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
+          "role": "BRIDGE",
+          "percentage": 40.0
         },
         {
-          "material_id": "LY-LUX-BENZ",
-          "name": "暹罗安息香脂",
-          "role": "SUPPORT",
-          "percentage": 18.0
-        },
-        {
-          "material_id": "LY-LUX-PEPPER",
-          "name": "粉红胡椒微辛香基",
-          "role": "SUPPORT",
-          "percentage": 12.0
+          "material_id": "MAT-WY-03",
+          "name": "雪松精油",
+          "supplier": "广州物源",
+          "material_type": "essential_oil",
+          "role": "BASE_SUPPORT",
+          "percentage": 20.0
         }
       ],
       "sealed_formula": {
         "total_percentage": 100.0,
         "ingredients": [
           {
-            "material_id": "LY-LUX-AMBER",
-            "name": "高定暖琥珀树脂香基",
+            "material_id": "MAT-WY-02",
+            "name": "香草精油",
+            "supplier": "广州物源",
+            "material_type": "essential_oil",
             "role": "CORE",
-            "percentage": 38.0
+            "percentage": 40.0
           },
           {
-            "material_id": "LY-LUX-SMOKE",
-            "name": "壁炉烟熏愈创木香基",
-            "role": "CORE",
-            "percentage": 32.0
+            "material_id": "MAT-DY-12",
+            "name": "乌木檀香",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
+            "role": "BRIDGE",
+            "percentage": 40.0
           },
           {
-            "material_id": "LY-LUX-BENZ",
-            "name": "暹罗安息香脂",
-            "role": "SUPPORT",
-            "percentage": 18.0
-          },
-          {
-            "material_id": "LY-LUX-PEPPER",
-            "name": "粉红胡椒微辛香基",
-            "role": "SUPPORT",
-            "percentage": 12.0
+            "material_id": "MAT-WY-03",
+            "name": "雪松精油",
+            "supplier": "广州物源",
+            "material_type": "essential_oil",
+            "role": "BASE_SUPPORT",
+            "percentage": 20.0
           }
         ],
         "diffuser_system": {
-          "carrier_name": "无火香薰专用扩香基液（MMB / DPM 环保挥发溶剂）",
+          "carrier_id": "CARRIER-MMB",
+          "carrier_name": "无火香薰挥发液（MMB/DPM）",
           "concentrate_ratio_pct": 15,
           "carrier_ratio_pct": 85,
           "grams_per_drop": 0.03
@@ -1591,36 +1509,31 @@
             "total_drops": 50,
             "ingredients": [
               {
-                "material_id": "LY-LUX-AMBER",
-                "name": "高定暖琥珀树脂香基",
+                "material_id": "MAT-WY-02",
+                "name": "香草精油",
+                "supplier": "广州物源",
                 "role": "CORE",
-                "percentage": 38.0,
-                "weight_g": 0.57,
-                "drops": 19
+                "percentage": 40.0,
+                "weight_g": 0.6,
+                "drops": 20
               },
               {
-                "material_id": "LY-LUX-SMOKE",
-                "name": "壁炉烟熏愈创木香基",
-                "role": "CORE",
-                "percentage": 32.0,
-                "weight_g": 0.48,
-                "drops": 16
+                "material_id": "MAT-DY-12",
+                "name": "乌木檀香",
+                "supplier": "抖音店",
+                "role": "BRIDGE",
+                "percentage": 40.0,
+                "weight_g": 0.6,
+                "drops": 20
               },
               {
-                "material_id": "LY-LUX-BENZ",
-                "name": "暹罗安息香脂",
-                "role": "SUPPORT",
-                "percentage": 18.0,
-                "weight_g": 0.27,
-                "drops": 9
-              },
-              {
-                "material_id": "LY-LUX-PEPPER",
-                "name": "粉红胡椒微辛香基",
-                "role": "SUPPORT",
-                "percentage": 12.0,
-                "weight_g": 0.18,
-                "drops": 6
+                "material_id": "MAT-WY-03",
+                "name": "雪松精油",
+                "supplier": "广州物源",
+                "role": "BASE_SUPPORT",
+                "percentage": 20.0,
+                "weight_g": 0.3,
+                "drops": 10
               }
             ]
           },
@@ -1632,36 +1545,31 @@
             "total_drops": 150,
             "ingredients": [
               {
-                "material_id": "LY-LUX-AMBER",
-                "name": "高定暖琥珀树脂香基",
+                "material_id": "MAT-WY-02",
+                "name": "香草精油",
+                "supplier": "广州物源",
                 "role": "CORE",
-                "percentage": 38.0,
-                "weight_g": 1.71,
-                "drops": 57
+                "percentage": 40.0,
+                "weight_g": 1.8,
+                "drops": 60
               },
               {
-                "material_id": "LY-LUX-SMOKE",
-                "name": "壁炉烟熏愈创木香基",
-                "role": "CORE",
-                "percentage": 32.0,
-                "weight_g": 1.44,
-                "drops": 48
+                "material_id": "MAT-DY-12",
+                "name": "乌木檀香",
+                "supplier": "抖音店",
+                "role": "BRIDGE",
+                "percentage": 40.0,
+                "weight_g": 1.8,
+                "drops": 60
               },
               {
-                "material_id": "LY-LUX-BENZ",
-                "name": "暹罗安息香脂",
-                "role": "SUPPORT",
-                "percentage": 18.0,
-                "weight_g": 0.81,
-                "drops": 27
-              },
-              {
-                "material_id": "LY-LUX-PEPPER",
-                "name": "粉红胡椒微辛香基",
-                "role": "SUPPORT",
-                "percentage": 12.0,
-                "weight_g": 0.54,
-                "drops": 18
+                "material_id": "MAT-WY-03",
+                "name": "雪松精油",
+                "supplier": "广州物源",
+                "role": "BASE_SUPPORT",
+                "percentage": 20.0,
+                "weight_g": 0.9,
+                "drops": 30
               }
             ]
           },
@@ -1673,46 +1581,41 @@
             "total_drops": 250,
             "ingredients": [
               {
-                "material_id": "LY-LUX-AMBER",
-                "name": "高定暖琥珀树脂香基",
+                "material_id": "MAT-WY-02",
+                "name": "香草精油",
+                "supplier": "广州物源",
                 "role": "CORE",
-                "percentage": 38.0,
-                "weight_g": 2.85,
-                "drops": 95
+                "percentage": 40.0,
+                "weight_g": 3.0,
+                "drops": 100
               },
               {
-                "material_id": "LY-LUX-SMOKE",
-                "name": "壁炉烟熏愈创木香基",
-                "role": "CORE",
-                "percentage": 32.0,
-                "weight_g": 2.4,
-                "drops": 80
+                "material_id": "MAT-DY-12",
+                "name": "乌木檀香",
+                "supplier": "抖音店",
+                "role": "BRIDGE",
+                "percentage": 40.0,
+                "weight_g": 3.0,
+                "drops": 100
               },
               {
-                "material_id": "LY-LUX-BENZ",
-                "name": "暹罗安息香脂",
-                "role": "SUPPORT",
-                "percentage": 18.0,
-                "weight_g": 1.35,
-                "drops": 45
-              },
-              {
-                "material_id": "LY-LUX-PEPPER",
-                "name": "粉红胡椒微辛香基",
-                "role": "SUPPORT",
-                "percentage": 12.0,
-                "weight_g": 0.9,
-                "drops": 30
+                "material_id": "MAT-WY-03",
+                "name": "雪松精油",
+                "supplier": "广州物源",
+                "role": "BASE_SUPPORT",
+                "percentage": 20.0,
+                "weight_g": 1.5,
+                "drops": 50
               }
             ]
           }
         },
         "sop_steps": [
-          "01 器皿清洁与去皮：取洁净干燥烧杯置于 0.01g 精密电子秤上，按归零（Tare）键。",
-          "02 称取核心香基：按当前瓶型下料表由多到少依次滴加/称取各支香基原料，每加入一支核对一次累计克重。",
-          "03 预混香精浓缩液：轻柔顺时针晃动烧杯 20–30 秒，使各香基充分融合均匀，无挂壁分层。",
-          "04 注入扩香基液：缓缓倒入对应克重的无火香薰扩香基液（MMB/DPM，占总量 85%），温和搅拌至澄澈透明。",
-          "05 灌装静置熟化：缓慢注入洁净香薰瓶并旋紧内塞，贴上档案编号标签，避光静置熟化 24–72 小时后插藤条使用。"
+          "1. 准备洁净干燥的无火香薰玻璃瓶与精密电子秤（精度 0.01g），电子秤归零。",
+          "2. 按对应规格（10ml/30ml/50ml）依次滴入/称取各支香精与单方精油（总占比 15%，按 0.03g/滴核对滴数）。",
+          "3. 轻晃瓶身 15 秒，让复合香精与单方精油在底部先充分融合。",
+          "4. 沿瓶壁缓缓加入 85% 比例的无火香薰挥发液（MMB/DPM），顺时针轻柔摇匀 30 秒至澄澈无分层。",
+          "5. 贴上对应编号标签并静置陈化 12–24 小时；交付时配 3–5 根纤维扩香棒即可使用。"
         ]
       }
     },
@@ -1768,60 +1671,61 @@
       },
       "ingredients": [
         {
-          "material_id": "LY-LUX-ROSE",
-          "name": "大马士革玫瑰高定香基",
+          "material_id": "MAT-NVT-05",
+          "name": "玫瑰",
+          "supplier": "诺维塔",
+          "material_type": "compound_oil",
           "role": "CORE",
-          "percentage": 40.0
+          "percentage": 55.0
         },
         {
-          "material_id": "LY-BASE-CEDAR",
-          "name": "浅色雪松木质香基",
-          "role": "CORE",
-          "percentage": 28.0
+          "material_id": "MAT-WY-03",
+          "name": "雪松精油",
+          "supplier": "广州物源",
+          "material_type": "essential_oil",
+          "role": "BRIDGE",
+          "percentage": 30.0
         },
         {
-          "material_id": "LY-LUX-CHAM",
-          "name": "起泡香槟果香基",
-          "role": "SUPPORT",
-          "percentage": 16.0
-        },
-        {
-          "material_id": "LY-LUX-CASH",
-          "name": "羊绒木丝绒麝香基",
-          "role": "SUPPORT",
-          "percentage": 16.0
+          "material_id": "MAT-DY-16",
+          "name": "可可小姐",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
+          "role": "BASE_SUPPORT",
+          "percentage": 15.0
         }
       ],
       "sealed_formula": {
         "total_percentage": 100.0,
         "ingredients": [
           {
-            "material_id": "LY-LUX-ROSE",
-            "name": "大马士革玫瑰高定香基",
+            "material_id": "MAT-NVT-05",
+            "name": "玫瑰",
+            "supplier": "诺维塔",
+            "material_type": "compound_oil",
             "role": "CORE",
-            "percentage": 40.0
+            "percentage": 55.0
           },
           {
-            "material_id": "LY-BASE-CEDAR",
-            "name": "浅色雪松木质香基",
-            "role": "CORE",
-            "percentage": 28.0
+            "material_id": "MAT-WY-03",
+            "name": "雪松精油",
+            "supplier": "广州物源",
+            "material_type": "essential_oil",
+            "role": "BRIDGE",
+            "percentage": 30.0
           },
           {
-            "material_id": "LY-LUX-CHAM",
-            "name": "起泡香槟果香基",
-            "role": "SUPPORT",
-            "percentage": 16.0
-          },
-          {
-            "material_id": "LY-LUX-CASH",
-            "name": "羊绒木丝绒麝香基",
-            "role": "SUPPORT",
-            "percentage": 16.0
+            "material_id": "MAT-DY-16",
+            "name": "可可小姐",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
+            "role": "BASE_SUPPORT",
+            "percentage": 15.0
           }
         ],
         "diffuser_system": {
-          "carrier_name": "无火香薰专用扩香基液（MMB / DPM 环保挥发溶剂）",
+          "carrier_id": "CARRIER-MMB",
+          "carrier_name": "无火香薰挥发液（MMB/DPM）",
           "concentrate_ratio_pct": 15,
           "carrier_ratio_pct": 85,
           "grams_per_drop": 0.03
@@ -1835,36 +1739,31 @@
             "total_drops": 50,
             "ingredients": [
               {
-                "material_id": "LY-LUX-ROSE",
-                "name": "大马士革玫瑰高定香基",
+                "material_id": "MAT-NVT-05",
+                "name": "玫瑰",
+                "supplier": "诺维塔",
                 "role": "CORE",
-                "percentage": 40.0,
-                "weight_g": 0.6,
-                "drops": 20
+                "percentage": 55.0,
+                "weight_g": 0.83,
+                "drops": 28
               },
               {
-                "material_id": "LY-BASE-CEDAR",
-                "name": "浅色雪松木质香基",
-                "role": "CORE",
-                "percentage": 28.0,
-                "weight_g": 0.42,
-                "drops": 14
+                "material_id": "MAT-WY-03",
+                "name": "雪松精油",
+                "supplier": "广州物源",
+                "role": "BRIDGE",
+                "percentage": 30.0,
+                "weight_g": 0.45,
+                "drops": 15
               },
               {
-                "material_id": "LY-LUX-CHAM",
-                "name": "起泡香槟果香基",
-                "role": "SUPPORT",
-                "percentage": 16.0,
-                "weight_g": 0.24,
-                "drops": 8
-              },
-              {
-                "material_id": "LY-LUX-CASH",
-                "name": "羊绒木丝绒麝香基",
-                "role": "SUPPORT",
-                "percentage": 16.0,
-                "weight_g": 0.24,
-                "drops": 8
+                "material_id": "MAT-DY-16",
+                "name": "可可小姐",
+                "supplier": "抖音店",
+                "role": "BASE_SUPPORT",
+                "percentage": 15.0,
+                "weight_g": 0.22,
+                "drops": 7
               }
             ]
           },
@@ -1876,36 +1775,31 @@
             "total_drops": 150,
             "ingredients": [
               {
-                "material_id": "LY-LUX-ROSE",
-                "name": "大马士革玫瑰高定香基",
+                "material_id": "MAT-NVT-05",
+                "name": "玫瑰",
+                "supplier": "诺维塔",
                 "role": "CORE",
-                "percentage": 40.0,
-                "weight_g": 1.8,
-                "drops": 60
+                "percentage": 55.0,
+                "weight_g": 2.48,
+                "drops": 83
               },
               {
-                "material_id": "LY-BASE-CEDAR",
-                "name": "浅色雪松木质香基",
-                "role": "CORE",
-                "percentage": 28.0,
-                "weight_g": 1.26,
-                "drops": 42
+                "material_id": "MAT-WY-03",
+                "name": "雪松精油",
+                "supplier": "广州物源",
+                "role": "BRIDGE",
+                "percentage": 30.0,
+                "weight_g": 1.35,
+                "drops": 45
               },
               {
-                "material_id": "LY-LUX-CHAM",
-                "name": "起泡香槟果香基",
-                "role": "SUPPORT",
-                "percentage": 16.0,
-                "weight_g": 0.72,
-                "drops": 24
-              },
-              {
-                "material_id": "LY-LUX-CASH",
-                "name": "羊绒木丝绒麝香基",
-                "role": "SUPPORT",
-                "percentage": 16.0,
-                "weight_g": 0.72,
-                "drops": 24
+                "material_id": "MAT-DY-16",
+                "name": "可可小姐",
+                "supplier": "抖音店",
+                "role": "BASE_SUPPORT",
+                "percentage": 15.0,
+                "weight_g": 0.67,
+                "drops": 22
               }
             ]
           },
@@ -1917,46 +1811,41 @@
             "total_drops": 250,
             "ingredients": [
               {
-                "material_id": "LY-LUX-ROSE",
-                "name": "大马士革玫瑰高定香基",
+                "material_id": "MAT-NVT-05",
+                "name": "玫瑰",
+                "supplier": "诺维塔",
                 "role": "CORE",
-                "percentage": 40.0,
-                "weight_g": 3.0,
-                "drops": 100
+                "percentage": 55.0,
+                "weight_g": 4.13,
+                "drops": 138
               },
               {
-                "material_id": "LY-BASE-CEDAR",
-                "name": "浅色雪松木质香基",
-                "role": "CORE",
-                "percentage": 28.0,
-                "weight_g": 2.1,
-                "drops": 70
+                "material_id": "MAT-WY-03",
+                "name": "雪松精油",
+                "supplier": "广州物源",
+                "role": "BRIDGE",
+                "percentage": 30.0,
+                "weight_g": 2.25,
+                "drops": 75
               },
               {
-                "material_id": "LY-LUX-CHAM",
-                "name": "起泡香槟果香基",
-                "role": "SUPPORT",
-                "percentage": 16.0,
-                "weight_g": 1.2,
-                "drops": 40
-              },
-              {
-                "material_id": "LY-LUX-CASH",
-                "name": "羊绒木丝绒麝香基",
-                "role": "SUPPORT",
-                "percentage": 16.0,
-                "weight_g": 1.2,
-                "drops": 40
+                "material_id": "MAT-DY-16",
+                "name": "可可小姐",
+                "supplier": "抖音店",
+                "role": "BASE_SUPPORT",
+                "percentage": 15.0,
+                "weight_g": 1.12,
+                "drops": 37
               }
             ]
           }
         },
         "sop_steps": [
-          "01 器皿清洁与去皮：取洁净干燥烧杯置于 0.01g 精密电子秤上，按归零（Tare）键。",
-          "02 称取核心香基：按当前瓶型下料表由多到少依次滴加/称取各支香基原料，每加入一支核对一次累计克重。",
-          "03 预混香精浓缩液：轻柔顺时针晃动烧杯 20–30 秒，使各香基充分融合均匀，无挂壁分层。",
-          "04 注入扩香基液：缓缓倒入对应克重的无火香薰扩香基液（MMB/DPM，占总量 85%），温和搅拌至澄澈透明。",
-          "05 灌装静置熟化：缓慢注入洁净香薰瓶并旋紧内塞，贴上档案编号标签，避光静置熟化 24–72 小时后插藤条使用。"
+          "1. 准备洁净干燥的无火香薰玻璃瓶与精密电子秤（精度 0.01g），电子秤归零。",
+          "2. 按对应规格（10ml/30ml/50ml）依次滴入/称取各支香精与单方精油（总占比 15%，按 0.03g/滴核对滴数）。",
+          "3. 轻晃瓶身 15 秒，让复合香精与单方精油在底部先充分融合。",
+          "4. 沿瓶壁缓缓加入 85% 比例的无火香薰挥发液（MMB/DPM），顺时针轻柔摇匀 30 秒至澄澈无分层。",
+          "5. 贴上对应编号标签并静置陈化 12–24 小时；交付时配 3–5 根纤维扩香棒即可使用。"
         ]
       }
     },
@@ -2012,60 +1901,61 @@
       },
       "ingredients": [
         {
-          "material_id": "LY-LUX-SANDAL",
-          "name": "迈索尔老山檀香基",
+          "material_id": "MAT-DY-12",
+          "name": "乌木檀香",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
           "role": "CORE",
-          "percentage": 42.0
+          "percentage": 45.0
         },
         {
-          "material_id": "LY-LUX-OLIB",
-          "name": "索马里乳香树脂基",
-          "role": "CORE",
-          "percentage": 28.0
+          "material_id": "MAT-NVT-09",
+          "name": "檀香",
+          "supplier": "诺维塔",
+          "material_type": "compound_oil",
+          "role": "BRIDGE",
+          "percentage": 30.0
         },
         {
-          "material_id": "LY-BASE-VET",
-          "name": "岩兰草根部香基",
-          "role": "SUPPORT",
-          "percentage": 18.0
-        },
-        {
-          "material_id": "LY-LUX-PEPPER",
-          "name": "粉红胡椒微辛香基",
-          "role": "SUPPORT",
-          "percentage": 12.0
+          "material_id": "MAT-WY-01",
+          "name": "柏木精油",
+          "supplier": "广州物源",
+          "material_type": "essential_oil",
+          "role": "BASE_SUPPORT",
+          "percentage": 25.0
         }
       ],
       "sealed_formula": {
         "total_percentage": 100.0,
         "ingredients": [
           {
-            "material_id": "LY-LUX-SANDAL",
-            "name": "迈索尔老山檀香基",
+            "material_id": "MAT-DY-12",
+            "name": "乌木檀香",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
             "role": "CORE",
-            "percentage": 42.0
+            "percentage": 45.0
           },
           {
-            "material_id": "LY-LUX-OLIB",
-            "name": "索马里乳香树脂基",
-            "role": "CORE",
-            "percentage": 28.0
+            "material_id": "MAT-NVT-09",
+            "name": "檀香",
+            "supplier": "诺维塔",
+            "material_type": "compound_oil",
+            "role": "BRIDGE",
+            "percentage": 30.0
           },
           {
-            "material_id": "LY-BASE-VET",
-            "name": "岩兰草根部香基",
-            "role": "SUPPORT",
-            "percentage": 18.0
-          },
-          {
-            "material_id": "LY-LUX-PEPPER",
-            "name": "粉红胡椒微辛香基",
-            "role": "SUPPORT",
-            "percentage": 12.0
+            "material_id": "MAT-WY-01",
+            "name": "柏木精油",
+            "supplier": "广州物源",
+            "material_type": "essential_oil",
+            "role": "BASE_SUPPORT",
+            "percentage": 25.0
           }
         ],
         "diffuser_system": {
-          "carrier_name": "无火香薰专用扩香基液（MMB / DPM 环保挥发溶剂）",
+          "carrier_id": "CARRIER-MMB",
+          "carrier_name": "无火香薰挥发液（MMB/DPM）",
           "concentrate_ratio_pct": 15,
           "carrier_ratio_pct": 85,
           "grams_per_drop": 0.03
@@ -2079,36 +1969,31 @@
             "total_drops": 50,
             "ingredients": [
               {
-                "material_id": "LY-LUX-SANDAL",
-                "name": "迈索尔老山檀香基",
+                "material_id": "MAT-DY-12",
+                "name": "乌木檀香",
+                "supplier": "抖音店",
                 "role": "CORE",
-                "percentage": 42.0,
-                "weight_g": 0.63,
-                "drops": 21
+                "percentage": 45.0,
+                "weight_g": 0.68,
+                "drops": 23
               },
               {
-                "material_id": "LY-LUX-OLIB",
-                "name": "索马里乳香树脂基",
-                "role": "CORE",
-                "percentage": 28.0,
-                "weight_g": 0.42,
-                "drops": 14
+                "material_id": "MAT-NVT-09",
+                "name": "檀香",
+                "supplier": "诺维塔",
+                "role": "BRIDGE",
+                "percentage": 30.0,
+                "weight_g": 0.45,
+                "drops": 15
               },
               {
-                "material_id": "LY-BASE-VET",
-                "name": "岩兰草根部香基",
-                "role": "SUPPORT",
-                "percentage": 18.0,
-                "weight_g": 0.27,
-                "drops": 9
-              },
-              {
-                "material_id": "LY-LUX-PEPPER",
-                "name": "粉红胡椒微辛香基",
-                "role": "SUPPORT",
-                "percentage": 12.0,
-                "weight_g": 0.18,
-                "drops": 6
+                "material_id": "MAT-WY-01",
+                "name": "柏木精油",
+                "supplier": "广州物源",
+                "role": "BASE_SUPPORT",
+                "percentage": 25.0,
+                "weight_g": 0.37,
+                "drops": 12
               }
             ]
           },
@@ -2120,36 +2005,31 @@
             "total_drops": 150,
             "ingredients": [
               {
-                "material_id": "LY-LUX-SANDAL",
-                "name": "迈索尔老山檀香基",
+                "material_id": "MAT-DY-12",
+                "name": "乌木檀香",
+                "supplier": "抖音店",
                 "role": "CORE",
-                "percentage": 42.0,
-                "weight_g": 1.89,
-                "drops": 63
+                "percentage": 45.0,
+                "weight_g": 2.03,
+                "drops": 68
               },
               {
-                "material_id": "LY-LUX-OLIB",
-                "name": "索马里乳香树脂基",
-                "role": "CORE",
-                "percentage": 28.0,
-                "weight_g": 1.26,
-                "drops": 42
+                "material_id": "MAT-NVT-09",
+                "name": "檀香",
+                "supplier": "诺维塔",
+                "role": "BRIDGE",
+                "percentage": 30.0,
+                "weight_g": 1.35,
+                "drops": 45
               },
               {
-                "material_id": "LY-BASE-VET",
-                "name": "岩兰草根部香基",
-                "role": "SUPPORT",
-                "percentage": 18.0,
-                "weight_g": 0.81,
-                "drops": 27
-              },
-              {
-                "material_id": "LY-LUX-PEPPER",
-                "name": "粉红胡椒微辛香基",
-                "role": "SUPPORT",
-                "percentage": 12.0,
-                "weight_g": 0.54,
-                "drops": 18
+                "material_id": "MAT-WY-01",
+                "name": "柏木精油",
+                "supplier": "广州物源",
+                "role": "BASE_SUPPORT",
+                "percentage": 25.0,
+                "weight_g": 1.12,
+                "drops": 37
               }
             ]
           },
@@ -2161,46 +2041,41 @@
             "total_drops": 250,
             "ingredients": [
               {
-                "material_id": "LY-LUX-SANDAL",
-                "name": "迈索尔老山檀香基",
+                "material_id": "MAT-DY-12",
+                "name": "乌木檀香",
+                "supplier": "抖音店",
                 "role": "CORE",
-                "percentage": 42.0,
-                "weight_g": 3.15,
-                "drops": 105
+                "percentage": 45.0,
+                "weight_g": 3.38,
+                "drops": 113
               },
               {
-                "material_id": "LY-LUX-OLIB",
-                "name": "索马里乳香树脂基",
-                "role": "CORE",
-                "percentage": 28.0,
-                "weight_g": 2.1,
-                "drops": 70
+                "material_id": "MAT-NVT-09",
+                "name": "檀香",
+                "supplier": "诺维塔",
+                "role": "BRIDGE",
+                "percentage": 30.0,
+                "weight_g": 2.25,
+                "drops": 75
               },
               {
-                "material_id": "LY-BASE-VET",
-                "name": "岩兰草根部香基",
-                "role": "SUPPORT",
-                "percentage": 18.0,
-                "weight_g": 1.35,
-                "drops": 45
-              },
-              {
-                "material_id": "LY-LUX-PEPPER",
-                "name": "粉红胡椒微辛香基",
-                "role": "SUPPORT",
-                "percentage": 12.0,
-                "weight_g": 0.9,
-                "drops": 30
+                "material_id": "MAT-WY-01",
+                "name": "柏木精油",
+                "supplier": "广州物源",
+                "role": "BASE_SUPPORT",
+                "percentage": 25.0,
+                "weight_g": 1.87,
+                "drops": 62
               }
             ]
           }
         },
         "sop_steps": [
-          "01 器皿清洁与去皮：取洁净干燥烧杯置于 0.01g 精密电子秤上，按归零（Tare）键。",
-          "02 称取核心香基：按当前瓶型下料表由多到少依次滴加/称取各支香基原料，每加入一支核对一次累计克重。",
-          "03 预混香精浓缩液：轻柔顺时针晃动烧杯 20–30 秒，使各香基充分融合均匀，无挂壁分层。",
-          "04 注入扩香基液：缓缓倒入对应克重的无火香薰扩香基液（MMB/DPM，占总量 85%），温和搅拌至澄澈透明。",
-          "05 灌装静置熟化：缓慢注入洁净香薰瓶并旋紧内塞，贴上档案编号标签，避光静置熟化 24–72 小时后插藤条使用。"
+          "1. 准备洁净干燥的无火香薰玻璃瓶与精密电子秤（精度 0.01g），电子秤归零。",
+          "2. 按对应规格（10ml/30ml/50ml）依次滴入/称取各支香精与单方精油（总占比 15%，按 0.03g/滴核对滴数）。",
+          "3. 轻晃瓶身 15 秒，让复合香精与单方精油在底部先充分融合。",
+          "4. 沿瓶壁缓缓加入 85% 比例的无火香薰挥发液（MMB/DPM），顺时针轻柔摇匀 30 秒至澄澈无分层。",
+          "5. 贴上对应编号标签并静置陈化 12–24 小时；交付时配 3–5 根纤维扩香棒即可使用。"
         ]
       }
     },
@@ -2256,60 +2131,61 @@
       },
       "ingredients": [
         {
-          "material_id": "LY-LUX-LEATH",
-          "name": "绒面革旧纸香基",
+          "material_id": "MAT-NVT-03",
+          "name": "沉香",
+          "supplier": "诺维塔",
+          "material_type": "compound_oil",
           "role": "CORE",
-          "percentage": 36.0
+          "percentage": 40.0
         },
         {
-          "material_id": "LY-BASE-CEDAR",
-          "name": "浅色雪松木质香基",
-          "role": "CORE",
-          "percentage": 32.0
+          "material_id": "MAT-WY-03",
+          "name": "雪松精油",
+          "supplier": "广州物源",
+          "material_type": "essential_oil",
+          "role": "BRIDGE",
+          "percentage": 35.0
         },
         {
-          "material_id": "LY-LUX-PATCH",
-          "name": "陈化广藿香精",
-          "role": "SUPPORT",
-          "percentage": 18.0
-        },
-        {
-          "material_id": "LY-BASE-BERG",
-          "name": "绿佛手柑冷压精油",
-          "role": "SUPPORT",
-          "percentage": 14.0
+          "material_id": "MAT-WY-02",
+          "name": "香草精油",
+          "supplier": "广州物源",
+          "material_type": "essential_oil",
+          "role": "BASE_SUPPORT",
+          "percentage": 25.0
         }
       ],
       "sealed_formula": {
         "total_percentage": 100.0,
         "ingredients": [
           {
-            "material_id": "LY-LUX-LEATH",
-            "name": "绒面革旧纸香基",
+            "material_id": "MAT-NVT-03",
+            "name": "沉香",
+            "supplier": "诺维塔",
+            "material_type": "compound_oil",
             "role": "CORE",
-            "percentage": 36.0
+            "percentage": 40.0
           },
           {
-            "material_id": "LY-BASE-CEDAR",
-            "name": "浅色雪松木质香基",
-            "role": "CORE",
-            "percentage": 32.0
+            "material_id": "MAT-WY-03",
+            "name": "雪松精油",
+            "supplier": "广州物源",
+            "material_type": "essential_oil",
+            "role": "BRIDGE",
+            "percentage": 35.0
           },
           {
-            "material_id": "LY-LUX-PATCH",
-            "name": "陈化广藿香精",
-            "role": "SUPPORT",
-            "percentage": 18.0
-          },
-          {
-            "material_id": "LY-BASE-BERG",
-            "name": "绿佛手柑冷压精油",
-            "role": "SUPPORT",
-            "percentage": 14.0
+            "material_id": "MAT-WY-02",
+            "name": "香草精油",
+            "supplier": "广州物源",
+            "material_type": "essential_oil",
+            "role": "BASE_SUPPORT",
+            "percentage": 25.0
           }
         ],
         "diffuser_system": {
-          "carrier_name": "无火香薰专用扩香基液（MMB / DPM 环保挥发溶剂）",
+          "carrier_id": "CARRIER-MMB",
+          "carrier_name": "无火香薰挥发液（MMB/DPM）",
           "concentrate_ratio_pct": 15,
           "carrier_ratio_pct": 85,
           "grams_per_drop": 0.03
@@ -2323,36 +2199,31 @@
             "total_drops": 50,
             "ingredients": [
               {
-                "material_id": "LY-LUX-LEATH",
-                "name": "绒面革旧纸香基",
+                "material_id": "MAT-NVT-03",
+                "name": "沉香",
+                "supplier": "诺维塔",
                 "role": "CORE",
-                "percentage": 36.0,
-                "weight_g": 0.54,
+                "percentage": 40.0,
+                "weight_g": 0.6,
+                "drops": 20
+              },
+              {
+                "material_id": "MAT-WY-03",
+                "name": "雪松精油",
+                "supplier": "广州物源",
+                "role": "BRIDGE",
+                "percentage": 35.0,
+                "weight_g": 0.53,
                 "drops": 18
               },
               {
-                "material_id": "LY-BASE-CEDAR",
-                "name": "浅色雪松木质香基",
-                "role": "CORE",
-                "percentage": 32.0,
-                "weight_g": 0.48,
-                "drops": 16
-              },
-              {
-                "material_id": "LY-LUX-PATCH",
-                "name": "陈化广藿香精",
-                "role": "SUPPORT",
-                "percentage": 18.0,
-                "weight_g": 0.27,
-                "drops": 9
-              },
-              {
-                "material_id": "LY-BASE-BERG",
-                "name": "绿佛手柑冷压精油",
-                "role": "SUPPORT",
-                "percentage": 14.0,
-                "weight_g": 0.21,
-                "drops": 7
+                "material_id": "MAT-WY-02",
+                "name": "香草精油",
+                "supplier": "广州物源",
+                "role": "BASE_SUPPORT",
+                "percentage": 25.0,
+                "weight_g": 0.37,
+                "drops": 12
               }
             ]
           },
@@ -2364,36 +2235,31 @@
             "total_drops": 150,
             "ingredients": [
               {
-                "material_id": "LY-LUX-LEATH",
-                "name": "绒面革旧纸香基",
+                "material_id": "MAT-NVT-03",
+                "name": "沉香",
+                "supplier": "诺维塔",
                 "role": "CORE",
-                "percentage": 36.0,
-                "weight_g": 1.62,
-                "drops": 54
+                "percentage": 40.0,
+                "weight_g": 1.8,
+                "drops": 60
               },
               {
-                "material_id": "LY-BASE-CEDAR",
-                "name": "浅色雪松木质香基",
-                "role": "CORE",
-                "percentage": 32.0,
-                "weight_g": 1.44,
-                "drops": 48
+                "material_id": "MAT-WY-03",
+                "name": "雪松精油",
+                "supplier": "广州物源",
+                "role": "BRIDGE",
+                "percentage": 35.0,
+                "weight_g": 1.58,
+                "drops": 53
               },
               {
-                "material_id": "LY-LUX-PATCH",
-                "name": "陈化广藿香精",
-                "role": "SUPPORT",
-                "percentage": 18.0,
-                "weight_g": 0.81,
-                "drops": 27
-              },
-              {
-                "material_id": "LY-BASE-BERG",
-                "name": "绿佛手柑冷压精油",
-                "role": "SUPPORT",
-                "percentage": 14.0,
-                "weight_g": 0.63,
-                "drops": 21
+                "material_id": "MAT-WY-02",
+                "name": "香草精油",
+                "supplier": "广州物源",
+                "role": "BASE_SUPPORT",
+                "percentage": 25.0,
+                "weight_g": 1.12,
+                "drops": 37
               }
             ]
           },
@@ -2405,46 +2271,41 @@
             "total_drops": 250,
             "ingredients": [
               {
-                "material_id": "LY-LUX-LEATH",
-                "name": "绒面革旧纸香基",
+                "material_id": "MAT-NVT-03",
+                "name": "沉香",
+                "supplier": "诺维塔",
                 "role": "CORE",
-                "percentage": 36.0,
-                "weight_g": 2.7,
-                "drops": 90
+                "percentage": 40.0,
+                "weight_g": 3.0,
+                "drops": 100
               },
               {
-                "material_id": "LY-BASE-CEDAR",
-                "name": "浅色雪松木质香基",
-                "role": "CORE",
-                "percentage": 32.0,
-                "weight_g": 2.4,
-                "drops": 80
+                "material_id": "MAT-WY-03",
+                "name": "雪松精油",
+                "supplier": "广州物源",
+                "role": "BRIDGE",
+                "percentage": 35.0,
+                "weight_g": 2.63,
+                "drops": 88
               },
               {
-                "material_id": "LY-LUX-PATCH",
-                "name": "陈化广藿香精",
-                "role": "SUPPORT",
-                "percentage": 18.0,
-                "weight_g": 1.35,
-                "drops": 45
-              },
-              {
-                "material_id": "LY-BASE-BERG",
-                "name": "绿佛手柑冷压精油",
-                "role": "SUPPORT",
-                "percentage": 14.0,
-                "weight_g": 1.05,
-                "drops": 35
+                "material_id": "MAT-WY-02",
+                "name": "香草精油",
+                "supplier": "广州物源",
+                "role": "BASE_SUPPORT",
+                "percentage": 25.0,
+                "weight_g": 1.87,
+                "drops": 62
               }
             ]
           }
         },
         "sop_steps": [
-          "01 器皿清洁与去皮：取洁净干燥烧杯置于 0.01g 精密电子秤上，按归零（Tare）键。",
-          "02 称取核心香基：按当前瓶型下料表由多到少依次滴加/称取各支香基原料，每加入一支核对一次累计克重。",
-          "03 预混香精浓缩液：轻柔顺时针晃动烧杯 20–30 秒，使各香基充分融合均匀，无挂壁分层。",
-          "04 注入扩香基液：缓缓倒入对应克重的无火香薰扩香基液（MMB/DPM，占总量 85%），温和搅拌至澄澈透明。",
-          "05 灌装静置熟化：缓慢注入洁净香薰瓶并旋紧内塞，贴上档案编号标签，避光静置熟化 24–72 小时后插藤条使用。"
+          "1. 准备洁净干燥的无火香薰玻璃瓶与精密电子秤（精度 0.01g），电子秤归零。",
+          "2. 按对应规格（10ml/30ml/50ml）依次滴入/称取各支香精与单方精油（总占比 15%，按 0.03g/滴核对滴数）。",
+          "3. 轻晃瓶身 15 秒，让复合香精与单方精油在底部先充分融合。",
+          "4. 沿瓶壁缓缓加入 85% 比例的无火香薰挥发液（MMB/DPM），顺时针轻柔摇匀 30 秒至澄澈无分层。",
+          "5. 贴上对应编号标签并静置陈化 12–24 小时；交付时配 3–5 根纤维扩香棒即可使用。"
         ]
       }
     },
@@ -2500,60 +2361,61 @@
       },
       "ingredients": [
         {
-          "material_id": "LY-LUX-AMBROX",
-          "name": "高纯龙涎醚香基",
+          "material_id": "MAT-WY-01",
+          "name": "柏木精油",
+          "supplier": "广州物源",
+          "material_type": "essential_oil",
           "role": "CORE",
-          "percentage": 38.0
+          "percentage": 45.0
         },
         {
-          "material_id": "LY-BASE-PINE",
-          "name": "冷杉松针绿意香基",
-          "role": "CORE",
-          "percentage": 30.0
+          "material_id": "MAT-NVT-10",
+          "name": "古龙",
+          "supplier": "诺维塔",
+          "material_type": "compound_oil",
+          "role": "BRIDGE",
+          "percentage": 35.0
         },
         {
-          "material_id": "LY-LUX-JUNIP",
-          "name": "杜松子冷冽香基",
-          "role": "SUPPORT",
-          "percentage": 18.0
-        },
-        {
-          "material_id": "LY-BASE-SALT",
-          "name": "海盐矿物水生香基",
-          "role": "SUPPORT",
-          "percentage": 14.0
+          "material_id": "MAT-DY-18",
+          "name": "薰衣草",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
+          "role": "BASE_SUPPORT",
+          "percentage": 20.0
         }
       ],
       "sealed_formula": {
         "total_percentage": 100.0,
         "ingredients": [
           {
-            "material_id": "LY-LUX-AMBROX",
-            "name": "高纯龙涎醚香基",
+            "material_id": "MAT-WY-01",
+            "name": "柏木精油",
+            "supplier": "广州物源",
+            "material_type": "essential_oil",
             "role": "CORE",
-            "percentage": 38.0
+            "percentage": 45.0
           },
           {
-            "material_id": "LY-BASE-PINE",
-            "name": "冷杉松针绿意香基",
-            "role": "CORE",
-            "percentage": 30.0
+            "material_id": "MAT-NVT-10",
+            "name": "古龙",
+            "supplier": "诺维塔",
+            "material_type": "compound_oil",
+            "role": "BRIDGE",
+            "percentage": 35.0
           },
           {
-            "material_id": "LY-LUX-JUNIP",
-            "name": "杜松子冷冽香基",
-            "role": "SUPPORT",
-            "percentage": 18.0
-          },
-          {
-            "material_id": "LY-BASE-SALT",
-            "name": "海盐矿物水生香基",
-            "role": "SUPPORT",
-            "percentage": 14.0
+            "material_id": "MAT-DY-18",
+            "name": "薰衣草",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
+            "role": "BASE_SUPPORT",
+            "percentage": 20.0
           }
         ],
         "diffuser_system": {
-          "carrier_name": "无火香薰专用扩香基液（MMB / DPM 环保挥发溶剂）",
+          "carrier_id": "CARRIER-MMB",
+          "carrier_name": "无火香薰挥发液（MMB/DPM）",
           "concentrate_ratio_pct": 15,
           "carrier_ratio_pct": 85,
           "grams_per_drop": 0.03
@@ -2567,36 +2429,31 @@
             "total_drops": 50,
             "ingredients": [
               {
-                "material_id": "LY-LUX-AMBROX",
-                "name": "高纯龙涎醚香基",
+                "material_id": "MAT-WY-01",
+                "name": "柏木精油",
+                "supplier": "广州物源",
                 "role": "CORE",
-                "percentage": 38.0,
-                "weight_g": 0.57,
-                "drops": 19
+                "percentage": 45.0,
+                "weight_g": 0.68,
+                "drops": 23
               },
               {
-                "material_id": "LY-BASE-PINE",
-                "name": "冷杉松针绿意香基",
-                "role": "CORE",
-                "percentage": 30.0,
-                "weight_g": 0.45,
-                "drops": 15
+                "material_id": "MAT-NVT-10",
+                "name": "古龙",
+                "supplier": "诺维塔",
+                "role": "BRIDGE",
+                "percentage": 35.0,
+                "weight_g": 0.52,
+                "drops": 17
               },
               {
-                "material_id": "LY-LUX-JUNIP",
-                "name": "杜松子冷冽香基",
-                "role": "SUPPORT",
-                "percentage": 18.0,
-                "weight_g": 0.27,
-                "drops": 9
-              },
-              {
-                "material_id": "LY-BASE-SALT",
-                "name": "海盐矿物水生香基",
-                "role": "SUPPORT",
-                "percentage": 14.0,
-                "weight_g": 0.21,
-                "drops": 7
+                "material_id": "MAT-DY-18",
+                "name": "薰衣草",
+                "supplier": "抖音店",
+                "role": "BASE_SUPPORT",
+                "percentage": 20.0,
+                "weight_g": 0.3,
+                "drops": 10
               }
             ]
           },
@@ -2608,36 +2465,31 @@
             "total_drops": 150,
             "ingredients": [
               {
-                "material_id": "LY-LUX-AMBROX",
-                "name": "高纯龙涎醚香基",
+                "material_id": "MAT-WY-01",
+                "name": "柏木精油",
+                "supplier": "广州物源",
                 "role": "CORE",
-                "percentage": 38.0,
-                "weight_g": 1.71,
-                "drops": 57
+                "percentage": 45.0,
+                "weight_g": 2.03,
+                "drops": 68
               },
               {
-                "material_id": "LY-BASE-PINE",
-                "name": "冷杉松针绿意香基",
-                "role": "CORE",
-                "percentage": 30.0,
-                "weight_g": 1.35,
-                "drops": 45
+                "material_id": "MAT-NVT-10",
+                "name": "古龙",
+                "supplier": "诺维塔",
+                "role": "BRIDGE",
+                "percentage": 35.0,
+                "weight_g": 1.57,
+                "drops": 52
               },
               {
-                "material_id": "LY-LUX-JUNIP",
-                "name": "杜松子冷冽香基",
-                "role": "SUPPORT",
-                "percentage": 18.0,
-                "weight_g": 0.81,
-                "drops": 27
-              },
-              {
-                "material_id": "LY-BASE-SALT",
-                "name": "海盐矿物水生香基",
-                "role": "SUPPORT",
-                "percentage": 14.0,
-                "weight_g": 0.63,
-                "drops": 21
+                "material_id": "MAT-DY-18",
+                "name": "薰衣草",
+                "supplier": "抖音店",
+                "role": "BASE_SUPPORT",
+                "percentage": 20.0,
+                "weight_g": 0.9,
+                "drops": 30
               }
             ]
           },
@@ -2649,46 +2501,41 @@
             "total_drops": 250,
             "ingredients": [
               {
-                "material_id": "LY-LUX-AMBROX",
-                "name": "高纯龙涎醚香基",
+                "material_id": "MAT-WY-01",
+                "name": "柏木精油",
+                "supplier": "广州物源",
                 "role": "CORE",
-                "percentage": 38.0,
-                "weight_g": 2.85,
-                "drops": 95
+                "percentage": 45.0,
+                "weight_g": 3.38,
+                "drops": 113
               },
               {
-                "material_id": "LY-BASE-PINE",
-                "name": "冷杉松针绿意香基",
-                "role": "CORE",
-                "percentage": 30.0,
-                "weight_g": 2.25,
-                "drops": 75
+                "material_id": "MAT-NVT-10",
+                "name": "古龙",
+                "supplier": "诺维塔",
+                "role": "BRIDGE",
+                "percentage": 35.0,
+                "weight_g": 2.62,
+                "drops": 87
               },
               {
-                "material_id": "LY-LUX-JUNIP",
-                "name": "杜松子冷冽香基",
-                "role": "SUPPORT",
-                "percentage": 18.0,
-                "weight_g": 1.35,
-                "drops": 45
-              },
-              {
-                "material_id": "LY-BASE-SALT",
-                "name": "海盐矿物水生香基",
-                "role": "SUPPORT",
-                "percentage": 14.0,
-                "weight_g": 1.05,
-                "drops": 35
+                "material_id": "MAT-DY-18",
+                "name": "薰衣草",
+                "supplier": "抖音店",
+                "role": "BASE_SUPPORT",
+                "percentage": 20.0,
+                "weight_g": 1.5,
+                "drops": 50
               }
             ]
           }
         },
         "sop_steps": [
-          "01 器皿清洁与去皮：取洁净干燥烧杯置于 0.01g 精密电子秤上，按归零（Tare）键。",
-          "02 称取核心香基：按当前瓶型下料表由多到少依次滴加/称取各支香基原料，每加入一支核对一次累计克重。",
-          "03 预混香精浓缩液：轻柔顺时针晃动烧杯 20–30 秒，使各香基充分融合均匀，无挂壁分层。",
-          "04 注入扩香基液：缓缓倒入对应克重的无火香薰扩香基液（MMB/DPM，占总量 85%），温和搅拌至澄澈透明。",
-          "05 灌装静置熟化：缓慢注入洁净香薰瓶并旋紧内塞，贴上档案编号标签，避光静置熟化 24–72 小时后插藤条使用。"
+          "1. 准备洁净干燥的无火香薰玻璃瓶与精密电子秤（精度 0.01g），电子秤归零。",
+          "2. 按对应规格（10ml/30ml/50ml）依次滴入/称取各支香精与单方精油（总占比 15%，按 0.03g/滴核对滴数）。",
+          "3. 轻晃瓶身 15 秒，让复合香精与单方精油在底部先充分融合。",
+          "4. 沿瓶壁缓缓加入 85% 比例的无火香薰挥发液（MMB/DPM），顺时针轻柔摇匀 30 秒至澄澈无分层。",
+          "5. 贴上对应编号标签并静置陈化 12–24 小时；交付时配 3–5 根纤维扩香棒即可使用。"
         ]
       }
     },
@@ -2744,60 +2591,61 @@
       },
       "ingredients": [
         {
-          "material_id": "LY-LUX-OUD",
-          "name": "乌木沉香高定香基",
+          "material_id": "MAT-NVT-03",
+          "name": "沉香",
+          "supplier": "诺维塔",
+          "material_type": "compound_oil",
           "role": "CORE",
-          "percentage": 38.0
+          "percentage": 45.0
         },
         {
-          "material_id": "LY-LUX-COFFEE",
-          "name": "深烘咖啡豆萃取香基",
-          "role": "CORE",
-          "percentage": 28.0
+          "material_id": "MAT-WY-02",
+          "name": "香草精油",
+          "supplier": "广州物源",
+          "material_type": "essential_oil",
+          "role": "BRIDGE",
+          "percentage": 35.0
         },
         {
-          "material_id": "LY-LUX-AMBER",
-          "name": "高定暖琥珀树脂香基",
-          "role": "SUPPORT",
-          "percentage": 22.0
-        },
-        {
-          "material_id": "LY-LUX-CARD",
-          "name": "小豆蔻微辛香基",
-          "role": "SUPPORT",
-          "percentage": 12.0
+          "material_id": "MAT-NVT-09",
+          "name": "檀香",
+          "supplier": "诺维塔",
+          "material_type": "compound_oil",
+          "role": "BASE_SUPPORT",
+          "percentage": 20.0
         }
       ],
       "sealed_formula": {
         "total_percentage": 100.0,
         "ingredients": [
           {
-            "material_id": "LY-LUX-OUD",
-            "name": "乌木沉香高定香基",
+            "material_id": "MAT-NVT-03",
+            "name": "沉香",
+            "supplier": "诺维塔",
+            "material_type": "compound_oil",
             "role": "CORE",
-            "percentage": 38.0
+            "percentage": 45.0
           },
           {
-            "material_id": "LY-LUX-COFFEE",
-            "name": "深烘咖啡豆萃取香基",
-            "role": "CORE",
-            "percentage": 28.0
+            "material_id": "MAT-WY-02",
+            "name": "香草精油",
+            "supplier": "广州物源",
+            "material_type": "essential_oil",
+            "role": "BRIDGE",
+            "percentage": 35.0
           },
           {
-            "material_id": "LY-LUX-AMBER",
-            "name": "高定暖琥珀树脂香基",
-            "role": "SUPPORT",
-            "percentage": 22.0
-          },
-          {
-            "material_id": "LY-LUX-CARD",
-            "name": "小豆蔻微辛香基",
-            "role": "SUPPORT",
-            "percentage": 12.0
+            "material_id": "MAT-NVT-09",
+            "name": "檀香",
+            "supplier": "诺维塔",
+            "material_type": "compound_oil",
+            "role": "BASE_SUPPORT",
+            "percentage": 20.0
           }
         ],
         "diffuser_system": {
-          "carrier_name": "无火香薰专用扩香基液（MMB / DPM 环保挥发溶剂）",
+          "carrier_id": "CARRIER-MMB",
+          "carrier_name": "无火香薰挥发液（MMB/DPM）",
           "concentrate_ratio_pct": 15,
           "carrier_ratio_pct": 85,
           "grams_per_drop": 0.03
@@ -2811,36 +2659,31 @@
             "total_drops": 50,
             "ingredients": [
               {
-                "material_id": "LY-LUX-OUD",
-                "name": "乌木沉香高定香基",
+                "material_id": "MAT-NVT-03",
+                "name": "沉香",
+                "supplier": "诺维塔",
                 "role": "CORE",
-                "percentage": 38.0,
-                "weight_g": 0.57,
-                "drops": 19
+                "percentage": 45.0,
+                "weight_g": 0.68,
+                "drops": 23
               },
               {
-                "material_id": "LY-LUX-COFFEE",
-                "name": "深烘咖啡豆萃取香基",
-                "role": "CORE",
-                "percentage": 28.0,
-                "weight_g": 0.42,
-                "drops": 14
+                "material_id": "MAT-WY-02",
+                "name": "香草精油",
+                "supplier": "广州物源",
+                "role": "BRIDGE",
+                "percentage": 35.0,
+                "weight_g": 0.52,
+                "drops": 17
               },
               {
-                "material_id": "LY-LUX-AMBER",
-                "name": "高定暖琥珀树脂香基",
-                "role": "SUPPORT",
-                "percentage": 22.0,
-                "weight_g": 0.33,
-                "drops": 11
-              },
-              {
-                "material_id": "LY-LUX-CARD",
-                "name": "小豆蔻微辛香基",
-                "role": "SUPPORT",
-                "percentage": 12.0,
-                "weight_g": 0.18,
-                "drops": 6
+                "material_id": "MAT-NVT-09",
+                "name": "檀香",
+                "supplier": "诺维塔",
+                "role": "BASE_SUPPORT",
+                "percentage": 20.0,
+                "weight_g": 0.3,
+                "drops": 10
               }
             ]
           },
@@ -2852,36 +2695,31 @@
             "total_drops": 150,
             "ingredients": [
               {
-                "material_id": "LY-LUX-OUD",
-                "name": "乌木沉香高定香基",
+                "material_id": "MAT-NVT-03",
+                "name": "沉香",
+                "supplier": "诺维塔",
                 "role": "CORE",
-                "percentage": 38.0,
-                "weight_g": 1.71,
-                "drops": 57
+                "percentage": 45.0,
+                "weight_g": 2.03,
+                "drops": 68
               },
               {
-                "material_id": "LY-LUX-COFFEE",
-                "name": "深烘咖啡豆萃取香基",
-                "role": "CORE",
-                "percentage": 28.0,
-                "weight_g": 1.26,
-                "drops": 42
+                "material_id": "MAT-WY-02",
+                "name": "香草精油",
+                "supplier": "广州物源",
+                "role": "BRIDGE",
+                "percentage": 35.0,
+                "weight_g": 1.57,
+                "drops": 52
               },
               {
-                "material_id": "LY-LUX-AMBER",
-                "name": "高定暖琥珀树脂香基",
-                "role": "SUPPORT",
-                "percentage": 22.0,
-                "weight_g": 0.99,
-                "drops": 33
-              },
-              {
-                "material_id": "LY-LUX-CARD",
-                "name": "小豆蔻微辛香基",
-                "role": "SUPPORT",
-                "percentage": 12.0,
-                "weight_g": 0.54,
-                "drops": 18
+                "material_id": "MAT-NVT-09",
+                "name": "檀香",
+                "supplier": "诺维塔",
+                "role": "BASE_SUPPORT",
+                "percentage": 20.0,
+                "weight_g": 0.9,
+                "drops": 30
               }
             ]
           },
@@ -2893,46 +2731,1425 @@
             "total_drops": 250,
             "ingredients": [
               {
-                "material_id": "LY-LUX-OUD",
-                "name": "乌木沉香高定香基",
+                "material_id": "MAT-NVT-03",
+                "name": "沉香",
+                "supplier": "诺维塔",
                 "role": "CORE",
-                "percentage": 38.0,
-                "weight_g": 2.85,
-                "drops": 95
+                "percentage": 45.0,
+                "weight_g": 3.38,
+                "drops": 113
               },
               {
-                "material_id": "LY-LUX-COFFEE",
-                "name": "深烘咖啡豆萃取香基",
-                "role": "CORE",
-                "percentage": 28.0,
-                "weight_g": 2.1,
-                "drops": 70
+                "material_id": "MAT-WY-02",
+                "name": "香草精油",
+                "supplier": "广州物源",
+                "role": "BRIDGE",
+                "percentage": 35.0,
+                "weight_g": 2.62,
+                "drops": 87
               },
               {
-                "material_id": "LY-LUX-AMBER",
-                "name": "高定暖琥珀树脂香基",
-                "role": "SUPPORT",
-                "percentage": 22.0,
-                "weight_g": 1.65,
-                "drops": 55
-              },
-              {
-                "material_id": "LY-LUX-CARD",
-                "name": "小豆蔻微辛香基",
-                "role": "SUPPORT",
-                "percentage": 12.0,
-                "weight_g": 0.9,
-                "drops": 30
+                "material_id": "MAT-NVT-09",
+                "name": "檀香",
+                "supplier": "诺维塔",
+                "role": "BASE_SUPPORT",
+                "percentage": 20.0,
+                "weight_g": 1.5,
+                "drops": 50
               }
             ]
           }
         },
         "sop_steps": [
-          "01 器皿清洁与去皮：取洁净干燥烧杯置于 0.01g 精密电子秤上，按归零（Tare）键。",
-          "02 称取核心香基：按当前瓶型下料表由多到少依次滴加/称取各支香基原料，每加入一支核对一次累计克重。",
-          "03 预混香精浓缩液：轻柔顺时针晃动烧杯 20–30 秒，使各香基充分融合均匀，无挂壁分层。",
-          "04 注入扩香基液：缓缓倒入对应克重的无火香薰扩香基液（MMB/DPM，占总量 85%），温和搅拌至澄澈透明。",
-          "05 灌装静置熟化：缓慢注入洁净香薰瓶并旋紧内塞，贴上档案编号标签，避光静置熟化 24–72 小时后插藤条使用。"
+          "1. 准备洁净干燥的无火香薰玻璃瓶与精密电子秤（精度 0.01g），电子秤归零。",
+          "2. 按对应规格（10ml/30ml/50ml）依次滴入/称取各支香精与单方精油（总占比 15%，按 0.03g/滴核对滴数）。",
+          "3. 轻晃瓶身 15 秒，让复合香精与单方精油在底部先充分融合。",
+          "4. 沿瓶壁缓缓加入 85% 比例的无火香薰挥发液（MMB/DPM），顺时针轻柔摇匀 30 秒至澄澈无分层。",
+          "5. 贴上对应编号标签并静置陈化 12–24 小时；交付时配 3–5 根纤维扩香棒即可使用。"
+        ]
+      }
+    },
+    {
+      "preset_id": "PRESET-13",
+      "name": "空山禅茶",
+      "tier": "value_pick",
+      "rank": 13,
+      "badge": "人气新香",
+      "scent_family": "茶香调",
+      "aura": "forest",
+      "price_tiers": {
+        "10ml": 9.9,
+        "30ml": 19.9,
+        "50ml": 29.9
+      },
+      "starting_price_text": "¥9.9 起",
+      "sweetness_level": "LOW",
+      "notes_pyramid": {
+        "top": "青翠茶芽 · 微凉山雾",
+        "heart": "全季禅茶 · 焙火乌龙",
+        "base": "干爽雪松 · 静谧木韵"
+      },
+      "story": "全季大堂那种一进门就让人安静下来的禅茶底子，加了一点干爽雪松收尾，放宿舍或书房特别稳心。",
+      "evidence_refs": [
+        "高平静度与低甜度对应全季禅茶与微苦茶芽结构",
+        "清透木质收尾适合独处阅读、复习与午后静心"
+      ],
+      "feeling_24d": {
+        "airiness": "MEDIUM",
+        "brightness": "MEDIUM",
+        "calmness": "HIGH",
+        "coolness": "MEDIUM",
+        "darkness": "MEDIUM",
+        "density": "LOW",
+        "distance": "MEDIUM",
+        "dryness": "HIGH",
+        "earthiness": "MEDIUM",
+        "floral": "MEDIUM",
+        "freshness": "HIGH",
+        "greenness": "MEDIUM",
+        "intimacy": "MEDIUM",
+        "opacity": "MEDIUM",
+        "openness": "HIGH",
+        "richness": "LOW",
+        "sharpness": "MEDIUM",
+        "softness": "MEDIUM",
+        "sweetness": "LOW",
+        "tension": "LOW",
+        "transparency": "HIGH",
+        "warmth": "MEDIUM",
+        "wetness": "MEDIUM",
+        "woodiness": "HIGH"
+      },
+      "ingredients": [
+        {
+          "material_id": "MAT-DY-07",
+          "name": "全季禅茶",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
+          "role": "CORE",
+          "percentage": 55.0
+        },
+        {
+          "material_id": "MAT-NVT-07",
+          "name": "禅茶",
+          "supplier": "诺维塔",
+          "material_type": "compound_oil",
+          "role": "BRIDGE",
+          "percentage": 30.0
+        },
+        {
+          "material_id": "MAT-WY-03",
+          "name": "雪松精油",
+          "supplier": "广州物源",
+          "material_type": "essential_oil",
+          "role": "BASE_SUPPORT",
+          "percentage": 15.0
+        }
+      ],
+      "sealed_formula": {
+        "total_percentage": 100.0,
+        "ingredients": [
+          {
+            "material_id": "MAT-DY-07",
+            "name": "全季禅茶",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
+            "role": "CORE",
+            "percentage": 55.0
+          },
+          {
+            "material_id": "MAT-NVT-07",
+            "name": "禅茶",
+            "supplier": "诺维塔",
+            "material_type": "compound_oil",
+            "role": "BRIDGE",
+            "percentage": 30.0
+          },
+          {
+            "material_id": "MAT-WY-03",
+            "name": "雪松精油",
+            "supplier": "广州物源",
+            "material_type": "essential_oil",
+            "role": "BASE_SUPPORT",
+            "percentage": 15.0
+          }
+        ],
+        "diffuser_system": {
+          "carrier_id": "CARRIER-MMB",
+          "carrier_name": "无火香薰挥发液（MMB/DPM）",
+          "concentrate_ratio_pct": 15,
+          "carrier_ratio_pct": 85,
+          "grams_per_drop": 0.03
+        },
+        "batch_guides": {
+          "10ml": {
+            "volume_ml": 10,
+            "total_weight_g": 10.0,
+            "concentrate_weight_g": 1.5,
+            "carrier_weight_g": 8.5,
+            "total_drops": 50,
+            "ingredients": [
+              {
+                "material_id": "MAT-DY-07",
+                "name": "全季禅茶",
+                "supplier": "抖音店",
+                "role": "CORE",
+                "percentage": 55.0,
+                "weight_g": 0.83,
+                "drops": 28
+              },
+              {
+                "material_id": "MAT-NVT-07",
+                "name": "禅茶",
+                "supplier": "诺维塔",
+                "role": "BRIDGE",
+                "percentage": 30.0,
+                "weight_g": 0.45,
+                "drops": 15
+              },
+              {
+                "material_id": "MAT-WY-03",
+                "name": "雪松精油",
+                "supplier": "广州物源",
+                "role": "BASE_SUPPORT",
+                "percentage": 15.0,
+                "weight_g": 0.22,
+                "drops": 7
+              }
+            ]
+          },
+          "30ml": {
+            "volume_ml": 30,
+            "total_weight_g": 30.0,
+            "concentrate_weight_g": 4.5,
+            "carrier_weight_g": 25.5,
+            "total_drops": 150,
+            "ingredients": [
+              {
+                "material_id": "MAT-DY-07",
+                "name": "全季禅茶",
+                "supplier": "抖音店",
+                "role": "CORE",
+                "percentage": 55.0,
+                "weight_g": 2.48,
+                "drops": 83
+              },
+              {
+                "material_id": "MAT-NVT-07",
+                "name": "禅茶",
+                "supplier": "诺维塔",
+                "role": "BRIDGE",
+                "percentage": 30.0,
+                "weight_g": 1.35,
+                "drops": 45
+              },
+              {
+                "material_id": "MAT-WY-03",
+                "name": "雪松精油",
+                "supplier": "广州物源",
+                "role": "BASE_SUPPORT",
+                "percentage": 15.0,
+                "weight_g": 0.67,
+                "drops": 22
+              }
+            ]
+          },
+          "50ml": {
+            "volume_ml": 50,
+            "total_weight_g": 50.0,
+            "concentrate_weight_g": 7.5,
+            "carrier_weight_g": 42.5,
+            "total_drops": 250,
+            "ingredients": [
+              {
+                "material_id": "MAT-DY-07",
+                "name": "全季禅茶",
+                "supplier": "抖音店",
+                "role": "CORE",
+                "percentage": 55.0,
+                "weight_g": 4.13,
+                "drops": 138
+              },
+              {
+                "material_id": "MAT-NVT-07",
+                "name": "禅茶",
+                "supplier": "诺维塔",
+                "role": "BRIDGE",
+                "percentage": 30.0,
+                "weight_g": 2.25,
+                "drops": 75
+              },
+              {
+                "material_id": "MAT-WY-03",
+                "name": "雪松精油",
+                "supplier": "广州物源",
+                "role": "BASE_SUPPORT",
+                "percentage": 15.0,
+                "weight_g": 1.12,
+                "drops": 37
+              }
+            ]
+          }
+        },
+        "sop_steps": [
+          "1. 准备洁净干燥的无火香薰玻璃瓶与精密电子秤（精度 0.01g），电子秤归零。",
+          "2. 按对应规格（10ml/30ml/50ml）依次滴入/称取各支香精与单方精油（总占比 15%，按 0.03g/滴核对滴数）。",
+          "3. 轻晃瓶身 15 秒，让复合香精与单方精油在底部先充分融合。",
+          "4. 沿瓶壁缓缓加入 85% 比例的无火香薰挥发液（MMB/DPM），顺时针轻柔摇匀 30 秒至澄澈无分层。",
+          "5. 贴上对应编号标签并静置陈化 12–24 小时；交付时配 3–5 根纤维扩香棒即可使用。"
+        ]
+      }
+    },
+    {
+      "preset_id": "PRESET-14",
+      "name": "夏夜栀子茉莉",
+      "tier": "value_pick",
+      "rank": 14,
+      "badge": "人气新香",
+      "scent_family": "花果调",
+      "aura": "pink",
+      "price_tiers": {
+        "10ml": 9.9,
+        "30ml": 19.9,
+        "50ml": 29.9
+      },
+      "starting_price_text": "¥9.9 起",
+      "sweetness_level": "MEDIUM",
+      "notes_pyramid": {
+        "top": "清润橙花 · 晚风露水",
+        "heart": "含露栀子花 · 银泉茉莉",
+        "base": "洁净白花尾韵 · 轻柔绿意"
+      },
+      "story": "夏夜路过花坛闻到的那种干净白花香，栀子带一点水灵绿意，茉莉和橙花托在后面，清甜不发腻。",
+      "evidence_refs": [
+        "花香与柔和度由栀子花与银泉茉莉呈现水灵白花层次",
+        "橙花提亮避免白花调发闷发晕"
+      ],
+      "feeling_24d": {
+        "airiness": "MEDIUM",
+        "brightness": "HIGH",
+        "calmness": "MEDIUM",
+        "coolness": "MEDIUM",
+        "darkness": "LOW",
+        "density": "LOW",
+        "distance": "MEDIUM",
+        "dryness": "MEDIUM",
+        "earthiness": "MEDIUM",
+        "floral": "HIGH",
+        "freshness": "HIGH",
+        "greenness": "MEDIUM",
+        "intimacy": "HIGH",
+        "opacity": "MEDIUM",
+        "openness": "MEDIUM",
+        "richness": "MEDIUM",
+        "sharpness": "LOW",
+        "softness": "HIGH",
+        "sweetness": "MEDIUM",
+        "tension": "MEDIUM",
+        "transparency": "MEDIUM",
+        "warmth": "MEDIUM",
+        "wetness": "MEDIUM",
+        "woodiness": "MEDIUM"
+      },
+      "ingredients": [
+        {
+          "material_id": "MAT-DY-04",
+          "name": "栀子花",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
+          "role": "CORE",
+          "percentage": 60.0
+        },
+        {
+          "material_id": "MAT-DY-13",
+          "name": "银泉茉莉",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
+          "role": "BRIDGE",
+          "percentage": 25.0
+        },
+        {
+          "material_id": "MAT-NVT-04",
+          "name": "橙花",
+          "supplier": "诺维塔",
+          "material_type": "compound_oil",
+          "role": "BASE_SUPPORT",
+          "percentage": 15.0
+        }
+      ],
+      "sealed_formula": {
+        "total_percentage": 100.0,
+        "ingredients": [
+          {
+            "material_id": "MAT-DY-04",
+            "name": "栀子花",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
+            "role": "CORE",
+            "percentage": 60.0
+          },
+          {
+            "material_id": "MAT-DY-13",
+            "name": "银泉茉莉",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
+            "role": "BRIDGE",
+            "percentage": 25.0
+          },
+          {
+            "material_id": "MAT-NVT-04",
+            "name": "橙花",
+            "supplier": "诺维塔",
+            "material_type": "compound_oil",
+            "role": "BASE_SUPPORT",
+            "percentage": 15.0
+          }
+        ],
+        "diffuser_system": {
+          "carrier_id": "CARRIER-MMB",
+          "carrier_name": "无火香薰挥发液（MMB/DPM）",
+          "concentrate_ratio_pct": 15,
+          "carrier_ratio_pct": 85,
+          "grams_per_drop": 0.03
+        },
+        "batch_guides": {
+          "10ml": {
+            "volume_ml": 10,
+            "total_weight_g": 10.0,
+            "concentrate_weight_g": 1.5,
+            "carrier_weight_g": 8.5,
+            "total_drops": 50,
+            "ingredients": [
+              {
+                "material_id": "MAT-DY-04",
+                "name": "栀子花",
+                "supplier": "抖音店",
+                "role": "CORE",
+                "percentage": 60.0,
+                "weight_g": 0.9,
+                "drops": 30
+              },
+              {
+                "material_id": "MAT-DY-13",
+                "name": "银泉茉莉",
+                "supplier": "抖音店",
+                "role": "BRIDGE",
+                "percentage": 25.0,
+                "weight_g": 0.38,
+                "drops": 13
+              },
+              {
+                "material_id": "MAT-NVT-04",
+                "name": "橙花",
+                "supplier": "诺维塔",
+                "role": "BASE_SUPPORT",
+                "percentage": 15.0,
+                "weight_g": 0.22,
+                "drops": 7
+              }
+            ]
+          },
+          "30ml": {
+            "volume_ml": 30,
+            "total_weight_g": 30.0,
+            "concentrate_weight_g": 4.5,
+            "carrier_weight_g": 25.5,
+            "total_drops": 150,
+            "ingredients": [
+              {
+                "material_id": "MAT-DY-04",
+                "name": "栀子花",
+                "supplier": "抖音店",
+                "role": "CORE",
+                "percentage": 60.0,
+                "weight_g": 2.7,
+                "drops": 90
+              },
+              {
+                "material_id": "MAT-DY-13",
+                "name": "银泉茉莉",
+                "supplier": "抖音店",
+                "role": "BRIDGE",
+                "percentage": 25.0,
+                "weight_g": 1.13,
+                "drops": 38
+              },
+              {
+                "material_id": "MAT-NVT-04",
+                "name": "橙花",
+                "supplier": "诺维塔",
+                "role": "BASE_SUPPORT",
+                "percentage": 15.0,
+                "weight_g": 0.67,
+                "drops": 22
+              }
+            ]
+          },
+          "50ml": {
+            "volume_ml": 50,
+            "total_weight_g": 50.0,
+            "concentrate_weight_g": 7.5,
+            "carrier_weight_g": 42.5,
+            "total_drops": 250,
+            "ingredients": [
+              {
+                "material_id": "MAT-DY-04",
+                "name": "栀子花",
+                "supplier": "抖音店",
+                "role": "CORE",
+                "percentage": 60.0,
+                "weight_g": 4.5,
+                "drops": 150
+              },
+              {
+                "material_id": "MAT-DY-13",
+                "name": "银泉茉莉",
+                "supplier": "抖音店",
+                "role": "BRIDGE",
+                "percentage": 25.0,
+                "weight_g": 1.88,
+                "drops": 63
+              },
+              {
+                "material_id": "MAT-NVT-04",
+                "name": "橙花",
+                "supplier": "诺维塔",
+                "role": "BASE_SUPPORT",
+                "percentage": 15.0,
+                "weight_g": 1.12,
+                "drops": 37
+              }
+            ]
+          }
+        },
+        "sop_steps": [
+          "1. 准备洁净干燥的无火香薰玻璃瓶与精密电子秤（精度 0.01g），电子秤归零。",
+          "2. 按对应规格（10ml/30ml/50ml）依次滴入/称取各支香精与单方精油（总占比 15%，按 0.03g/滴核对滴数）。",
+          "3. 轻晃瓶身 15 秒，让复合香精与单方精油在底部先充分融合。",
+          "4. 沿瓶壁缓缓加入 85% 比例的无火香薰挥发液（MMB/DPM），顺时针轻柔摇匀 30 秒至澄澈无分层。",
+          "5. 贴上对应编号标签并静置陈化 12–24 小时；交付时配 3–5 根纤维扩香棒即可使用。"
+        ]
+      }
+    },
+    {
+      "preset_id": "PRESET-15",
+      "name": "青梅煮茶",
+      "tier": "value_pick",
+      "rank": 15,
+      "badge": "人气新香",
+      "scent_family": "茶香调",
+      "aura": "mist",
+      "price_tiers": {
+        "10ml": 9.9,
+        "30ml": 22.9,
+        "50ml": 32.9
+      },
+      "starting_price_text": "¥9.9 起",
+      "sweetness_level": "MEDIUM",
+      "notes_pyramid": {
+        "top": "脆青梅 · 鲜爽煎茶",
+        "heart": "龙井绿茶 · 微酸果香",
+        "base": "清雅柏木 · 干净茶尾"
+      },
+      "story": "酸甜爽口的青梅撞进热气腾腾的绿茶汤，后端有一点点柏木收口，闻着解腻提神，越闻越上头。",
+      "evidence_refs": [
+        "鲜活绿意与微酸果感来自梅子煎茶与龙井绿茶",
+        "柏木轻收尾让茶果香更耐闻不甜腻"
+      ],
+      "feeling_24d": {
+        "airiness": "HIGH",
+        "brightness": "HIGH",
+        "calmness": "MEDIUM",
+        "coolness": "MEDIUM",
+        "darkness": "LOW",
+        "density": "LOW",
+        "distance": "MEDIUM",
+        "dryness": "MEDIUM",
+        "earthiness": "MEDIUM",
+        "floral": "MEDIUM",
+        "freshness": "HIGH",
+        "greenness": "HIGH",
+        "intimacy": "MEDIUM",
+        "opacity": "MEDIUM",
+        "openness": "MEDIUM",
+        "richness": "LOW",
+        "sharpness": "MEDIUM",
+        "softness": "MEDIUM",
+        "sweetness": "MEDIUM",
+        "tension": "MEDIUM",
+        "transparency": "HIGH",
+        "warmth": "MEDIUM",
+        "wetness": "MEDIUM",
+        "woodiness": "MEDIUM"
+      },
+      "ingredients": [
+        {
+          "material_id": "MAT-DY-15",
+          "name": "梅子煎茶",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
+          "role": "CORE",
+          "percentage": 70.0
+        },
+        {
+          "material_id": "MAT-DY-09",
+          "name": "龙井绿茶",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
+          "role": "BRIDGE",
+          "percentage": 20.0
+        },
+        {
+          "material_id": "MAT-WY-01",
+          "name": "柏木精油",
+          "supplier": "广州物源",
+          "material_type": "essential_oil",
+          "role": "BASE_SUPPORT",
+          "percentage": 10.0
+        }
+      ],
+      "sealed_formula": {
+        "total_percentage": 100.0,
+        "ingredients": [
+          {
+            "material_id": "MAT-DY-15",
+            "name": "梅子煎茶",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
+            "role": "CORE",
+            "percentage": 70.0
+          },
+          {
+            "material_id": "MAT-DY-09",
+            "name": "龙井绿茶",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
+            "role": "BRIDGE",
+            "percentage": 20.0
+          },
+          {
+            "material_id": "MAT-WY-01",
+            "name": "柏木精油",
+            "supplier": "广州物源",
+            "material_type": "essential_oil",
+            "role": "BASE_SUPPORT",
+            "percentage": 10.0
+          }
+        ],
+        "diffuser_system": {
+          "carrier_id": "CARRIER-MMB",
+          "carrier_name": "无火香薰挥发液（MMB/DPM）",
+          "concentrate_ratio_pct": 15,
+          "carrier_ratio_pct": 85,
+          "grams_per_drop": 0.03
+        },
+        "batch_guides": {
+          "10ml": {
+            "volume_ml": 10,
+            "total_weight_g": 10.0,
+            "concentrate_weight_g": 1.5,
+            "carrier_weight_g": 8.5,
+            "total_drops": 50,
+            "ingredients": [
+              {
+                "material_id": "MAT-DY-15",
+                "name": "梅子煎茶",
+                "supplier": "抖音店",
+                "role": "CORE",
+                "percentage": 70.0,
+                "weight_g": 1.05,
+                "drops": 35
+              },
+              {
+                "material_id": "MAT-DY-09",
+                "name": "龙井绿茶",
+                "supplier": "抖音店",
+                "role": "BRIDGE",
+                "percentage": 20.0,
+                "weight_g": 0.3,
+                "drops": 10
+              },
+              {
+                "material_id": "MAT-WY-01",
+                "name": "柏木精油",
+                "supplier": "广州物源",
+                "role": "BASE_SUPPORT",
+                "percentage": 10.0,
+                "weight_g": 0.15,
+                "drops": 5
+              }
+            ]
+          },
+          "30ml": {
+            "volume_ml": 30,
+            "total_weight_g": 30.0,
+            "concentrate_weight_g": 4.5,
+            "carrier_weight_g": 25.5,
+            "total_drops": 150,
+            "ingredients": [
+              {
+                "material_id": "MAT-DY-15",
+                "name": "梅子煎茶",
+                "supplier": "抖音店",
+                "role": "CORE",
+                "percentage": 70.0,
+                "weight_g": 3.15,
+                "drops": 105
+              },
+              {
+                "material_id": "MAT-DY-09",
+                "name": "龙井绿茶",
+                "supplier": "抖音店",
+                "role": "BRIDGE",
+                "percentage": 20.0,
+                "weight_g": 0.9,
+                "drops": 30
+              },
+              {
+                "material_id": "MAT-WY-01",
+                "name": "柏木精油",
+                "supplier": "广州物源",
+                "role": "BASE_SUPPORT",
+                "percentage": 10.0,
+                "weight_g": 0.45,
+                "drops": 15
+              }
+            ]
+          },
+          "50ml": {
+            "volume_ml": 50,
+            "total_weight_g": 50.0,
+            "concentrate_weight_g": 7.5,
+            "carrier_weight_g": 42.5,
+            "total_drops": 250,
+            "ingredients": [
+              {
+                "material_id": "MAT-DY-15",
+                "name": "梅子煎茶",
+                "supplier": "抖音店",
+                "role": "CORE",
+                "percentage": 70.0,
+                "weight_g": 5.25,
+                "drops": 175
+              },
+              {
+                "material_id": "MAT-DY-09",
+                "name": "龙井绿茶",
+                "supplier": "抖音店",
+                "role": "BRIDGE",
+                "percentage": 20.0,
+                "weight_g": 1.5,
+                "drops": 50
+              },
+              {
+                "material_id": "MAT-WY-01",
+                "name": "柏木精油",
+                "supplier": "广州物源",
+                "role": "BASE_SUPPORT",
+                "percentage": 10.0,
+                "weight_g": 0.75,
+                "drops": 25
+              }
+            ]
+          }
+        },
+        "sop_steps": [
+          "1. 准备洁净干燥的无火香薰玻璃瓶与精密电子秤（精度 0.01g），电子秤归零。",
+          "2. 按对应规格（10ml/30ml/50ml）依次滴入/称取各支香精与单方精油（总占比 15%，按 0.03g/滴核对滴数）。",
+          "3. 轻晃瓶身 15 秒，让复合香精与单方精油在底部先充分融合。",
+          "4. 沿瓶壁缓缓加入 85% 比例的无火香薰挥发液（MMB/DPM），顺时针轻柔摇匀 30 秒至澄澈无分层。",
+          "5. 贴上对应编号标签并静置陈化 12–24 小时；交付时配 3–5 根纤维扩香棒即可使用。"
+        ]
+      }
+    },
+    {
+      "preset_id": "PRESET-16",
+      "name": "云端酒店大堂",
+      "tier": "luxury_reserve",
+      "rank": 16,
+      "badge": "高奢典藏",
+      "scent_family": "木质调",
+      "aura": "amber",
+      "price_tiers": {
+        "30ml": 68,
+        "50ml礼盒": 108
+      },
+      "starting_price_text": "¥68 起",
+      "sweetness_level": "LOW",
+      "notes_pyramid": {
+        "top": "清雅佛手柑 · 酒店白茶",
+        "heart": "香格里拉典藏 · 丽思卡尔顿木香",
+        "base": "干爽雪松 · 沉稳高定木质"
+      },
+      "story": "推开五星酒店旋转门迎面而来的高级感，香格里拉的温润加上丽思卡尔顿的冷冽木质，放客厅或卧室立刻显质感。",
+      "evidence_refs": [
+        "高开阔感与木质结构复刻五星级酒店大堂高级空间香",
+        "雪松兜底让留香立体持久、沉稳大气"
+      ],
+      "feeling_24d": {
+        "airiness": "MEDIUM",
+        "brightness": "MEDIUM",
+        "calmness": "HIGH",
+        "coolness": "MEDIUM",
+        "darkness": "MEDIUM",
+        "density": "MEDIUM",
+        "distance": "HIGH",
+        "dryness": "MEDIUM",
+        "earthiness": "MEDIUM",
+        "floral": "MEDIUM",
+        "freshness": "MEDIUM",
+        "greenness": "MEDIUM",
+        "intimacy": "MEDIUM",
+        "opacity": "MEDIUM",
+        "openness": "HIGH",
+        "richness": "HIGH",
+        "sharpness": "LOW",
+        "softness": "MEDIUM",
+        "sweetness": "LOW",
+        "tension": "MEDIUM",
+        "transparency": "MEDIUM",
+        "warmth": "MEDIUM",
+        "wetness": "MEDIUM",
+        "woodiness": "HIGH"
+      },
+      "ingredients": [
+        {
+          "material_id": "MAT-DY-05",
+          "name": "香格里拉",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
+          "role": "CORE",
+          "percentage": 60.0
+        },
+        {
+          "material_id": "MAT-DY-08",
+          "name": "丽思卡尔顿",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
+          "role": "BRIDGE",
+          "percentage": 25.0
+        },
+        {
+          "material_id": "MAT-WY-03",
+          "name": "雪松精油",
+          "supplier": "广州物源",
+          "material_type": "essential_oil",
+          "role": "BASE_SUPPORT",
+          "percentage": 15.0
+        }
+      ],
+      "sealed_formula": {
+        "total_percentage": 100.0,
+        "ingredients": [
+          {
+            "material_id": "MAT-DY-05",
+            "name": "香格里拉",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
+            "role": "CORE",
+            "percentage": 60.0
+          },
+          {
+            "material_id": "MAT-DY-08",
+            "name": "丽思卡尔顿",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
+            "role": "BRIDGE",
+            "percentage": 25.0
+          },
+          {
+            "material_id": "MAT-WY-03",
+            "name": "雪松精油",
+            "supplier": "广州物源",
+            "material_type": "essential_oil",
+            "role": "BASE_SUPPORT",
+            "percentage": 15.0
+          }
+        ],
+        "diffuser_system": {
+          "carrier_id": "CARRIER-MMB",
+          "carrier_name": "无火香薰挥发液（MMB/DPM）",
+          "concentrate_ratio_pct": 15,
+          "carrier_ratio_pct": 85,
+          "grams_per_drop": 0.03
+        },
+        "batch_guides": {
+          "10ml": {
+            "volume_ml": 10,
+            "total_weight_g": 10.0,
+            "concentrate_weight_g": 1.5,
+            "carrier_weight_g": 8.5,
+            "total_drops": 50,
+            "ingredients": [
+              {
+                "material_id": "MAT-DY-05",
+                "name": "香格里拉",
+                "supplier": "抖音店",
+                "role": "CORE",
+                "percentage": 60.0,
+                "weight_g": 0.9,
+                "drops": 30
+              },
+              {
+                "material_id": "MAT-DY-08",
+                "name": "丽思卡尔顿",
+                "supplier": "抖音店",
+                "role": "BRIDGE",
+                "percentage": 25.0,
+                "weight_g": 0.38,
+                "drops": 13
+              },
+              {
+                "material_id": "MAT-WY-03",
+                "name": "雪松精油",
+                "supplier": "广州物源",
+                "role": "BASE_SUPPORT",
+                "percentage": 15.0,
+                "weight_g": 0.22,
+                "drops": 7
+              }
+            ]
+          },
+          "30ml": {
+            "volume_ml": 30,
+            "total_weight_g": 30.0,
+            "concentrate_weight_g": 4.5,
+            "carrier_weight_g": 25.5,
+            "total_drops": 150,
+            "ingredients": [
+              {
+                "material_id": "MAT-DY-05",
+                "name": "香格里拉",
+                "supplier": "抖音店",
+                "role": "CORE",
+                "percentage": 60.0,
+                "weight_g": 2.7,
+                "drops": 90
+              },
+              {
+                "material_id": "MAT-DY-08",
+                "name": "丽思卡尔顿",
+                "supplier": "抖音店",
+                "role": "BRIDGE",
+                "percentage": 25.0,
+                "weight_g": 1.13,
+                "drops": 38
+              },
+              {
+                "material_id": "MAT-WY-03",
+                "name": "雪松精油",
+                "supplier": "广州物源",
+                "role": "BASE_SUPPORT",
+                "percentage": 15.0,
+                "weight_g": 0.67,
+                "drops": 22
+              }
+            ]
+          },
+          "50ml": {
+            "volume_ml": 50,
+            "total_weight_g": 50.0,
+            "concentrate_weight_g": 7.5,
+            "carrier_weight_g": 42.5,
+            "total_drops": 250,
+            "ingredients": [
+              {
+                "material_id": "MAT-DY-05",
+                "name": "香格里拉",
+                "supplier": "抖音店",
+                "role": "CORE",
+                "percentage": 60.0,
+                "weight_g": 4.5,
+                "drops": 150
+              },
+              {
+                "material_id": "MAT-DY-08",
+                "name": "丽思卡尔顿",
+                "supplier": "抖音店",
+                "role": "BRIDGE",
+                "percentage": 25.0,
+                "weight_g": 1.88,
+                "drops": 63
+              },
+              {
+                "material_id": "MAT-WY-03",
+                "name": "雪松精油",
+                "supplier": "广州物源",
+                "role": "BASE_SUPPORT",
+                "percentage": 15.0,
+                "weight_g": 1.12,
+                "drops": 37
+              }
+            ]
+          }
+        },
+        "sop_steps": [
+          "1. 准备洁净干燥的无火香薰玻璃瓶与精密电子秤（精度 0.01g），电子秤归零。",
+          "2. 按对应规格（10ml/30ml/50ml）依次滴入/称取各支香精与单方精油（总占比 15%，按 0.03g/滴核对滴数）。",
+          "3. 轻晃瓶身 15 秒，让复合香精与单方精油在底部先充分融合。",
+          "4. 沿瓶壁缓缓加入 85% 比例的无火香薰挥发液（MMB/DPM），顺时针轻柔摇匀 30 秒至澄澈无分层。",
+          "5. 贴上对应编号标签并静置陈化 12–24 小时；交付时配 3–5 根纤维扩香棒即可使用。"
+        ]
+      }
+    },
+    {
+      "preset_id": "PRESET-17",
+      "name": "深夜好眠薰衣草",
+      "tier": "value_pick",
+      "rank": 17,
+      "badge": "人气新香",
+      "scent_family": "木质调",
+      "aura": "twilight",
+      "price_tiers": {
+        "10ml": 9.9,
+        "30ml": 19.9,
+        "50ml": 29.9
+      },
+      "starting_price_text": "¥9.9 起",
+      "sweetness_level": "LOW",
+      "notes_pyramid": {
+        "top": "舒缓草本薰衣草 · 晚风",
+        "heart": "柔润香草 · 轻木质",
+        "base": "沉稳雪松 · 安心眠意"
+      },
+      "story": "不是刺鼻的廉价花露水薰衣草，加了天然香草和雪松把草本味揉软，晚上放床头特别容易把紧绷神经松下来。",
+      "evidence_refs": [
+        "高平静度与柔和度由薰衣草与香草精油舒缓搭配",
+        "雪松木质托底营造安稳助眠的卧室氛围"
+      ],
+      "feeling_24d": {
+        "airiness": "MEDIUM",
+        "brightness": "MEDIUM",
+        "calmness": "HIGH",
+        "coolness": "MEDIUM",
+        "darkness": "MEDIUM",
+        "density": "MEDIUM",
+        "distance": "MEDIUM",
+        "dryness": "MEDIUM",
+        "earthiness": "MEDIUM",
+        "floral": "MEDIUM",
+        "freshness": "MEDIUM",
+        "greenness": "MEDIUM",
+        "intimacy": "HIGH",
+        "opacity": "MEDIUM",
+        "openness": "MEDIUM",
+        "richness": "MEDIUM",
+        "sharpness": "LOW",
+        "softness": "HIGH",
+        "sweetness": "LOW",
+        "tension": "LOW",
+        "transparency": "MEDIUM",
+        "warmth": "MEDIUM",
+        "wetness": "MEDIUM",
+        "woodiness": "MEDIUM"
+      },
+      "ingredients": [
+        {
+          "material_id": "MAT-DY-18",
+          "name": "薰衣草",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
+          "role": "CORE",
+          "percentage": 65.0
+        },
+        {
+          "material_id": "MAT-WY-02",
+          "name": "香草精油",
+          "supplier": "广州物源",
+          "material_type": "essential_oil",
+          "role": "BRIDGE",
+          "percentage": 20.0
+        },
+        {
+          "material_id": "MAT-WY-03",
+          "name": "雪松精油",
+          "supplier": "广州物源",
+          "material_type": "essential_oil",
+          "role": "BASE_SUPPORT",
+          "percentage": 15.0
+        }
+      ],
+      "sealed_formula": {
+        "total_percentage": 100.0,
+        "ingredients": [
+          {
+            "material_id": "MAT-DY-18",
+            "name": "薰衣草",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
+            "role": "CORE",
+            "percentage": 65.0
+          },
+          {
+            "material_id": "MAT-WY-02",
+            "name": "香草精油",
+            "supplier": "广州物源",
+            "material_type": "essential_oil",
+            "role": "BRIDGE",
+            "percentage": 20.0
+          },
+          {
+            "material_id": "MAT-WY-03",
+            "name": "雪松精油",
+            "supplier": "广州物源",
+            "material_type": "essential_oil",
+            "role": "BASE_SUPPORT",
+            "percentage": 15.0
+          }
+        ],
+        "diffuser_system": {
+          "carrier_id": "CARRIER-MMB",
+          "carrier_name": "无火香薰挥发液（MMB/DPM）",
+          "concentrate_ratio_pct": 15,
+          "carrier_ratio_pct": 85,
+          "grams_per_drop": 0.03
+        },
+        "batch_guides": {
+          "10ml": {
+            "volume_ml": 10,
+            "total_weight_g": 10.0,
+            "concentrate_weight_g": 1.5,
+            "carrier_weight_g": 8.5,
+            "total_drops": 50,
+            "ingredients": [
+              {
+                "material_id": "MAT-DY-18",
+                "name": "薰衣草",
+                "supplier": "抖音店",
+                "role": "CORE",
+                "percentage": 65.0,
+                "weight_g": 0.98,
+                "drops": 33
+              },
+              {
+                "material_id": "MAT-WY-02",
+                "name": "香草精油",
+                "supplier": "广州物源",
+                "role": "BRIDGE",
+                "percentage": 20.0,
+                "weight_g": 0.3,
+                "drops": 10
+              },
+              {
+                "material_id": "MAT-WY-03",
+                "name": "雪松精油",
+                "supplier": "广州物源",
+                "role": "BASE_SUPPORT",
+                "percentage": 15.0,
+                "weight_g": 0.22,
+                "drops": 7
+              }
+            ]
+          },
+          "30ml": {
+            "volume_ml": 30,
+            "total_weight_g": 30.0,
+            "concentrate_weight_g": 4.5,
+            "carrier_weight_g": 25.5,
+            "total_drops": 150,
+            "ingredients": [
+              {
+                "material_id": "MAT-DY-18",
+                "name": "薰衣草",
+                "supplier": "抖音店",
+                "role": "CORE",
+                "percentage": 65.0,
+                "weight_g": 2.93,
+                "drops": 98
+              },
+              {
+                "material_id": "MAT-WY-02",
+                "name": "香草精油",
+                "supplier": "广州物源",
+                "role": "BRIDGE",
+                "percentage": 20.0,
+                "weight_g": 0.9,
+                "drops": 30
+              },
+              {
+                "material_id": "MAT-WY-03",
+                "name": "雪松精油",
+                "supplier": "广州物源",
+                "role": "BASE_SUPPORT",
+                "percentage": 15.0,
+                "weight_g": 0.67,
+                "drops": 22
+              }
+            ]
+          },
+          "50ml": {
+            "volume_ml": 50,
+            "total_weight_g": 50.0,
+            "concentrate_weight_g": 7.5,
+            "carrier_weight_g": 42.5,
+            "total_drops": 250,
+            "ingredients": [
+              {
+                "material_id": "MAT-DY-18",
+                "name": "薰衣草",
+                "supplier": "抖音店",
+                "role": "CORE",
+                "percentage": 65.0,
+                "weight_g": 4.88,
+                "drops": 163
+              },
+              {
+                "material_id": "MAT-WY-02",
+                "name": "香草精油",
+                "supplier": "广州物源",
+                "role": "BRIDGE",
+                "percentage": 20.0,
+                "weight_g": 1.5,
+                "drops": 50
+              },
+              {
+                "material_id": "MAT-WY-03",
+                "name": "雪松精油",
+                "supplier": "广州物源",
+                "role": "BASE_SUPPORT",
+                "percentage": 15.0,
+                "weight_g": 1.12,
+                "drops": 37
+              }
+            ]
+          }
+        },
+        "sop_steps": [
+          "1. 准备洁净干燥的无火香薰玻璃瓶与精密电子秤（精度 0.01g），电子秤归零。",
+          "2. 按对应规格（10ml/30ml/50ml）依次滴入/称取各支香精与单方精油（总占比 15%，按 0.03g/滴核对滴数）。",
+          "3. 轻晃瓶身 15 秒，让复合香精与单方精油在底部先充分融合。",
+          "4. 沿瓶壁缓缓加入 85% 比例的无火香薰挥发液（MMB/DPM），顺时针轻柔摇匀 30 秒至澄澈无分层。",
+          "5. 贴上对应编号标签并静置陈化 12–24 小时；交付时配 3–5 根纤维扩香棒即可使用。"
+        ]
+      }
+    },
+    {
+      "preset_id": "PRESET-18",
+      "name": "轻甜小苍兰邂逅",
+      "tier": "luxury_reserve",
+      "rank": 18,
+      "badge": "高奢典藏",
+      "scent_family": "花果调",
+      "aura": "pink",
+      "price_tiers": {
+        "30ml": 59,
+        "50ml礼盒": 99
+      },
+      "starting_price_text": "¥59 起",
+      "sweetness_level": "MEDIUM",
+      "notes_pyramid": {
+        "top": "清脆英国梨 · 初绽小苍兰",
+        "heart": "温柔白花 · 柔粉花束",
+        "base": "优雅邂逅尾韵 · 洁净广藿木香"
+      },
+      "story": "多汁清脆的梨子混着刚摘的小苍兰，后段带一点邂逅的温柔高级脂粉木香，女生宿舍和梳妆台闭眼入不踩雷。",
+      "evidence_refs": [
+        "明亮花果与轻甜层次由英梨小苍兰与小苍兰叠加",
+        "邂逅尾韵提升整体留香质感与温柔氛围"
+      ],
+      "feeling_24d": {
+        "airiness": "HIGH",
+        "brightness": "HIGH",
+        "calmness": "MEDIUM",
+        "coolness": "MEDIUM",
+        "darkness": "LOW",
+        "density": "MEDIUM",
+        "distance": "MEDIUM",
+        "dryness": "MEDIUM",
+        "earthiness": "MEDIUM",
+        "floral": "HIGH",
+        "freshness": "MEDIUM",
+        "greenness": "MEDIUM",
+        "intimacy": "HIGH",
+        "opacity": "MEDIUM",
+        "openness": "MEDIUM",
+        "richness": "MEDIUM",
+        "sharpness": "LOW",
+        "softness": "HIGH",
+        "sweetness": "MEDIUM",
+        "tension": "MEDIUM",
+        "transparency": "MEDIUM",
+        "warmth": "MEDIUM",
+        "wetness": "MEDIUM",
+        "woodiness": "MEDIUM"
+      },
+      "ingredients": [
+        {
+          "material_id": "MAT-DY-02",
+          "name": "英梨小苍兰",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
+          "role": "CORE",
+          "percentage": 50.0
+        },
+        {
+          "material_id": "MAT-NVT-01",
+          "name": "小苍兰",
+          "supplier": "诺维塔",
+          "material_type": "compound_oil",
+          "role": "BRIDGE",
+          "percentage": 25.0
+        },
+        {
+          "material_id": "MAT-DY-11",
+          "name": "邂逅",
+          "supplier": "抖音店",
+          "material_type": "compound_oil",
+          "role": "BASE_SUPPORT",
+          "percentage": 25.0
+        }
+      ],
+      "sealed_formula": {
+        "total_percentage": 100.0,
+        "ingredients": [
+          {
+            "material_id": "MAT-DY-02",
+            "name": "英梨小苍兰",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
+            "role": "CORE",
+            "percentage": 50.0
+          },
+          {
+            "material_id": "MAT-NVT-01",
+            "name": "小苍兰",
+            "supplier": "诺维塔",
+            "material_type": "compound_oil",
+            "role": "BRIDGE",
+            "percentage": 25.0
+          },
+          {
+            "material_id": "MAT-DY-11",
+            "name": "邂逅",
+            "supplier": "抖音店",
+            "material_type": "compound_oil",
+            "role": "BASE_SUPPORT",
+            "percentage": 25.0
+          }
+        ],
+        "diffuser_system": {
+          "carrier_id": "CARRIER-MMB",
+          "carrier_name": "无火香薰挥发液（MMB/DPM）",
+          "concentrate_ratio_pct": 15,
+          "carrier_ratio_pct": 85,
+          "grams_per_drop": 0.03
+        },
+        "batch_guides": {
+          "10ml": {
+            "volume_ml": 10,
+            "total_weight_g": 10.0,
+            "concentrate_weight_g": 1.5,
+            "carrier_weight_g": 8.5,
+            "total_drops": 50,
+            "ingredients": [
+              {
+                "material_id": "MAT-DY-02",
+                "name": "英梨小苍兰",
+                "supplier": "抖音店",
+                "role": "CORE",
+                "percentage": 50.0,
+                "weight_g": 0.75,
+                "drops": 25
+              },
+              {
+                "material_id": "MAT-NVT-01",
+                "name": "小苍兰",
+                "supplier": "诺维塔",
+                "role": "BRIDGE",
+                "percentage": 25.0,
+                "weight_g": 0.38,
+                "drops": 13
+              },
+              {
+                "material_id": "MAT-DY-11",
+                "name": "邂逅",
+                "supplier": "抖音店",
+                "role": "BASE_SUPPORT",
+                "percentage": 25.0,
+                "weight_g": 0.37,
+                "drops": 12
+              }
+            ]
+          },
+          "30ml": {
+            "volume_ml": 30,
+            "total_weight_g": 30.0,
+            "concentrate_weight_g": 4.5,
+            "carrier_weight_g": 25.5,
+            "total_drops": 150,
+            "ingredients": [
+              {
+                "material_id": "MAT-DY-02",
+                "name": "英梨小苍兰",
+                "supplier": "抖音店",
+                "role": "CORE",
+                "percentage": 50.0,
+                "weight_g": 2.25,
+                "drops": 75
+              },
+              {
+                "material_id": "MAT-NVT-01",
+                "name": "小苍兰",
+                "supplier": "诺维塔",
+                "role": "BRIDGE",
+                "percentage": 25.0,
+                "weight_g": 1.13,
+                "drops": 38
+              },
+              {
+                "material_id": "MAT-DY-11",
+                "name": "邂逅",
+                "supplier": "抖音店",
+                "role": "BASE_SUPPORT",
+                "percentage": 25.0,
+                "weight_g": 1.12,
+                "drops": 37
+              }
+            ]
+          },
+          "50ml": {
+            "volume_ml": 50,
+            "total_weight_g": 50.0,
+            "concentrate_weight_g": 7.5,
+            "carrier_weight_g": 42.5,
+            "total_drops": 250,
+            "ingredients": [
+              {
+                "material_id": "MAT-DY-02",
+                "name": "英梨小苍兰",
+                "supplier": "抖音店",
+                "role": "CORE",
+                "percentage": 50.0,
+                "weight_g": 3.75,
+                "drops": 125
+              },
+              {
+                "material_id": "MAT-NVT-01",
+                "name": "小苍兰",
+                "supplier": "诺维塔",
+                "role": "BRIDGE",
+                "percentage": 25.0,
+                "weight_g": 1.88,
+                "drops": 63
+              },
+              {
+                "material_id": "MAT-DY-11",
+                "name": "邂逅",
+                "supplier": "抖音店",
+                "role": "BASE_SUPPORT",
+                "percentage": 25.0,
+                "weight_g": 1.87,
+                "drops": 62
+              }
+            ]
+          }
+        },
+        "sop_steps": [
+          "1. 准备洁净干燥的无火香薰玻璃瓶与精密电子秤（精度 0.01g），电子秤归零。",
+          "2. 按对应规格（10ml/30ml/50ml）依次滴入/称取各支香精与单方精油（总占比 15%，按 0.03g/滴核对滴数）。",
+          "3. 轻晃瓶身 15 秒，让复合香精与单方精油在底部先充分融合。",
+          "4. 沿瓶壁缓缓加入 85% 比例的无火香薰挥发液（MMB/DPM），顺时针轻柔摇匀 30 秒至澄澈无分层。",
+          "5. 贴上对应编号标签并静置陈化 12–24 小时；交付时配 3–5 根纤维扩香棒即可使用。"
         ]
       }
     }

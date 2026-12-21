@@ -1,10 +1,105 @@
-import { ALLOWED_EMAIL_DOMAINS, adjustBalance, clearSession, findById, findByUsername, getDailyRegisterQuota, issueSession, readSession, registerUser, updateUser, userCount, validateBirthday, validateEmail, verifyPassword, } from "./users.js";
-import { findByEmail } from "./users.js";
+/**
+ * 账号路由。
+ *
+ * 注册只要用户名 + 密码；邮箱在「我的」里可选绑定，只允许 QQ / 163 / Gmail。
+ * 会话用 httpOnly cookie，前端拿不到令牌本体。
+ */
+import crypto from "crypto";
+import { ALLOWED_EMAIL_DOMAINS, MAX_ACCOUNTS_PER_PHONE, adjustBalance, clearSession, countByPhone, findByEmail, findById, findByUsername, findUsersByPhone, getDailyRegisterQuota, issueSession, readSession, registerUser, updateUser, userCount, validateBirthday, validateEmail, validatePhone, verifyPassword, } from "./users.js";
 import { mailConfigured, maskEmail, registrationBody, sendMail, verificationBody, } from "./mail.js";
 import { issueCode, verifyCode } from "./verify-code.js";
 import { emailCodeLimit, loginLimit } from './creation/admission.js';
 /** 验证码有效期，与 verify-code.ts 保持一致。 */
 const CODE_TTL_MINUTES = 10;
+// ---------------------------------------------------------------------------
+// 4 位图形验证码（SVG，无外部依赖，短 TTL 一次性消费）
+// ---------------------------------------------------------------------------
+const CAPTCHA_CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+const CAPTCHA_TTL_MS = 5 * 60 * 1000;
+const captchaStore = new Map();
+function pruneCaptchas() {
+    const nowMs = Date.now();
+    for (const [key, entry] of captchaStore.entries()) {
+        if (entry.expiresAt <= nowMs)
+            captchaStore.delete(key);
+    }
+    if (captchaStore.size > 2000) {
+        const excess = captchaStore.size - 1500;
+        let i = 0;
+        for (const key of captchaStore.keys()) {
+            captchaStore.delete(key);
+            i += 1;
+            if (i >= excess)
+                break;
+        }
+    }
+}
+function randInt(min, max) {
+    return min + crypto.randomInt(max - min + 1);
+}
+function issueSvgCaptcha() {
+    pruneCaptchas();
+    let answer = "";
+    for (let i = 0; i < 4; i += 1) {
+        answer += CAPTCHA_CHARS[crypto.randomInt(CAPTCHA_CHARS.length)];
+    }
+    const captchaId = crypto.randomUUID();
+    captchaStore.set(captchaId, { answer, expiresAt: Date.now() + CAPTCHA_TTL_MS });
+    const palette = ["#1F4432", "#2C5E46", "#8B6914", "#3D4F45", "#5C4728"];
+    const lines = [];
+    for (let i = 0; i < 4; i += 1) {
+        const x1 = randInt(4, 26);
+        const y1 = randInt(6, 38);
+        const cx = randInt(42, 86);
+        const cy = randInt(4, 40);
+        const x2 = randInt(100, 124);
+        const y2 = randInt(6, 38);
+        const color = palette[randInt(0, palette.length - 1)];
+        lines.push(`<path d="M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}" stroke="${color}" stroke-width="1.2" stroke-opacity="0.28" fill="none"/>`);
+    }
+    const dots = [];
+    for (let i = 0; i < 16; i += 1) {
+        const x = randInt(6, 122);
+        const y = randInt(5, 39);
+        const r = (randInt(8, 16) / 10).toFixed(1);
+        const color = palette[randInt(0, palette.length - 1)];
+        dots.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" fill-opacity="0.24"/>`);
+    }
+    const letters = answer.split("").map((ch, idx) => {
+        const x = 19 + idx * 27 + randInt(-3, 3);
+        const y = 30 + randInt(-3, 3);
+        const rot = randInt(-16, 16);
+        const size = randInt(22, 26);
+        const color = palette[randInt(0, palette.length - 1)];
+        return `<text x="${x}" y="${y}" font-family="Georgia, 'Times New Roman', monospace" font-size="${size}" font-weight="700" fill="${color}" transform="rotate(${rot} ${x} ${y})">${ch}</text>`;
+    });
+    const svg = [
+        `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="44" viewBox="0 0 128 44" role="img" aria-label="图形验证码">`,
+        `<rect width="128" height="44" rx="8" fill="#F6F2EA"/>`,
+        ...lines,
+        ...dots,
+        ...letters,
+        `</svg>`,
+    ].join("");
+    return { captchaId, svg, expiresInSeconds: Math.round(CAPTCHA_TTL_MS / 1000) };
+}
+function verifySvgCaptcha(captchaIdRaw, codeRaw) {
+    const captchaId = typeof captchaIdRaw === "string" ? captchaIdRaw.trim() : "";
+    const code = typeof codeRaw === "string" ? codeRaw.trim().toUpperCase() : "";
+    if (!captchaId || !code) {
+        return { ok: false, error: "请先输入 4 位图形验证码" };
+    }
+    const entry = captchaStore.get(captchaId);
+    // 一次性消费，防止重放爆破
+    captchaStore.delete(captchaId);
+    if (!entry || entry.expiresAt <= Date.now()) {
+        return { ok: false, error: "图形验证码已过期，请点击图片刷新" };
+    }
+    if (entry.answer !== code) {
+        return { ok: false, error: "图形验证码不正确，请重新输入" };
+    }
+    return { ok: true };
+}
 function nowIso() {
     return new Date().toISOString();
 }
@@ -18,6 +113,7 @@ export function publicUser(user) {
         id: user.id,
         uid: user.uid,
         username: user.username,
+        phone: user.phone ?? null,
         email: user.email ?? null,
         /** 邮箱是否已通过验证码验证。前端据此显示「已验证」标记。 */
         emailVerified: Boolean(user.emailVerifiedAt),
@@ -63,25 +159,31 @@ export function registerAuthRoutes(app) {
     app.get("/api/auth/config", (_req, res) => {
         const quota = getDailyRegisterQuota();
         res.json({
+            registerMode: "phone_captcha",
+            phoneRequired: true,
+            maxAccountsPerPhone: MAX_ACCOUNTS_PER_PHONE,
             emailDomains: ALLOWED_EMAIL_DOMAINS,
-            /** 现在用邮箱注册，用户名只是可选的展示名。 */
-            usernameRule: "可不填，不填就从邮箱取；3–20 位，字母开头",
+            usernameRule: "可不填，不填自动生成；2–20 位，支持中文、字母、数字",
             nicknameOptional: true,
             passwordRule: "6–64 位",
-            emailRequired: true,
+            emailRequired: false,
             mailAvailable: mailConfigured(),
             userCount: userCount(),
             ...quota,
         });
     });
+    /** 签发 4 位图形验证码（SVG），用于手机号注册防刷。 */
+    app.get("/api/auth/captcha", (_req, res) => {
+        const captcha = issueSvgCaptcha();
+        res.setHeader("Cache-Control", "no-store");
+        return res.json(captcha);
+    });
     /**
-     * 注册：邮箱 + 验证码 + 密码。
-     *
-     * 验证码在注册这一步就必须对 —— 客户要求「注册时必须验证」。
-     * 好处：
-     *   1. 邮箱真实可用（以后找回密码、发货通知都靠它）
-     *   2. 防止有人拿别人的邮箱注册
-     *   3. 注册完即 emailVerified，不用再走一遍绑定
+     * 注册（V1.1）：11 位中国大陆手机号 + 4 位图形验证码 + 密码 + 可选中文昵称。
+     * 规则：
+     *   1. 全站每日限量 5 个体验名额（东八区自然日）；
+     *   2. 同一手机号最多注册 2 个体验账号；
+     *   3. 图形验证码短 TTL 一次性消费，防机器刷号，同时彻底省去邮箱收码阻力。
      */
     app.post("/api/auth/register", (req, res) => {
         const quota = getDailyRegisterQuota();
@@ -92,25 +194,23 @@ export function registerAuthRoutes(app) {
                 ...quota,
             });
         }
-        const mail = validateEmail(req.body?.email);
-        if (!mail.ok)
-            return res.status(400).json({ error: mail.error });
-        if (!mailConfigured()) {
-            return res.status(503).json({ error: "邮件服务暂时不可用，请联系客服" });
+        const phoneCheck = validatePhone(req.body?.phone);
+        if (!phoneCheck.ok) {
+            return res.status(400).json({ error: phoneCheck.error });
         }
-        const email = mail.value;
-        // 已被注册的邮箱直接拦掉，不必浪费一次验证码校验
-        if (findByEmail(email)) {
-            return res.status(409).json({ error: "这个邮箱已经注册过了，直接登录吧" });
+        const phone = phoneCheck.value;
+        if (countByPhone(phone) >= MAX_ACCOUNTS_PER_PHONE) {
+            return res.status(429).json({
+                code: "PHONE_ACCOUNT_LIMIT_REACHED",
+                error: `该手机号已达到体验账号上限（最多 ${MAX_ACCOUNTS_PER_PHONE} 个），可直接用已有账号登录`,
+            });
         }
-        // 注册码与绑定码共用一套校验实现，但用独立的命名空间，
-        // 避免「绑定邮箱时发的码」被拿去注册
-        const check = verifyCode(`register:${email}`, "register:owner", String(req.body?.code ?? ""));
-        if (!check.ok)
-            return res.status(400).json({ error: check.error });
+        const captchaCheck = verifySvgCaptcha(req.body?.captchaId, req.body?.captchaCode);
+        if (!captchaCheck.ok) {
+            return res.status(400).json({ code: "CAPTCHA_INVALID", error: captchaCheck.error });
+        }
         const result = registerUser({
-            email,
-            code: req.body?.code,
+            phone,
             password: req.body?.password,
             passwordConfirmation: req.body?.passwordConfirmation,
             username: req.body?.username,
@@ -160,20 +260,28 @@ export function registerAuthRoutes(app) {
         return res.json({ ok: true, email, expiresInMinutes: CODE_TTL_MINUTES });
     });
     /**
-     * 登录：邮箱 + 密码。
-     *
-     * 兼容用用户名登录 —— 老账号是用户名注册的，直接改会让他们登不进来。
+     * 登录：手机号 + 密码，同时 100% 兼容老的邮箱 / 用户名账号。
      */
     app.post("/api/auth/login", loginLimit, (req, res) => {
-        const id = String(req.body?.email ?? req.body?.username ?? "").trim();
-        // 先按邮箱找，再退回用户名
-        const user = findByEmail(id) ?? findByUsername(id);
-        // 统一错误文案，避免暴露「这个邮箱注册没注册」
-        if (!user || !verifyPassword(String(req.body?.password ?? ""), user)) {
-            return res.status(401).json({ error: "邮箱或密码不正确" });
+        const id = String(req.body?.account ?? req.body?.phone ?? req.body?.email ?? req.body?.username ?? "").trim();
+        const password = String(req.body?.password ?? "");
+        let matched;
+        const phoneUsers = findUsersByPhone(id);
+        if (phoneUsers.length > 0) {
+            matched = phoneUsers.find((u) => verifyPassword(password, u));
         }
-        issueSession(res, user.id, isSecure(req));
-        return res.json({ user: publicUser(user) });
+        if (!matched) {
+            const fallback = findByEmail(id) ?? findByUsername(id);
+            if (fallback && verifyPassword(password, fallback)) {
+                matched = fallback;
+            }
+        }
+        // 统一错误文案，避免暴露账号是否存在
+        if (!matched) {
+            return res.status(401).json({ error: "手机号/账号或密码不正确" });
+        }
+        issueSession(res, matched.id, isSecure(req));
+        return res.json({ user: publicUser(matched) });
     });
     /** 登出。 */
     app.post("/api/auth/logout", (req, res) => {

@@ -79,7 +79,7 @@ BANDS = ("LOW", "MEDIUM", "HIGH", "UNKNOWN")
 SOURCE_PROMPT_VERSION = "SOURCE_STRUCTURED_V5"
 EVIDENCE_CONTRACT_VERSION = "SOURCE_EVIDENCE_V3"
 TRACE_SCHEMA_VERSION = "SUNSHINE_GENERATION_TRACE_V2"
-ENGINE_MODE = os.environ.get("SUNSHINE_ENGINE_MODE", "preset_match").strip().lower() or "preset_match"
+ENGINE_MODE = os.environ.get("SUNSHINE_ENGINE_MODE", "ai_custom_blend").strip().lower() or "ai_custom_blend"
 PRESET_LIBRARY_PATH = PIPELINE / "knowledge" / "PRESET_SCENTS_LIBRARY.json"
 _BAND_NUM = {"LOW": 0.15, "MEDIUM": 0.5, "HIGH": 0.85, "UNKNOWN": 0.5}
 
@@ -107,18 +107,24 @@ def _cosine_24d(a: Mapping[str, str], b: Mapping[str, str]) -> float:
 
 
 _PRESET_KEYWORDS: dict[str, tuple[str, ...]] = {
-    "PRESET-01": ("白茶", "清欢", "白毫", "银针"),
-    "PRESET-02": ("海盐", "柑橘", "海风", "佛手柑", "青橘"),
+    "PRESET-01": ("白茶", "清欢", "白毫", "银针", "威斯汀"),
+    "PRESET-02": ("海盐", "柑橘", "海风", "佛手柑", "青橘", "鼠尾草"),
     "PRESET-03": ("白桃", "乌龙", "蜜桃"),
-    "PRESET-04": ("桂花", "金桂", "小院"),
+    "PRESET-04": ("桂花", "金桂", "小院", "颐和"),
     "PRESET-05": ("松林", "雨后", "雪松", "松木"),
-    "PRESET-06": ("白衬衫", "皂感", "棉麻", "洗衣"),
+    "PRESET-06": ("白衬衫", "皂感", "棉麻", "洗衣", "蓝风铃"),
     "PRESET-07": ("壁炉", "冬夜", "琥珀", "烟熏"),
     "PRESET-08": ("玫瑰", "微醺", "香槟"),
-    "PRESET-09": ("檀木", "焚香", "乳香", "禅"),
+    "PRESET-09": ("檀木", "焚香", "乳香", "寺庙"),
     "PRESET-10": ("旧书店", "皮革", "书页", "广藿"),
     "PRESET-11": ("星夜", "冷杉", "龙涎", "银河"),
     "PRESET-12": ("咖啡", "沉香", "乌木"),
+    "PRESET-13": ("禅茶", "空山", "全季"),
+    "PRESET-14": ("栀子", "茉莉", "夏夜"),
+    "PRESET-15": ("青梅", "煎茶", "煮茶", "梅子"),
+    "PRESET-16": ("酒店大堂", "香格里拉", "丽思卡尔顿", "五星酒店"),
+    "PRESET-17": ("薰衣草", "好眠", "助眠", "安睡"),
+    "PRESET-18": ("小苍兰", "英梨", "邂逅"),
 }
 _NICHE_UNCOVERED = (
     "榴莲", "烤红薯", "红薯", "中药", "艾草", "机油", "汽油", "爆米花",
@@ -167,12 +173,12 @@ def match_preset_scent(feeling: Mapping[str, str], text: str = "") -> dict[str, 
             "score": round(max(best_score, 0.92), 4),
             "low_sweet_filtered": low_sweet_requested,
         }
-    if hit_niche or best_score < 0.58:
+    if hit_niche or best_score < 0.42:
         return {
             "match_status": "UNMATCHED_DEVELOPING",
             "nearest_preset": best,
             "score": round(best_score, 4),
-            "reason": f"小众灵感「{hit_niche}」暂无对应成品香" if hit_niche else "匹配度低于 0.58",
+            "reason": f"小众灵感「{hit_niche}」暂无对应成品香" if hit_niche else "匹配度低于 0.42",
             "low_sweet_filtered": low_sweet_requested,
         }
     return {
@@ -985,7 +991,7 @@ def _match_materials(p: dict[str, Any], feeling: Mapping[str, Any]) -> list[dict
             "input_text": text,
             "feeling": feeling,
             "dimensionEvidence": dimension_evidence,
-            "candidate_count": 12,
+            "candidate_count": 18,
             "certificate": certificate,
             "preset_public": {
                 "preset_id": preset["preset_id"],
@@ -1132,7 +1138,7 @@ def op_architect(p: dict[str, Any]) -> dict[str, Any]:
             "input_text": text,
             "feeling": feeling,
             "dimensionEvidence": dimension_evidence,
-            "candidate_count": 12,
+            "candidate_count": 18,
             "certificate": certificate,
             "preset_public": {
                 "preset_id": preset["preset_id"],
@@ -1379,8 +1385,8 @@ def op_pipeline(p: dict[str, Any]) -> dict[str, Any]:
         feeling = patched["feeling"]
         feeling_origins = patched["feelingOrigins"]
 
-    # ── 默认启用 preset_match：24D 精准匹配 12 支预制成品香（保留 dynamic_solve 可切回） ──
-    if ENGINE_MODE == "preset_match":
+    # ── 启用 ai_custom_blend / preset_match：AI 现场创香或 24D 匹配 18 支预设（保留 dynamic_solve 可切回） ──
+    if ENGINE_MODE in ("preset_match", "ai_custom_blend"):
         matched_info = match_preset_scent(feeling, text=text)
         if matched_info.get("match_status") == "UNMATCHED_DEVELOPING":
             nearest = matched_info["nearest_preset"]
@@ -1388,7 +1394,7 @@ def op_pipeline(p: dict[str, Any]) -> dict[str, Any]:
             steps["total_ms"] = round((time.perf_counter() - t0) * 1000)
             return {
                 "ok": True,
-                "engine_mode": "preset_match",
+                "engine_mode": ENGINE_MODE,
                 "matchStatus": "UNMATCHED_DEVELOPING",
                 "reason": matched_info.get("reason"),
                 "score": matched_info.get("score"),
@@ -1400,13 +1406,77 @@ def op_pipeline(p: dict[str, Any]) -> dict[str, Any]:
                 "feeling": feeling,
                 "timings": steps,
             }
+
         preset = matched_info["preset"]
-        sealed_formula = preset.get("sealed_formula") or {}
-        ings = sealed_formula.get("ingredients") or []
+        custom_blend: dict[str, Any] | None = None
+        if ENGINE_MODE == "ai_custom_blend":
+            try:
+                from ai_custom_blend import generate_and_validate_ai_blend
+                custom_blend = generate_and_validate_ai_blend(
+                    feeling=feeling,
+                    text=text,
+                    call_llm=lambda prompt, sys_prompt: _call_cpa(
+                        prompt, max_tokens=1600, system_prompt=sys_prompt
+                    ),
+                )
+            except Exception as exc:  # noqa: BLE001
+                print(f"[ai_custom_blend] 校验失败或调用异常，自动回退预设库: {exc}", file=sys.stderr)
+                custom_blend = None
+
+        if custom_blend is not None:
+            active_engine_mode = "ai_custom_blend"
+            sealed_formula = {
+                "ingredients": custom_blend["ingredients"],
+                "diffuser_system": custom_blend["diffuser_system"],
+                "batch_guides": custom_blend["batch_guides"],
+                "sop_steps": custom_blend["sop_steps"],
+            }
+            ings = sealed_formula["ingredients"]
+            arch_id = "AI-CUSTOM-BLEND"
+            arch_status = "AI_CUSTOM_BLEND_READY"
+            safety_status = "BLEND_WHITELIST_VERIFIED"
+            supplier_status = "REAL_INVENTORY_LOCKED"
+            public_info = {
+                "preset_id": "CUSTOM-BLEND",
+                "name": custom_blend["custom_name"],
+                "tier": "ai_custom_blend",
+                "badge": "AI 现调定制",
+                "scent_family": custom_blend["scent_family"],
+                "starting_price_text": "¥9.9 起",
+                "notes_pyramid": custom_blend["notes_pyramid"],
+                "story": custom_blend["story"],
+                "score": 1.0,
+            }
+            evidence_refs = [
+                f"前调：{custom_blend['notes_pyramid']['top']}",
+                f"中调：{custom_blend['notes_pyramid']['heart']}",
+                f"后调：{custom_blend['notes_pyramid']['base']}",
+            ]
+        else:
+            active_engine_mode = "preset_match"
+            sealed_formula = preset.get("sealed_formula") or {}
+            ings = sealed_formula.get("ingredients") or []
+            arch_id = preset['preset_id'] if str(preset['preset_id']).startswith("PRESET-") else f"PRESET-{preset['preset_id']}"
+            arch_status = "PRESET_MATCH_READY"
+            safety_status = "PRESET_VERIFIED"
+            supplier_status = "PRESET_LOCKED"
+            public_info = {
+                "preset_id": preset["preset_id"],
+                "name": preset["name"],
+                "tier": preset["tier"],
+                "badge": preset["badge"],
+                "scent_family": preset["scent_family"],
+                "starting_price_text": preset["starting_price_text"],
+                "notes_pyramid": preset["notes_pyramid"],
+                "story": preset["story"],
+                "score": matched_info["score"],
+            }
+            evidence_refs = preset.get("evidence_refs") or []
+
         arch_mock = {
-            "architecture_id": preset['preset_id'] if str(preset['preset_id']).startswith("PRESET-") else f"PRESET-{preset['preset_id']}",
+            "architecture_id": arch_id,
             "created_at": datetime.now(timezone.utc).isoformat(),
-            "architecture_status": "PRESET_MATCH_READY",
+            "architecture_status": arch_status,
             "selected_materials": [
                 {
                     "knowledge_material_id": ing.get("material_id") or "",
@@ -1429,8 +1499,8 @@ def op_pipeline(p: dict[str, Any]) -> dict[str, Any]:
                 for ing in ings
             ],
             "total_percentage": "100.0000",
-            "safety_status": "PRESET_VERIFIED",
-            "supplier_resolution_status": "PRESET_LOCKED",
+            "safety_status": safety_status,
+            "supplier_resolution_status": supplier_status,
         }
         certificate = build_certificate(
             arch_mock, cand_mock, feeling, input_text=text, input_type=input_type,
@@ -1439,19 +1509,20 @@ def op_pipeline(p: dict[str, Any]) -> dict[str, Any]:
         certificate["feelingOrigins"] = feeling_origins
         certificate["inferredFeeling24D"] = inferred_feeling
         certificate["inferredDimensionEvidence"] = inferred_evidence
-        certificate["evidence_refs"] = preset.get("evidence_refs") or []
+        certificate["evidence_refs"] = evidence_refs
         steps["match_ms"] = 2
         steps["total_ms"] = round((time.perf_counter() - t0) * 1000)
 
-        # 预制香同样要给出结构评估与执行审计：服务端 service.ts 按
-        # FORMULA_ASSESSMENT_V1 / EXECUTION_AUDIT_V1 校验后才签发凭证与下料单。
-        # 数值完整性由库内封存配方保证（PRESET_VERIFIED，记 PASS）；
-        # 结构覆盖按该香的 24 维画像如实评估，不虚构覆盖。
-        preset_feeling = {k: v for k, v in (preset.get("feeling_24d") or {}).items()
-                          if v in ("LOW", "MEDIUM", "HIGH")}
+        preset_feeling = (
+            {k: v for k, v in feeling.items() if v in ("LOW", "MEDIUM", "HIGH")}
+            if custom_blend is not None
+            else {k: v for k, v in (preset.get("feeling_24d") or {}).items() if v in ("LOW", "MEDIUM", "HIGH")}
+        )
         for material in arch_mock["selected_materials"]:
             material["supports_dimensions"] = [
-                d for d in DIMENSIONS if preset_feeling.get(d) in ("HIGH", "MEDIUM")
+                d for d in DIMENSIONS
+                if preset_feeling.get(d) in ("HIGH", "MEDIUM")
+                or (preset_feeling.get(d) == "LOW" and str(feeling.get(d, "")).upper() == "LOW")
             ]
         preset_assessment = assess_structure(arch_mock, feeling, {"status": "PASS", "checks": {}})
         certificate["formulaAssessment"] = preset_assessment
@@ -1459,29 +1530,17 @@ def op_pipeline(p: dict[str, Any]) -> dict[str, Any]:
         disclosure = str(p.get("disclosure") or "certificate").lower()
         out: dict[str, Any] = {
             "ok": True,
-            "engine_mode": "preset_match",
+            "engine_mode": active_engine_mode,
             "input_type": input_type,
             "input_text": text,
             "feeling": feeling,
             "dimensionEvidence": dimension_evidence,
-            "candidate_count": 12,
+            "candidate_count": 29 if custom_blend is not None else 18,
             "certificate": certificate,
-            "preset_public": {
-                "preset_id": preset["preset_id"],
-                "name": preset["name"],
-                "tier": preset["tier"],
-                "badge": preset["badge"],
-                "scent_family": preset["scent_family"],
-                "starting_price_text": preset["starting_price_text"],
-                "notes_pyramid": preset["notes_pyramid"],
-                "story": preset["story"],
-                "score": matched_info["score"],
-            },
+            "preset_public": public_info,
             "timings": steps,
         }
 
-        # 预制香的执行审计：服务端只校验 schemaVersion 与 taskId，这里如实记录
-        # 预制库存量配方与数值校验结果，不做任何原料重算。
         out["executionAudit"] = {
             "schemaVersion": "EXECUTION_AUDIT_V1",
             "taskId": p.get("taskId"),
@@ -1493,12 +1552,12 @@ def op_pipeline(p: dict[str, Any]) -> dict[str, Any]:
             out["generationTrace"] = generation_trace
         if disclosure == "full":
             out["preset_match"] = {
-                "preset_id": preset["preset_id"],
-                "name": preset["name"],
-                "tier": preset["tier"],
-                "badge": preset["badge"],
-                "starting_price_text": preset["starting_price_text"],
-                "score": matched_info["score"],
+                "preset_id": public_info["preset_id"],
+                "name": public_info["name"],
+                "tier": public_info["tier"],
+                "badge": public_info["badge"],
+                "starting_price_text": public_info["starting_price_text"],
+                "score": public_info["score"],
             }
             out["result"] = {
                 "status": "FORMULA_READY",

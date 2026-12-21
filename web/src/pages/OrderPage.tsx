@@ -224,37 +224,50 @@ export function OrderPage() {
    * 这是接入手机网站支付最常见的错误。
    * 正确做法是把它渲染出来再 submit。
    */
+  const isWeChat = typeof navigator !== 'undefined' && /MicroMessenger/i.test(navigator.userAgent);
+
+  const cancelWaitingAndRetry = () => {
+    try { sessionStorage.removeItem(WAIT_KEY); } catch { /* 忽略 */ }
+    setWaitingForPay(false);
+    setPayWait('idle');
+    setPaying(false);
+    setError('');
+  };
+
+  /**
+   * 点「支付宝支付」→ 后端生成带完整签名的 GET 跳转链接 → 跳转支付宝。
+   * 微信内置浏览器会拦截支付宝，阻止误触发避免卡死在等待状态。
+   */
   const payWithAlipay = async () => {
     if (!order) return;
+    if (isWeChat) {
+      setError('微信内无法直接打开支付宝，请点右上角「···」选择「在默认浏览器打开」完成付款（或使用下方客服二维码）');
+      return;
+    }
     setPaying(true); setError('');
     try {
       const r = await fetch(`/api/app/orders/${order.id}/pay`, { method: 'POST' });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || '发起支付失败');
-      if (!d.paymentHtml) throw new Error('支付表单为空');
 
-      /*
-        提交支付表单。
-
-        两个必须注意的点（都踩过坑）：
-
-        1. **不能用全屏白遮罩**
-           原来做成 position:fixed; inset:0; z-index:9999; background:#fff，
-           再挂到 document.body 上。问题是它挂在 React 的 #root **外面** ——
-           React 不认识它，路由切走时也不会清掉它。
-           客户付完款从支付宝回来（原页面恢复，不是重新加载），
-           轮询发现已付款 → 跳到配方页 → 配方页正常渲染，
-           但那块白布还盖在最上面，于是整个屏幕一片白。
-           实测日志确认：回来时没有任何页面加载请求，说明页面是原地恢复的。
-
-        2. 表单不需要可见也能提交
-           所以用 display:none 的隐藏容器 —— 就算被浏览器缓存恢复，
-           它也是不可见的，不会挡住任何东西。
-
-        另外仍然保留 removePayOverlay()：【保险】清理历史遗留的白布，
-        避免老版本留下的 DOM 继续影响页面。
-      */
       removePayOverlay();
+
+      const rawUrl = String(d.paymentUrl || d.url || '').trim();
+      if (rawUrl) {
+        const target = new URL(rawUrl, location.origin);
+        const allowedHost = target.hostname === 'alipay.com'
+          || target.hostname.endsWith('.alipay.com')
+          || ((location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+            && (target.hostname === 'alipaydev.com' || target.hostname.endsWith('.alipaydev.com')));
+        if (target.protocol !== 'https:' || !allowedHost || target.username || target.password) {
+          throw new Error('支付目标校验失败，请勿继续付款');
+        }
+        try { sessionStorage.setItem(WAIT_KEY, order.id); } catch { /* storage unavailable */ }
+        window.location.href = target.toString();
+        return;
+      }
+
+      if (!d.paymentHtml) throw new Error('支付链接为空');
 
       // 服务端返回的是支付宝生成的 HTML，但不能直接 innerHTML 注入网页。
       // 只提取允许的 HTTPS 支付网关、POST 表单和 hidden 参数，重新构建干净表单。
@@ -509,6 +522,13 @@ export function OrderPage() {
                 <button
                   type="button"
                   className="app-btn app-btn--ghost app-btn--block"
+                  onClick={cancelWaitingAndRetry}
+                >
+                  取消等待，重新支付
+                </button>
+                <button
+                  type="button"
+                  className="app-btn app-btn--ghost app-btn--block"
                   onClick={() => navigate('/app/me')}
                 >
                   查看我的订单
@@ -527,7 +547,27 @@ export function OrderPage() {
       */}
       {pending && !waitingForPay && (
         <section className="order-pay">
-          {payStatus?.available ? (
+          {isWeChat && (
+            <div
+              role="alert"
+              style={{
+                marginBottom: 16,
+                padding: '14px 16px',
+                borderRadius: 12,
+                background: '#FFF8E8',
+                border: '1px solid #E6C783',
+                color: '#5A3E10',
+                fontSize: 13.5,
+                lineHeight: 1.6,
+              }}
+            >
+              <strong style={{ display: 'block', marginBottom: 4, color: '#3D2907' }}>
+                微信内无法直接打开支付宝
+              </strong>
+              请点右上角「···」选择「在默认浏览器打开」完成付款（或使用下方客服二维码）。
+            </div>
+          )}
+          {payStatus?.available && !isWeChat ? (
             <>
               <h2>用支付宝付款</h2>
               <button

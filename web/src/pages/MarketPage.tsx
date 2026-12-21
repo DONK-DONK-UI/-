@@ -7,9 +7,9 @@
  *   3. 双列杂志风「气味作品画廊」（6 款丝绒渐变 + 纤细 SVG 纹样示范作品，点击弹出气味档案详情抽屉）
  *   4. 底部专题「经典香材风味志」（6 张横向可滑香材卡片，点击一键带入首页调香台）
  */
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Sparkles, X } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Sparkles, X } from 'lucide-react';
 
 import { AppShell } from '../components/AppShell';
 import { AstroReverseCard } from '../components/AstroReverseCard';
@@ -345,6 +345,166 @@ function IngredientIcon({ kind }: { kind: IngredientCard['icon'] }) {
   );
 }
 
+/**
+ * 桌面端横向列表交互 Hook：
+ * 1. 实时计算左右边界状态，配合圆形 < / > 按钮平滑滚动（±320px）；
+ * 2. 支持鼠标按住左右拖拽滚动（grab / grabbing），移动超过 6px 时拦截误触 click。
+ */
+function useHorizontalRail(depKey: string | number) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [canLeft, setCanLeft] = useState(false);
+  const [canRight, setCanRight] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const dragState = useRef({
+    active: false,
+    startX: 0,
+    startScrollLeft: 0,
+    moved: false,
+    suppressClick: false,
+  });
+
+  const updateBounds = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    setCanLeft(el.scrollLeft > 4);
+    setCanRight(maxScroll - el.scrollLeft > 4);
+  }, []);
+
+  useEffect(() => {
+    updateBounds();
+    const t = window.setTimeout(updateBounds, 80);
+    window.addEventListener('resize', updateBounds);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener('resize', updateBounds);
+    };
+  }, [updateBounds, depKey]);
+
+  const scrollByStep = useCallback((dir: -1 | 1) => {
+    const el = ref.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * 320, behavior: 'smooth' });
+  }, []);
+
+  const onMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    const el = ref.current;
+    if (!el) return;
+    dragState.current = {
+      active: true,
+      startX: e.clientX,
+      startScrollLeft: el.scrollLeft,
+      moved: false,
+      suppressClick: false,
+    };
+    setDragging(true);
+  }, []);
+
+  const onMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const st = dragState.current;
+    if (!st.active) return;
+    const el = ref.current;
+    if (!el) return;
+    const dx = e.clientX - st.startX;
+    if (Math.abs(dx) > 6) {
+      st.moved = true;
+      st.suppressClick = true;
+    }
+    if (st.moved) {
+      e.preventDefault();
+      el.scrollLeft = st.startScrollLeft - dx;
+    }
+  }, []);
+
+  const endDrag = useCallback(() => {
+    if (!dragState.current.active) return;
+    dragState.current.active = false;
+    setDragging(false);
+    if (dragState.current.suppressClick) {
+      window.setTimeout(() => {
+        dragState.current.suppressClick = false;
+      }, 60);
+    }
+  }, []);
+
+  const onClickCapture = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (dragState.current.suppressClick) {
+      e.preventDefault();
+      e.stopPropagation();
+      dragState.current.suppressClick = false;
+    }
+  }, []);
+
+  return {
+    ref,
+    canLeft,
+    canRight,
+    dragging,
+    scrollByStep,
+    railProps: {
+      onScroll: updateBounds,
+      onMouseDown,
+      onMouseMove,
+      onMouseUp: endDrag,
+      onMouseLeave: endDrag,
+      onClickCapture,
+    },
+  };
+}
+
+function RailArrowControls({
+  label,
+  canLeft,
+  canRight,
+  onPrev,
+  onNext,
+}: {
+  label: string;
+  canLeft: boolean;
+  canRight: boolean;
+  onPrev: () => void;
+  onNext: () => void;
+}) {
+  const btnStyle = (enabled: boolean): React.CSSProperties => ({
+    width: 32,
+    height: 32,
+    borderRadius: '50%',
+    border: `1px solid ${enabled ? 'rgba(31, 68, 50, 0.28)' : 'rgba(31, 68, 50, 0.12)'}`,
+    background: enabled ? '#F4F8F5' : 'rgba(244, 248, 245, 0.55)',
+    color: enabled ? '#1F4432' : 'rgba(31, 68, 50, 0.28)',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    cursor: enabled ? 'pointer' : 'not-allowed',
+    transition: 'all 160ms ease',
+    flexShrink: 0,
+  });
+
+  return (
+    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }} aria-label={`${label}左右切换`}>
+      <button
+        type="button"
+        aria-label={`${label}向左滑动`}
+        disabled={!canLeft}
+        onClick={onPrev}
+        style={btnStyle(canLeft)}
+      >
+        <ChevronLeft size={16} />
+      </button>
+      <button
+        type="button"
+        aria-label={`${label}向右滑动`}
+        disabled={!canRight}
+        onClick={onNext}
+        style={btnStyle(canRight)}
+      >
+        <ChevronRight size={16} />
+      </button>
+    </div>
+  );
+}
+
 export function MarketPage() {
   const navigate = useNavigate();
   const [category, setCategory] = useState<NoteCategory>('全部');
@@ -428,6 +588,8 @@ export function MarketPage() {
     : PRESET_SCENTS_PUBLIC.filter((w) => w.scent_family === category);
   const valuePicks = filtered.filter((w) => w.tier === 'value_pick');
   const luxuryReserves = filtered.filter((w) => w.tier === 'luxury_reserve');
+  const luxuryRail = useHorizontalRail(`${category}-${luxuryReserves.length}`);
+  const ingredientRail = useHorizontalRail(CLASSIC_INGREDIENTS.length);
 
   const goMakeWithInspiration = (payload: { text: string; aura: AuraKey; title: string }) => {
     setSelectedWork(null);
@@ -530,11 +692,29 @@ export function MarketPage() {
         {/* 4. 第二区块（顺延下沉）：高奢典藏系列 */}
         {luxuryReserves.length > 0 && (
           <section className="market-tier-block" aria-label="高奢典藏系列">
-            <div className="market-tier-head">
-              <h2>高奢典藏系列</h2>
-              <span>沙龙进阶定制 · 礼盒典藏</span>
+            <div className="market-tier-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+              <div>
+                <h2>高奢典藏系列</h2>
+                <span>沙龙进阶定制 · 礼盒典藏</span>
+              </div>
+              <RailArrowControls
+                label="高奢典藏系列"
+                canLeft={luxuryRail.canLeft}
+                canRight={luxuryRail.canRight}
+                onPrev={() => luxuryRail.scrollByStep(-1)}
+                onNext={() => luxuryRail.scrollByStep(1)}
+              />
             </div>
-            <div className="market-snap-rail scrollbar-hide">
+            <div
+              ref={luxuryRail.ref}
+              {...luxuryRail.railProps}
+              className="market-snap-rail scrollbar-hide"
+              style={{
+                cursor: luxuryRail.dragging ? 'grabbing' : 'grab',
+                scrollSnapType: luxuryRail.dragging ? 'none' : undefined,
+                userSelect: luxuryRail.dragging ? 'none' : undefined,
+              }}
+            >
               {luxuryReserves.map((work, idx) => (
                 <button
                   key={work.preset_id}
@@ -568,11 +748,29 @@ export function MarketPage() {
 
         {/* 4. 底部专题：「经典香材风味志」 */}
         <section className="market-ingredients" aria-label="经典香材风味志">
-          <div className="market-ingredients__head">
-            <h3>经典香材风味志</h3>
-            <span>认识气味背后的自然线索</span>
+          <div className="market-ingredients__head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <div>
+              <h3>经典香材风味志</h3>
+              <span>认识气味背后的自然线索</span>
+            </div>
+            <RailArrowControls
+              label="经典香材风味志"
+              canLeft={ingredientRail.canLeft}
+              canRight={ingredientRail.canRight}
+              onPrev={() => ingredientRail.scrollByStep(-1)}
+              onNext={() => ingredientRail.scrollByStep(1)}
+            />
           </div>
-          <div className="market-ingredients__rail scrollbar-hide">
+          <div
+            ref={ingredientRail.ref}
+            {...ingredientRail.railProps}
+            className="market-ingredients__rail scrollbar-hide"
+            style={{
+              cursor: ingredientRail.dragging ? 'grabbing' : 'grab',
+              scrollSnapType: ingredientRail.dragging ? 'none' : undefined,
+              userSelect: ingredientRail.dragging ? 'none' : undefined,
+            }}
+          >
             {CLASSIC_INGREDIENTS.map((item) => (
               <button
                 key={item.id}

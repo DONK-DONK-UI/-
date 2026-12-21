@@ -100,6 +100,12 @@ export function splitCertificate(out: Record<string, any>): {
       // 只含公开字段，配方内容仍在 ingredients 内部闭环。
       ...(out.preset_match && typeof out.preset_match === "object"
         ? { preset_match: out.preset_match } : {}),
+      ...(result.diffuser_system && typeof result.diffuser_system === "object"
+        ? { diffuser_system: result.diffuser_system } : {}),
+      ...(result.batch_guides && typeof result.batch_guides === "object"
+        ? { batch_guides: result.batch_guides } : {}),
+      ...(Array.isArray(result.sop_steps) && result.sop_steps.length > 0
+        ? { sop_steps: result.sop_steps } : {}),
     },
   };
 }
