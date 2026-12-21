@@ -837,3 +837,15 @@
   margin: 8px 0 0;
   color: var(--sf-gold-text);
 }
+.qr-open { border:0; background:none; cursor:zoom-in; color:var(--sf-ink-2); font-size:13px; }
+.qr-open span { display:block; margin-top:6px; }
+.qr-dialog { margin:auto; padding:0; border:0; border-radius:20px; background:white; color:#15372c; }
+.qr-dialog::backdrop { background:rgba(10,20,18,.7); }
+.qr-dialog section { padding:20px; text-align:center; }
+.qr-dialog strong { display:block; font-size:18px; }
+.qr-dialog a, .qr-dialog button { display:inline-block; padding:12px 8px; color:inherit; font-size:14px; }
+.qr-dialog button { display:block; width:100%; background:#15372c; color:white; border:0; border-radius:12px; cursor:pointer; }
+.make-info__qr .qr-dialog img { width:min(75vw,340px); height:auto; display:block; border:0; border-radius:0; }
+/* The enterprise poster embeds the code near its lower right. Keep a white margin around it. */
+.qr-detail { width:min(75vw,55dvh,340px); aspect-ratio:1; overflow:hidden; position:relative; margin:12px auto 0; }
+.make-info__qr .qr-detail img { position:absolute; width:295%; max-width:none; left:-180%; top:50%; transform:translateY(-66.6%); }

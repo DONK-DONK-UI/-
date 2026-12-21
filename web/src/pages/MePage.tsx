@@ -672,12 +672,12 @@ export function MePage() {
                   <span className="app-row__value">{user.address?.detail ? '修改' : '填写'}</span>
                   <ChevronRight size={17} className="app-row__arrow" />
                 </button>
-                <button id="survey" type="button" className="app-row" disabled={hasSurvey || surveyStatus === 'loading'}
+                <button id="survey" type="button" className="app-row" disabled={surveyStatus === 'loading'}
                   onClick={() => navigate('/app/survey')}>
                   <ClipboardList size={18} className="app-row__icon" />
                   <span className="app-row__body">
                     <strong>用户调查问卷</strong>
-                    <small>帮助 SUNSHINE 持续打磨调香体验</small>
+                    <small>{hasSurvey ? '查看官方抖音二维码' : '帮助 SUNSHINE 持续打磨调香体验'}</small>
                   </span>
                   <span className="app-row__value">{hasSurvey ? '已完成' : surveyStatus === 'loading' ? '查询中' : '填写'}</span>
                   {hasSurvey ? <CheckCircle2 size={17} /> : <ChevronRight size={17} className="app-row__arrow" />}

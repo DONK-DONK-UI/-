@@ -199,6 +199,7 @@ export function MakePage() {
   const [notice, setNotice] = useState('');
   const [config, setConfig] = useState<{ formulaPrice: string; teamCreation?: boolean } | null>(null);
   const [info, setInfo] = useState<InfoMap | null>(null);
+  const helpDialog = useRef<HTMLDialogElement>(null);
   const [infoOpen, setInfoOpen] = useState<InfoKey | null>(null);
   /** 氛围感应：按模式严格隔离，避免被动式与主动式切换时串色残留 */
   const [photoColors, setPhotoColors] = useState<PhotoAuraColors | null>(null);
@@ -1410,8 +1411,22 @@ export function MakePage() {
             ))}
             {infoOpen === 'help' && info?.help?.qr && (
               <figure className="make-info__qr">
-                <img src={info.help.qr} alt="客服二维码" />
-                <figcaption>扫码联系客服</figcaption>
+                <button className="qr-open" type="button" aria-label="放大客服二维码" onClick={() => helpDialog.current?.showModal()}>
+                  <img src={info.help.qr} alt="客服二维码" />
+                  <span>点击放大 · 扫码联系客服</span>
+                </button>
+                <dialog ref={helpDialog} className="qr-dialog" aria-label="扫码联系客服"
+                  onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
+                  <section>
+                    <strong>微信扫码联系客服</strong>
+                    <div className={info.help.qr === '/brand/enterprise-wechat-poster.jpg' ? 'qr-detail' : undefined}>
+                      <img src={info.help.qr} alt="客服微信二维码" />
+                    </div>
+                    <a href={info.help.qr} target="_blank" rel="noopener noreferrer">查看原图</a>
+                    <a href={info.help.qr} download="SUNSHINE-客服.jpg">保存图片</a>
+                    <button type="button" onClick={() => helpDialog.current?.close()}>关闭</button>
+                  </section>
+                </dialog>
               </figure>
             )}
           </section>

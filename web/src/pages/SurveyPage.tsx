@@ -41,6 +41,7 @@ export function SurveyPage() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const {user, loading} = useAuth();
+  const [submittedBy, setSubmittedBy] = useState<string>();
   const status = useSurveyStatus(user?.id);
 
   /**
@@ -143,7 +144,8 @@ export function SurveyPage() {
       if (r.status === 401) { navigate(surveyLoginPath, { replace: true }); return; }
       if (!(r.status === 409 && d.code === 'SURVEY_COMPLETED') && !(r.ok && d.ok === true))
         throw new Error(d.error || '提交失败，请重试');
-      navigate(surveyAccountPath, { replace: true });
+      setSubmittedBy(user?.id);
+      window.scrollTo(0, 0);
     } catch (e) {
       setError(e instanceof Error ? e.message : '提交失败，请再试一次');
     } finally { setBusy(false); }
@@ -151,7 +153,23 @@ export function SurveyPage() {
 
   if (loading || status === 'loading') return <div className="sv"><div className="sv__loading">正在检查填写状态…</div></div>;
   if (status === 'guest') return <Navigate to={surveyLoginPath} replace />;
-  if (status === 'completed') return <Navigate to={surveyAccountPath} replace />;
+  if (status === 'completed' || (user && submittedBy === user.id)) return (
+    <div className="sv">
+      <header className="sv__bar"><span className="sv__brand"><Logo size={19} tone="auto" />用户调查问卷 · 已完成</span></header>
+      <div className="sv__done">
+        <h1>谢谢你完成这份问卷</h1>
+        <p className="sv__done-note">打开抖音扫一扫，关注 SUNSHINE 官方抖音</p>
+        <div className="sv__douyin">
+          <a href="/brand/douyin-qr.png" target="_blank" rel="noopener noreferrer">
+            <img src="/brand/douyin-qr.png" alt="SUNSHINE 官方抖音二维码，点击查看原图" />
+          </a>
+          <a className="sv__douyin-save" href="/brand/douyin-qr.png" download="SUNSHINE-抖音二维码.png">保存图片</a>
+        </div>
+        <button type="button" className="app-btn app-btn--primary app-btn--block"
+          onClick={() => navigate(surveyAccountPath, {replace:true})}>返回账户与资料</button>
+      </div>
+    </div>
+  );
   if (status === 'error') return (
     <div className="sv"><div className="sv__intro">
       <p>暂时无法确认问卷状态，请稍后重试。</p>
