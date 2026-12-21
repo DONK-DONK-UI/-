@@ -1,19 +1,5 @@
-/**
- * 问卷回答。
- *
- * 一份回答 = 一次完整提交 + 一个用于去重的指纹。
- *
- * 去重约定（客户要求：同 IP 同设备只能回答一次）
- * ----------------------------------------------
- * 指纹 = sha256(IP + 设备标识)。两者都必须相同才算重复。
- *   - IP 变了（换网络）→ 允许再答
- *   - 设备变了（换手机）→ 允许再答
- * 这样既挡住「同一个人反复提交」，又不会误伤「同一办公室不同人」。
- *
- * 设备标识由前端生成并存在 localStorage，随提交一起带上。
- * 它不可信（能被清掉），但配合 IP 已经足够 —— 这不是安全边界，
- * 是防刷。真要严格，需要登录，而问卷是匿名的。
- */
+/** 旧匿名问卷只读保留；新提交按已登录用户的内部 ID 存入 SQLite。 */
+import { PersistentMap, transaction } from './storage.js';
 import crypto from "crypto";
 import fs from "fs";
 import path from "path";
@@ -23,7 +9,7 @@ const __dirname = path.dirname(__filename);
 const SURVEY_FILE = process.env.SURVEY_FILE?.trim()
     || path.join(__dirname, "..", "data", "survey-responses.json");
 let responses = [];
-let fingerprints = new Set();
+const accountResponses = new PersistentMap('account-surveys');
 let loadFailed = false;
 function clean(v, max = 300) {
     return typeof v === "string" ? v.trim().slice(0, max) : "";
@@ -33,11 +19,6 @@ function now() {
 }
 function uid() {
     return `sv_${crypto.randomBytes(10).toString("hex")}`;
-}
-/** 算指纹。IP 与设备任一不同即视为不同的人。 */
-export function fingerprintOf(ip, device) {
-    return crypto.createHash("sha256")
-        .update(`${ip}|${device}`).digest("hex").slice(0, 40);
 }
 function load() {
     try {
@@ -50,69 +31,40 @@ function load() {
             throw new Error('INVALID_SURVEY_STORE');
         }
         responses = list;
-        fingerprints = new Set(responses.map((r) => r.fingerprint));
     }
     catch (err) {
         loadFailed = true;
         console.error("[survey] 读取失败，拒绝覆盖原文件:", err.message);
     }
 }
-function save() {
-    try {
-        const dir = path.dirname(SURVEY_FILE);
-        if (!fs.existsSync(dir))
-            fs.mkdirSync(dir, { recursive: true });
-        // 先写临时文件再改名 —— 避免写一半断电留下坏 JSON
-        const tmp = `${SURVEY_FILE}.tmp`;
-        fs.writeFileSync(tmp, JSON.stringify({ responses }, null, 1), "utf-8");
-        fs.renameSync(tmp, SURVEY_FILE);
-        return true;
-    }
-    catch (err) {
-        console.error("[survey] 保存失败:", err.message);
-        return false;
-    }
-}
-/** 这个 IP + 设备是否已经答过。 */
-export function hasAnswered(ip, device) {
-    const fp = fingerprintOf(ip, device);
-    return responses.find((r) => r.fingerprint === fp);
+export function hasAnswered(userId) {
+    return accountResponses.get(userId);
 }
 export function submitResponse(input) {
-    if (loadFailed)
+    if (!input.userId || loadFailed)
         return { ok: false, error: 'PERSISTENCE_UNAVAILABLE' };
-    const device = clean(input.device, 80);
-    const ip = clean(input.ip, 80) || "unknown";
-    // 没有设备标识时退回用 UA 指纹 —— 至少能挡一部分重复
-    const deviceKey = device || `ua:${crypto.createHash("sha256")
-        .update(input.userAgent || "").digest("hex").slice(0, 24)}`;
-    const existing = hasAnswered(ip, deviceKey);
-    if (existing)
-        return { ok: false, duplicate: existing };
-    const record = {
-        id: uid(),
-        fingerprint: fingerprintOf(ip, deviceKey),
-        ip,
-        device: deviceKey,
-        userAgent: clean(input.userAgent, 300),
-        submittedAt: now(),
-        answers: input.answers ?? {},
-    };
-    responses.push(record);
-    fingerprints.add(record.fingerprint);
-    if (!save()) {
-        responses.pop();
-        fingerprints.delete(record.fingerprint);
-        return { ok: false, error: "PERSISTENCE_UNAVAILABLE" };
+    try {
+        return transaction(() => {
+            const duplicate = hasAnswered(input.userId);
+            if (duplicate)
+                return { ok: false, duplicate };
+            const created = {
+                id: uid(), submittedAt: now(), ip: clean(input.ip, 80), answers: input.answers,
+            };
+            accountResponses.set(input.userId, created);
+            return { ok: true, created };
+        });
     }
-    return { ok: true, created: record };
+    catch {
+        return { ok: false, error: 'PERSISTENCE_UNAVAILABLE' };
+    }
 }
 /** 全部回答，新的在前。 */
 export function listResponses() {
-    return responses.slice().sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
+    return [...responses, ...accountResponses.values()].sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
 }
 export function responseCount() {
-    return responses.length;
+    return responses.length + accountResponses.size;
 }
 /** 管理端用的脱敏视图 —— 不让客服看到完整 IP。 */
 export function adminView(r) {

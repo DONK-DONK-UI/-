@@ -638,56 +638,43 @@ export function registerAppRoutes(app) {
     });
     // ── 问卷 ────────────────────────────────────────────────
     //
-    //   GET  /api/survey/status   我这个 IP+设备答过没
-    //   POST /api/survey/submit   提交
-    //
-    // 不需要登录 —— 问卷是匿名的，登录会大幅降低回收率。
-    /** 查这个 IP + 设备是否已经答过。 */
-    app.get("/api/survey/status", (req, res) => {
-        const device = String(req.query.device ?? "").slice(0, 80);
-        const ip = clientIp(req);
-        const hit = hasAnswered(ip, device || `ua:${req.headers["user-agent"] ?? ""}`);
-        return res.json({
-            answered: Boolean(hit),
-            submittedAt: hit?.submittedAt ?? null,
-            /** 已答过时返回答案，让用户能回看自己填的。 */
-            answers: hit?.answers ?? null,
+    app.get("/api/survey/status", attachUser, requireUser, (_req, res) => {
+        const hit = hasAnswered(res.locals.userId);
+        return res.set("Cache-Control", "private, no-store").json({
+            answered: Boolean(hit), submittedAt: hit?.submittedAt ?? null,
         });
     });
-    /** 提交问卷。 */
-    app.post("/api/survey/submit", (req, res) => {
-        const device = String(req.body?.device ?? "").slice(0, 80);
-        const answers = (req.body?.answers ?? {});
-        const keys = Object.keys(answers);
-        if (keys.length === 0) {
+    app.post("/api/survey/submit", attachUser, requireUser, (req, res) => {
+        if (!req.is("application/json"))
+            return res.status(415).json({ error: "请使用 JSON 提交" });
+        if (req.body?.accountId && req.body.accountId !== res.locals.userId) {
+            return res.status(403).json({ error: "当前登录账号已改变，请刷新后重新填写" });
+        }
+        const answers = req.body?.answers;
+        if (!answers || typeof answers !== 'object' || Array.isArray(answers))
             return res.status(400).json({ error: "还没作答" });
-        }
-        // 答案体积上限 —— 防止有人灌垃圾
-        const size = JSON.stringify(answers).length;
-        if (size > 40_000) {
+        if (JSON.stringify(answers).length > 40_000)
             return res.status(413).json({ error: "答案太长了" });
-        }
-        const result = submitResponse({
-            ip: clientIp(req),
-            device,
-            userAgent: String(req.headers["user-agent"] ?? ""),
-            answers,
-        });
+        // 两条分支均须答完，避免不完整的请求占用账号唯一的提交机会。
+        const filled = (v) => typeof v === 'string' && v.trim().length > 0;
+        const multi = (v) => Array.isArray(v) && v.length > 0 && v.every(filled);
+        const matrix = answers.q4;
+        const main = ['q1', 'q5', 'q6', 'q9', 'q10'].every(k => filled(answers[k]))
+            && ['q2', 'q3', 'q7', 'q8'].every(k => multi(answers[k]))
+            && matrix && typeof matrix === 'object' && !Array.isArray(matrix)
+            && Object.values(matrix).length === 6 && Object.values(matrix).every(filled);
+        const extended = ['我现在就知道想拿什么来做，而且愿意试', '我有东西想做，但想先看真实案例', '我想先体验一次再决定'].includes(answers.q10);
+        if (!main || !(extended ? ['q11', 'q12', 'q13'].every(k => filled(answers[k])) : multi(answers.q14)))
+            return res.status(400).json({ error: "请完成全部问题后再提交" });
+        const result = submitResponse({ userId: res.locals.userId, ip: clientIp(req), answers });
         if (!result.ok) {
-            if (result.error === "PERSISTENCE_UNAVAILABLE") {
-                return res.status(503).json({ code: "PERSISTENCE_UNAVAILABLE", error: "问卷暂时无法保存，请稍后重试" });
-            }
-            return res.status(409).json({
-                error: "这份问卷你已经答过了",
-                submittedAt: result.duplicate?.submittedAt ?? null,
-                answers: result.duplicate?.answers ?? null,
-            });
+            if ('duplicate' in result)
+                return res.status(409).json({
+                    code: "SURVEY_COMPLETED", error: "该账号已完成问卷", submittedAt: result.duplicate.submittedAt,
+                });
+            return res.status(503).json({ code: "PERSISTENCE_UNAVAILABLE", error: "问卷暂时无法保存，请稍后重试" });
         }
-        return res.status(201).json({
-            ok: true,
-            id: result.created.id,
-            submittedAt: result.created.submittedAt,
-        });
+        return res.status(201).json({ ok: true, id: result.created.id, submittedAt: result.created.submittedAt });
     });
     /** 管理端：全部回答。 */
     app.get("/api/admin/survey", requireAdminLocal, (_req, res) => {

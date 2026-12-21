@@ -34,7 +34,7 @@ const TABS = [
 function isTabActive(path: string, pathname: string): boolean {
   return pathname.startsWith(path)
     || (path === '/app/me' && /^\/app\/(asset|order|orders|topup|shared|perfume|list)(\/|$)/.test(pathname))
-    || (path === '/app/make' && (pathname === '/app/sample' || pathname === '/app/quiz'));
+    || (path === '/app/make' && pathname === '/app/sample');
 }
 
 export interface AppShellProps {
@@ -45,8 +45,8 @@ export interface AppShellProps {
   back?: boolean;
   /** 顶栏右侧自定义内容。 */
   action?: React.ReactNode;
-  /** 右上角显示「用户调查问卷」入口；done = 已完成（显示金点）。 */
-  quiz?: { done?: boolean; onOpen?: () => void };
+  /** 右上角显示「用户调查问卷」入口。 */
+  onSurvey?: () => void;
   /** 是否显示底部 Tab（沉浸式页面可关掉）。 */
   tabs?: boolean;
   /** 右下角悬浮按钮。 */
@@ -79,7 +79,7 @@ export function AppShell({
   variant = 'default',
   mesh,
   cta,
-  quiz,
+  onSurvey,
 }: AppShellProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -180,16 +180,15 @@ export function AppShell({
             )}
             {/* 右侧：页面自定义 action 优先；默认展示极简圆形毛玻璃「? 调香指南」按钮 */}
             <div className="app-bar__action v3-bar-actions">
-              {quiz && (
+              {onSurvey && (
                 <button
                   type="button"
                   className="v3-quiz-pill"
-                  onClick={() => (quiz.onOpen ? quiz.onOpen() : navigate('/app/quiz'))}
-                  aria-label={quiz.done ? '用户调查问卷（已完成）' : '用户调查问卷'}
+                  onClick={onSurvey}
+                  aria-label="用户调查问卷"
                 >
                   <ClipboardList size={15} aria-hidden="true" />
                   用户调查问卷
-                  {quiz.done && <i className="v3-quiz-pill__dot" aria-hidden="true" />}
                 </button>
               )}
               {action ?? (
@@ -293,7 +292,7 @@ export function AppShell({
               <span className="app-guide-steps__no">01</span>
               <div>
                 <strong>投递生活线索</strong>
-                <p>被动式：写一段、传几张照片并各配一句话；主动式：直接说出想要的气味。右上角的用户调查问卷 15 题，也能带进来。</p>
+                <p>被动式：写一段、传几张照片并各配一句话；主动式：直接说出想要的气味。</p>
               </div>
             </li>
             <li>

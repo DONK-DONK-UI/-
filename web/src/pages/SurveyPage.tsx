@@ -1,40 +1,16 @@
-/**
- * 问卷页 —— 一屏一题。
- *
- * 为什么一屏一题
- * --------------
- * 14 题铺在一页会让人直接关掉。一屏一题、有进度、有返回，
- * 填起来像对话，完成率高得多。甲方原版也是这个形式。
- *
- * 去重：进页面先查 /api/survey/status，答过就直接给「你已经答过」，
- * 不让再填一遍。
- */
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../lib/auth';
+import { surveyAccountPath, surveyLoginPath, useSurveyStatus } from '../lib/use-survey-status';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2, Sparkles,
+  ArrowLeft, ArrowRight, Check, Loader2,
 } from 'lucide-react';
 
 import { Logo } from '../components/Logo';
 import {
   MAIN_FLOW, SURVEY_QUESTIONS, branchAfterQ10, questionById,
 } from '../lib/survey';
-
-const DEVICE_KEY = 'sunshine_survey_device';
-
-/** 设备标识：存在 localStorage。清了就等于换了台设备，这是预期行为。 */
-function deviceId(): string {
-  try {
-    let v = localStorage.getItem(DEVICE_KEY);
-    if (!v) {
-      v = `d_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
-      localStorage.setItem(DEVICE_KEY, v);
-    }
-    return v;
-  } catch {
-    return '';
-  }
-}
 
 type Answers = Record<string, unknown>;
 
@@ -64,9 +40,8 @@ export function SurveyPage() {
   const [contact, setContact] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
-  const [answeredBefore, setAnsweredBefore] = useState<string | null>(null);
-  const [checking, setChecking] = useState(true);
+  const {user, loading} = useAuth();
+  const status = useSurveyStatus(user?.id);
 
   /**
    * 流程 = 主线 + 分支。
@@ -100,16 +75,6 @@ export function SurveyPage() {
    */
   const branchKnown = Boolean(answers.q10);
   const total = branchKnown ? flow.length : MAIN_FLOW.length + 3;
-
-  // 查是否答过
-  useEffect(() => {
-    fetch(`/api/survey/status?device=${encodeURIComponent(deviceId())}`,
-      { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((d) => { if (d.answered) setAnsweredBefore(d.submittedAt ?? ''); })
-      .catch(() => { /* 查不到就让答，提交时还有 409 兜底 */ })
-      .finally(() => setChecking(false));
-  }, []);
 
   const pickMulti = (id: string, value: string, max?: number, exclusive?: string) => {
     const cur = (answers[id] as string[] | undefined) ?? [];
@@ -172,87 +137,27 @@ export function SurveyPage() {
     try {
       const r = await fetch('/api/survey/submit', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ device: deviceId(), answers: payload }),
+        body: JSON.stringify({ accountId: user?.id, answers: payload }),
       });
       const d = await r.json();
-      if (r.status === 409) { setAnsweredBefore(d.submittedAt ?? ''); setBusy(false); return; }
-      if (!r.ok) throw new Error(d.error || '提交失败');
-      setDone(true);
+      if (r.status === 401) { navigate(surveyLoginPath, { replace: true }); return; }
+      if (!(r.status === 409 && d.code === 'SURVEY_COMPLETED') && !(r.ok && d.ok === true))
+        throw new Error(d.error || '提交失败，请重试');
+      navigate(surveyAccountPath, { replace: true });
     } catch (e) {
       setError(e instanceof Error ? e.message : '提交失败，请再试一次');
     } finally { setBusy(false); }
   };
 
-  // ── 已答过 ──
-  if (checking) {
-    return (
-      <div className="sv">
-        <div className="sv__loading"><Loader2 size={20} className="spin" /> 看一下…</div>
-      </div>
-    );
-  }
-
-  if (answeredBefore !== null) {
-    return (
-      <div className="sv">
-        <header className="sv__bar">
-          <button type="button" className="sv__back" onClick={() => navigate('/app/make')} aria-label="返回">
-            <ArrowLeft size={18} />
-          </button>
-          <span className="sv__brand"><Logo size={19} tone="auto" />调查问卷</span>
-        </header>
-        <div className="sv__done">
-          <span className="sv__done-icon"><CheckCircle2 size={30} /></span>
-          <h1>你已经答过了</h1>
-          <p>{answeredBefore ? `提交于 ${answeredBefore.slice(0, 10)}` : ''}</p>
-          <p className="sv__done-note">同一台设备同一网络只能答一次，谢谢你的参与。</p>
-          <button type="button" className="app-btn app-btn--primary app-btn--block"
-            onClick={() => navigate('/app/make')}>
-            去调一支香
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // ── 答完了 ──
-  if (done) {
-    return (
-      <div className="sv">
-        <header className="sv__bar"><span className="sv__brand"><Logo size={19} tone="auto" />调查问卷</span></header>
-        <div className="sv__done">
-          <span className="sv__done-icon sv__done-icon--ok"><Sparkles size={28} /></span>
-          <h1>谢谢你完成这份问卷</h1>
-          <p className="sv__done-note">
-            你的回答会直接参与接下来的产品设计。
-          </p>
-
-          {/*
-            抖音二维码 —— 客户要求放在问卷最后一页。
-            用的是品牌方给的成品图（1125×1680，竖版海报），
-            所以整张显示，不裁切。
-
-            为什么做成 <a download> 而不是给图片加「长按保存」提示：
-            抖音 App 内打开时长按会被自己的菜单拦掉，
-            给一个明确的下载入口更稳。
-          */}
-          <div className="sv__douyin">
-            <img src="/brand/douyin-qr.png"
-              alt="SUNSHINE PERFUMER 抖音二维码" />
-            <a className="sv__douyin-save" href="/brand/douyin-qr.png"
-              download="SUNSHINE-PERFUMER-抖音二维码.png">
-              保存图片
-            </a>
-          </div>
-
-          <button type="button" className="app-btn app-btn--primary app-btn--block"
-            onClick={() => navigate('/app/make')}>
-            去调一支香
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (loading || status === 'loading') return <div className="sv"><div className="sv__loading">正在检查填写状态…</div></div>;
+  if (status === 'guest') return <Navigate to={surveyLoginPath} replace />;
+  if (status === 'completed') return <Navigate to={surveyAccountPath} replace />;
+  if (status === 'error') return (
+    <div className="sv"><div className="sv__intro">
+      <p>暂时无法确认问卷状态，请稍后重试。</p>
+      <button type="button" className="app-btn app-btn--primary" onClick={() => window.location.reload()}>重试</button>
+    </div></div>
+  );
 
   // ── 开场 ──
   if (!started) {
@@ -274,7 +179,7 @@ export function SurveyPage() {
             onClick={() => { setStarted(true); setStep(0); setHistory([]); }}>
             开始问卷
           </button>
-          <p className="sv__time">大约 3–4 分钟 · 11–13 题</p>
+          <p className="sv__time">大约 3–4 分钟 · 11–13 题 · 每个账号限填一次</p>
         </div>
       </div>
     );

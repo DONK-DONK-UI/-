@@ -22,13 +22,6 @@ export const MAKE_STEPS: GenStep[] = [
   { t: '正在为你锁定最契合的那一支香…', d: '匹配三阶香调结构，并封存调香师执行档案' },
 ];
 
-export const QUIZ_STEPS: GenStep[] = [
-  { t: '收起你的 15 个选择', d: '包括你自己写下的答案' },
-  { t: '对齐 24 个感觉方向', d: '每个选择只给真实的方向投票' },
-  { t: '找出想放大与想避开的', d: '偏好，不是性格判断' },
-  { t: '生成嗅觉 DNA', d: '可以直接带去调香' },
-];
-
 const STARS = Array.from({ length: 24 }, (_, i) => {
   // 固定伪随机，避免每次渲染跳动
   const r = (k: number) => ((Math.sin(i * 97.13 + k * 13.7) + 1) / 2);

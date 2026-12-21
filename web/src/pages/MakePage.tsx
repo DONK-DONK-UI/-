@@ -19,7 +19,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  ArrowUpRight, Building2, Camera, ChevronDown, ClipboardList, Compass, Eye, Loader2, Paperclip, PenLine,
+  ArrowUpRight, Building2, Camera, ChevronDown, Compass, Eye, Loader2, Paperclip, PenLine,
   Sparkles, UserRound, X,
 } from 'lucide-react';
 
@@ -40,6 +40,7 @@ import {
   ActiveForm, EMPTY_ACTIVE, activeFilled, composeActiveText,
   type ActiveFields,
 } from '../components/ActiveForm';
+import { useSurveyStatus } from '../lib/use-survey-status';
 import { useAuth } from '../lib/auth';
 import {
   COMMON_CLUES, MORE_CLUES, clueCount, clueDisplay, mergeClues, getLocation,
@@ -175,6 +176,7 @@ export function MakePage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, loading } = useAuth();
+  const surveyStatus = useSurveyStatus(user?.id);
   const fileRef = useRef<HTMLInputElement>(null);
   /** 文件入口单独一个 input —— 见下面附件区的注释。 */
   const docRef = useRef<HTMLInputElement>(null);
@@ -235,8 +237,6 @@ export function MakePage() {
   const demoWorkRef = useRef<Work | null>(null);
   /** 企业气味 IP 定制说明 */
   const [brandSheetOpen, setBrandSheetOpen] = useState(false);
-  /** 问卷带入的显式设定 */
-  const [quiz, setQuiz] = useState<{ explicit: Record<string, string>; name: string; summary: string } | null>(null);
   /** 预览后的逐维修正 */
   const [overrides, setOverrides] = useState<Record<string, Band>>({});
   /** 气味留影：每张照片的一句话 */
@@ -267,7 +267,6 @@ export function MakePage() {
   draftRef.current = {
     version: 1, updatedAt: Date.now(), ownerId: user?.id ?? null,
     mode, text, attachments, clues, active, moreOpen, nowOpen,
-    feelingExplicit: quiz?.explicit, quizName: quiz?.name, quizSummary: quiz?.summary,
     feelingOverrides: overrides, photoNotes,
   };
 
@@ -287,9 +286,6 @@ export function MakePage() {
         setActive(d.active);
         setMoreOpen(Boolean(d.moreOpen));
         setNowOpen(Boolean(d.nowOpen));
-        if (d.feelingExplicit && Object.keys(d.feelingExplicit).length) {
-          setQuiz({ explicit: cleanFeeling(d.feelingExplicit), name: d.quizName ?? '嗅觉 DNA', summary: d.quizSummary ?? '' });
-        }
         setOverrides(cleanFeeling(d.feelingOverrides) as Record<string, Band>);
         setPhotoNotes(d.photoNotes ?? {});
         setDraftHint(recovered.partial
@@ -331,24 +327,12 @@ export function MakePage() {
     navigate(location.pathname, { replace: true, state: null });
   }, [draftReady, location.pathname, location.state, navigate]);
 
-  // 用户调查问卷做完带回来的结果：作为「你直接告诉我们」的设定进入同一条调香链路。
-  useEffect(() => {
-    if (!draftReady) return;
-    const state = location.state as { quizResult?: { explicit: Record<string, string>; name: string; summary: string } } | null;
-    const incoming = state?.quizResult;
-    if (!incoming?.explicit) return;
-    // 不改用户当前的模式与内容：照片、文字都留在原处。
-    setQuiz({ explicit: cleanFeeling(incoming.explicit), name: incoming.name, summary: incoming.summary });
-    setNotice(`已带入你的嗅觉 DNA「${incoming.name}」。再写一两句想留下的场景或传张照片，会更像你。`);
-    navigate(location.pathname, { replace: true, state: null });
-  }, [draftReady, location.pathname, location.state, navigate]);
-
   // 文字、两种模式、线索、附件和展开状态一起保存；不覆盖读取中的草稿。
   useEffect(() => {
     if (!draftReady) return;
     const timer = window.setTimeout(() => { void persistDraft(draftRef.current); }, 250);
     return () => window.clearTimeout(timer);
-  }, [draftReady, mode, text, attachments, clues, active, moreOpen, nowOpen, quiz, overrides, photoNotes, user?.id]);
+  }, [draftReady, mode, text, attachments, clues, active, moreOpen, nowOpen, overrides, photoNotes, user?.id]);
 
   // 查看示例、切换主导航时也要写入，不能依赖定时保存恰好触发。
   useEffect(() => () => {
@@ -412,14 +396,11 @@ export function MakePage() {
    * 正文整整出现两遍，白白占 prompt 预算，还会让模型以为用户强调了两遍。
    */
   const buildPayload = (withOverrides = true) => {
-    // 问卷与修正都是用户明确说出的设定，和文字一起交给同一条链路。
     const feeling = {
-      ...(quiz && Object.keys(quiz.explicit).length ? { feelingExplicit: quiz.explicit } : {}),
       ...(withOverrides && Object.keys(overrides).length ? { feelingOverrides: overrides } : {}),
     };
-    const quizLine = quiz?.summary ? `\n${quiz.summary}` : '';
     if (mode === 'active') {
-      return { text: composeActiveText(active) + quizLine, attachments: [], ...feeling };
+      return { text: composeActiveText(active), attachments: [], ...feeling };
     }
     const images = attachments.filter((a) => a.base64);
     // 气味留影：每张照片的一句话按顺序拼在正文后，与照片编号对应。
@@ -427,7 +408,7 @@ export function MakePage() {
       .filter(Boolean).join('\n');
     const body = [text.trim(), notes].filter(Boolean).join('\n');
     return {
-      text: mergeClues(body, clues) + quizLine,
+      text: mergeClues(body, clues),
       ...(images[0] ? { image_base64: images[0].base64 } : {}),
       attachments: toPayload(attachments),
       ...feeling,
@@ -442,14 +423,14 @@ export function MakePage() {
    */
   const canSubmit = mode === 'active'
     ? activeFilled(active)
-    : Boolean(text.trim() || attachments.length || clueCount(clues) > 0 || quiz);
+    : Boolean(text.trim() || attachments.length || clueCount(clues) > 0);
 
   /**
    * 一步完成：调香 + 下单。
    *
    * 不再有「先看画像再下单」的第二步 —— 客户反馈过「为什么要按两次」。
    */
-  /** 未登录时先把草稿（含照片、问卷、修正）落盘，再去登录；登录后回到这里。 */
+  /** 未登录时先把草稿（含照片、修正）落盘，再去登录；登录后回到这里。 */
   const goLoginSafely = async () => {
     setAuthSaving(true); setError('');
     try {
@@ -475,7 +456,6 @@ export function MakePage() {
     return {
       text: [body, docs].filter(Boolean).join('\n'),
       photos: mode === 'active' ? [] : images.map((a) => ({ base64: a.base64!, note: photoNotes[a.id], name: a.name })),
-      explicit: quiz?.explicit,
       overrides: withOverrides ? overrides : undefined,
     };
   };
@@ -487,7 +467,6 @@ export function MakePage() {
   const genWords = () => {
     const src = genSource();
     const words = pickWords(src, 6);
-    if (words.length < 3 && quiz) words.push(...Object.keys(quiz.explicit).filter((d) => quiz.explicit[d] === 'HIGH').map((d) => DIM_CN[d as Dimension]).slice(0, 3 - words.length));
     if (words.length < 3 && attachments.some((a) => a.base64)) words.push('照片里的光');
     return words;
   };
@@ -888,13 +867,6 @@ export function MakePage() {
   const overrideCount = Object.keys(overrides).length;
   const makeActionBlock = (
     <div className="make-inline-cta">
-      {quiz && (
-        <div className="ss-carry" role="status">
-          <ClipboardList size={15} aria-hidden="true" />
-          <span>已带入嗅觉 DNA <strong>「{quiz.name}」</strong>：{Object.keys(quiz.explicit).map((d) => DIM_CN[d as Dimension]).filter(Boolean).join('、') || '偏好均衡'}</span>
-          <button type="button" onClick={() => setQuiz(null)}>不带入</button>
-        </div>
-      )}
       {overrideCount > 0 && (
         <div className="ss-carry" role="status">
           <Eye size={15} aria-hidden="true" />
@@ -930,7 +902,7 @@ export function MakePage() {
     <AppShell
       title="阳光调香师"
       mesh={aura.mesh}
-      quiz={{ done: Boolean(quiz), onOpen: () => { void persistDraft(draftRef.current).then(() => navigate('/app/quiz')); } }}
+      onSurvey={loading || surveyStatus === 'completed' || surveyStatus === 'loading' ? undefined : () => { void persistDraft(draftRef.current).then(() => navigate('/app/survey')); }}
     >
       {gen && (
         <Generating
@@ -1322,7 +1294,7 @@ export function MakePage() {
       {/* 电脑端：创作台下方的三步说明（手机端不显示，避免拉长首屏） */}
       <ol className="v4-steps" aria-label="调香三步">
         {[
-          ['01', '投递生活线索', '一段文字、几张照片，或右上角的用户调查问卷'],
+          ['01', '投递生活线索', '写一段文字，或上传照片并配上说明'],
           ['02', '解译 24 维感觉画像', '每个感觉都写明依据，不对可以先修正'],
           ['03', '生成专属气味作品', '名字、气味描述与封存的执行级配方'],
         ].map(([n, t, d]) => (

@@ -11,7 +11,8 @@
  * 所以重新打开看到的输入、感受、气味结果和当时付款时是一致的）。
  */
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useSurveyStatus } from '../lib/use-survey-status';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight, Calendar, ChevronRight, ClipboardList, LogOut, Mail, MapPin,
   Plus, Sparkles, Star, Loader2, CheckCircle2, ShoppingBag, Users, Lock,
@@ -111,11 +112,19 @@ export function MePage() {
   const { user, loading, logout, setUser, refresh } = useAuth();
   const [assets, setAssets] = useState<Asset[] | null>(null);
   const [orders, setOrders] = useState<Order[] | null>(null);
-  const [hasSurvey, setHasSurvey] = useState(false);
+  const location = useLocation();
+  const surveyStatus = useSurveyStatus(user?.id);
+  const hasSurvey = surveyStatus === 'completed';
+  const goToSurvey = location.hash === '#survey' && new URLSearchParams(location.search).get('tab') === 'account';
   const [tab, setTab] = useState<OrderTab>('UNPAID');
   /** 「我的」下面的三个大标签，默认落在作品上。 */
   const [showAllWorks, setShowAllWorks] = useState(false);
-  const [meTab, setMeTab] = useState<MeTab>('WORKS');
+  const [meTab, setMeTab] = useState<MeTab>(goToSurvey ? 'ACCOUNT' : 'WORKS');
+  useEffect(() => {
+    if (!goToSurvey || loading || !user || !assets || meTab !== 'ACCOUNT' || surveyStatus === 'loading') return;
+    const frame = requestAnimationFrame(() => document.getElementById('survey')?.scrollIntoView({block:'center'}));
+    return () => cancelAnimationFrame(frame);
+  }, [goToSurvey, loading, user, assets, meTab, surveyStatus]);
   const [editing, setEditing] = useState<'email' | 'address' | 'birthday' | null>(null);
   const [reviewing, setReviewing] = useState<Order | null>(null);
   const [busy, setBusy] = useState(false);
@@ -148,13 +157,6 @@ export function MePage() {
     if (!user) return;
     loadAssets();
     loadOrders();
-    // 问卷按「IP + 设备」去重：带上问卷页用的同一个设备标识，字段名是 answered
-    let surveyDevice = '';
-    try { surveyDevice = localStorage.getItem('sunshine_survey_device') ?? ''; } catch { /* 私密模式 */ }
-    fetch(`/api/survey/status?device=${encodeURIComponent(surveyDevice)}`, { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((d) => setHasSurvey(Boolean(d?.answered)))
-      .catch(() => setHasSurvey(false));
     fetch('/api/shared', { cache: 'no-store' })
       .then((r) => r.json()).then((d) => setShared(d.projects ?? [])).catch(() => setShared([]));
   }, [user]);
@@ -299,7 +301,7 @@ export function MePage() {
   const passportCode = user.uid ? `NO. ${user.uid}` : 'NO. SP-0001';
 
   return (
-    <AppShell title="我的" quiz={{}}>
+    <AppShell title="我的" onSurvey={surveyStatus === 'open' ? () => navigate('/app/survey') : undefined}>
       <div className="me-page-v5">
         <div className="v4-me-side">
         {/* 1. 顶部重头戏：深林绿黑金「个人气味 IP 护照卡」 */}
@@ -454,7 +456,10 @@ export function MePage() {
               role="tab"
               aria-selected={meTab === t.id}
               className={meTab === t.id ? 'is-on' : ''}
-              onClick={() => setMeTab(t.id)}
+              onClick={() => {
+                if (goToSurvey) navigate('/app/me', {replace:true});
+                setMeTab(t.id);
+              }}
             >
               {t.label}
             </button>
@@ -667,14 +672,15 @@ export function MePage() {
                   <span className="app-row__value">{user.address?.detail ? '修改' : '填写'}</span>
                   <ChevronRight size={17} className="app-row__arrow" />
                 </button>
-                <button type="button" className="app-row" onClick={() => navigate('/app/survey')}>
+                <button id="survey" type="button" className="app-row" disabled={hasSurvey || surveyStatus === 'loading'}
+                  onClick={() => navigate('/app/survey')}>
                   <ClipboardList size={18} className="app-row__icon" />
                   <span className="app-row__body">
                     <strong>用户调查问卷</strong>
                     <small>帮助 SUNSHINE 持续打磨调香体验</small>
                   </span>
-                  <span className="app-row__value">填写</span>
-                  <ChevronRight size={17} className="app-row__arrow" />
+                  <span className="app-row__value">{hasSurvey ? '已完成' : surveyStatus === 'loading' ? '查询中' : '填写'}</span>
+                  {hasSurvey ? <CheckCircle2 size={17} /> : <ChevronRight size={17} className="app-row__arrow" />}
                 </button>
               </div>
             </div>
@@ -993,7 +999,7 @@ function DemoMe() {
   const works = listDemoWorks();
   const avg = averageFeeling(works.map((w) => w.feeling24D));
   return (
-    <AppShell title="我的" quiz={{}}>
+    <AppShell title="我的" onSurvey={() => navigate('/app/survey')}>
       <div className="v3-reveal v4-me">
         <p className="v3-demo-stamp v4-me__stamp">演示模式 · 作品只保存在这台设备上</p>
         <section className="ss-card v4-me__side">

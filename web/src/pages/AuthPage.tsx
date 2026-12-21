@@ -20,7 +20,7 @@ export function AuthPage() {
   const [params] = useSearchParams();
   // 只允许回到站内已知目标，防止开放重定向。
   const rawReturn = params.get('returnTo') ?? '';
-  const returnTo = /^\/app\/(make|quiz|shared(\/[A-Za-z0-9_-]{1,64})?|join\/[A-Za-z0-9_-]{1,64})$/.test(rawReturn)
+  const returnTo = /^\/app\/(make|quiz|survey|shared(\/[A-Za-z0-9_-]{1,64})?|join\/[A-Za-z0-9_-]{1,64})$/.test(rawReturn)
     ? rawReturn : '/app/me';
   const { config, register, login, refreshConfig, user } = useAuth();
 
