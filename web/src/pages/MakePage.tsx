@@ -253,14 +253,14 @@ export function MakePage() {
   useEffect(() => {
     let alive = true;
     setPendingReady(false);
-    if (!user) { setOrderUncertain(false); setPendingReady(true); return; }
+    if (demo || !user) { setOrderUncertain(false); setPendingReady(true); return; }
     void readPendingMake(user.id).then((pending) => {
       if (alive) setOrderUncertain(Boolean(pending));
     }).catch(() => {
       if (alive) { setOrderUncertain(true); setError('无法核验本地订单状态，请检查浏览器存储权限后刷新。'); }
     }).finally(() => { if (alive) setPendingReady(true); });
     return () => { alive = false; };
-  }, [user?.id]);
+  }, [demo, user?.id]);
 
   // 当前状态与本地草稿持续同步，跳转登录前也会显式等待持久化完成.
   // 附件保存的是现有 addFiles 处理后的 base64/正文，不会额外上传原始文件。
@@ -331,7 +331,7 @@ export function MakePage() {
     navigate(location.pathname, { replace: true, state: null });
   }, [draftReady, location.pathname, location.state, navigate]);
 
-  // 嗅觉问卷做完带回来的结果：作为「你直接告诉我们」的设定进入同一条调香链路。
+  // 用户调查问卷做完带回来的结果：作为「你直接告诉我们」的设定进入同一条调香链路。
   useEffect(() => {
     if (!draftReady) return;
     const state = location.state as { quizResult?: { explicit: Record<string, string>; name: string; summary: string } } | null;
@@ -518,7 +518,7 @@ export function MakePage() {
           });
           return;
         }
-        navigate(`/app/asset/${w.id}`, { state: { fresh: true } });
+        navigate(`/app/asset/${w.id}`, { state: { freshReveal: true } });
         return;
       }
       window.setTimeout(go, 120);
@@ -1075,7 +1075,7 @@ export function MakePage() {
       </section>
 
       <div className="v4-make__main">
-      {/* 被动式 / 主动式：两种输入方式，出口是同一条链路。嗅觉问卷在右上角。 */}
+      {/* 被动式 / 主动式：两种输入方式，出口是同一条链路。用户调查问卷在右上角。 */}
       <div className="v3-switch">
         <ModeSwitch
           modes={MODES}
@@ -1322,7 +1322,7 @@ export function MakePage() {
       {/* 电脑端：创作台下方的三步说明（手机端不显示，避免拉长首屏） */}
       <ol className="v4-steps" aria-label="调香三步">
         {[
-          ['01', '投递生活线索', '一段文字、几张照片，或右上角的嗅觉问卷'],
+          ['01', '投递生活线索', '一段文字、几张照片，或右上角的用户调查问卷'],
           ['02', '解译 24 维感觉画像', '每个感觉都写明依据，不对可以先修正'],
           ['03', '生成专属气味作品', '名字、气味描述与封存的执行级配方'],
         ].map(([n, t, d]) => (

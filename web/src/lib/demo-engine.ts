@@ -225,7 +225,7 @@ async function analyse(input: DemoInput, withOverrides: boolean): Promise<Analys
   for (const d of order) {
     const o = origins[d];
     if (o === 'USER_EXPLICIT') {
-      dimensionEvidence.push({ dimension: d, band: f[d], sourceId: 'USER_EXPLICIT', observation: `你在嗅觉问卷里选择了「${DIM_CN[d]}」${f[d] === 'LOW' ? '轻一点' : '更强'}`, evidenceType: 'USER_SETTING' });
+      dimensionEvidence.push({ dimension: d, band: f[d], sourceId: 'USER_EXPLICIT', observation: `你在用户调查问卷里选择了「${DIM_CN[d]}」${f[d] === 'LOW' ? '轻一点' : '更强'}`, evidenceType: 'USER_SETTING' });
     } else if (o === 'USER_OVERRIDE') {
       dimensionEvidence.push({ dimension: d, band: f[d], sourceId: 'USER_OVERRIDE', observation: `你把「${DIM_CN[d]}」改成了${f[d] === 'HIGH' ? '更强' : f[d] === 'LOW' ? '更轻' : '适中'}`, evidenceType: 'USER_SETTING' });
     } else if (o === 'MODEL_INFERRED') {

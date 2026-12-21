@@ -1,5 +1,5 @@
 /**
- * 15 题嗅觉问卷 → 嗅觉 DNA → 带着结果去调香。
+ * 15 题用户调查问卷 → 嗅觉 DNA → 带着结果去调香。
  *
  * 问卷在本地完成、不扣费、不需要登录；结果只是「你直接告诉我们的偏好」，
  * 带回调香页后与文字/照片一起走同一条调香链路（一步完成下单，不额外加步骤）。
@@ -131,7 +131,7 @@ export function QuizPage() {
   const cur = answers[q.id];
   const readDims = draft.trim() ? Object.entries(customVotes(draft)) as Array<[Dimension, number]> : [];
   return (
-    <AppShell title="嗅觉问卷" back>
+    <AppShell title="用户调查问卷" back>
       <div className="ss-quiz">
         <div className="ss-quiz__progress" aria-label={`第 ${step + 1} 题，共 ${QUIZ.length} 题`}>
           <span>{String(step + 1).padStart(2, '0')} / {QUIZ.length}</span>

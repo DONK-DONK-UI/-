@@ -18,7 +18,11 @@ export function initDemoMode(): void {
   } catch { /* 隐私模式 */ }
 }
 
+// The local fixture server has no order or payment API.
+export const localPreview = import.meta.env.MODE === 'local-preview';
+
 export function isDemo(): boolean {
+  if (localPreview) return true;
   try {
     const v = localStorage.getItem(KEY);
     if (v === '1') return true;

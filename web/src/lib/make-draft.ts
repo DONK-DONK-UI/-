@@ -36,7 +36,7 @@ export interface MakeDraft {
   nowOpen: boolean;
   /** V2 创作入口：写一段 / 气味留影（照片）。主动式仍由 mode 表示。 */
   entry?: 'text' | 'photo';
-  /** 15 题嗅觉问卷带入的显式设定（维度 → 档位） */
+  /** 15 题用户调查问卷带入的显式设定（维度 → 档位） */
   feelingExplicit?: Record<string, string>;
   quizName?: string;
   quizSummary?: string;

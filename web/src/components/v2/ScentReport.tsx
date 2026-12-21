@@ -38,17 +38,25 @@ export function PendingBadge({ children = '演示规则 · 待产品确认' }: {
   return <span className="ss-pending">{children}</span>;
 }
 
-export function FeelingRadar({ feeling, compare, size = 220, label = '六组感觉强度' }: {
-  feeling: Feeling24D | null | undefined;
+export function FeelingRadar({ feeling, summary, compare, size = 220, label = '六组感觉强度' }: {
+  feeling?: Feeling24D | null;
+  summary?: ReturnType<typeof groupLevels>;
   /** 第二层（如：共同配方里的另一位参与者、修正前），虚线显示 */
   compare?: Feeling24D | null;
   size?: number;
   label?: string;
 }) {
-  const levels = groupLevels(feeling);
+  const levels = summary ?? groupLevels(feeling);
   const cmp = compare ? groupLevels(compare) : null;
   const c = size / 2;
-  const r = size / 2 - 34;
+  const compact = size <= 120;
+  const r = size / 2 - (compact ? 7 : 32);
+  // 统一显示刻度。轻档约占 28%，中档约占 60%，强档到外圈；不改变原始画像。
+  const radius = (l: (typeof levels)[number]) => {
+    if (!l.known) return 0.04;
+    const t = Math.max(0, Math.min(1, (l.value - 0.25) / 0.75));
+    return 0.28 + 0.72 * t * t * (3 - 2 * t);
+  };
   const pt = (i: number, v: number) => {
     const a = (Math.PI * 2 * i) / levels.length - Math.PI / 2;
     return [c + Math.cos(a) * r * v, c + Math.sin(a) * r * v] as const;
@@ -64,14 +72,16 @@ export function FeelingRadar({ feeling, compare, size = 220, label = '六组感�
           const [x, y] = pt(i, 1);
           return <line key={i} x1={c} y1={c} x2={x} y2={y} className="ss-radar__axis" />;
         })}
-        {cmp && <polygon points={poly(cmp.map((l) => l.value))} className="ss-radar__cmp" />}
-        <polygon points={poly(levels.map((l) => l.value))} className="ss-radar__area" />
+        {cmp && <polygon points={poly(cmp.map(radius))} className="ss-radar__cmp" />}
+        <polygon points={poly(levels.map(radius))} className="ss-radar__area" />
         {levels.map((l, i) => {
-          const [x, y] = pt(i, Math.max(0.04, l.value));
+          if (!l.known) return null;
+          const [x, y] = pt(i, radius(l));
           return <circle key={l.label} cx={x} cy={y} r={2.6} className="ss-radar__dot" />;
         })}
         {levels.map((l, i) => {
-          const [x, y] = pt(i, 1.24);
+          if (compact) return null;
+          const [x, y] = pt(i, 1 + 17 / r);
           return (
             <text key={l.label} x={x} y={y} textAnchor="middle" dominantBaseline="middle"
               className={`ss-radar__label ${l.known ? '' : 'is-empty'}`}>{l.label}</text>

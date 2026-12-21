@@ -44,7 +44,7 @@ export function AppRoutesV2() {
         <Route index element={<Navigate to="/app/make" replace />} />
         <Route path="make" element={<MakePage />} />
         <Route path="sample" element={<SamplePage />} />
-        {/* V2：15 题嗅觉问卷 → 嗅觉 DNA → 带回调香页 */}
+        {/* V2：15 题用户调查问卷 → 嗅觉 DNA → 带回调香页 */}
         <Route path="quiz" element={<QuizPage />} />
         {/* V2：共同创作（共享复配配方） */}
         <Route path="shared" element={<SharedListPage />} />

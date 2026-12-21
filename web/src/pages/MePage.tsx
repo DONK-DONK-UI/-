@@ -17,7 +17,8 @@ import {
   Plus, Sparkles, Star, Loader2, CheckCircle2, ShoppingBag, Users, Lock,
 } from 'lucide-react';
 import { FeelingRadar, PendingBadge } from '../components/v2/ScentReport';
-import { DIM_CN, DIMENSIONS, BAND_LEVEL, bandOf, highDims, type Band, type Feeling24D } from '../lib/dimensions';
+import { cardBackground } from '../lib/share-card';
+import { groupLevels, legacyFeeling, knownCount, DIM_CN, DIMENSIONS, BAND_LEVEL, bandOf, highDims, type Band, type Feeling24D } from '../lib/dimensions';
 import type { SharedSummary } from '../lib/shared-api';
 
 /**
@@ -47,7 +48,7 @@ import { BirthdayTripletPicker } from '../components/BirthdayTripletPicker';
 import { WorkCard } from '../components/WorkCard';
 import { useAuth, type UserProfile } from '../lib/auth';
 import { GROWTH_LEVELS, computeGrowthProfile, parseAstroWuxing, type GrowthStatus } from '../lib/astro-wuxing';
-import { isDemo } from '../lib/demo-mode';
+import { isDemo, localPreview } from '../lib/demo-mode';
 import { listDemoWorks } from '../lib/demo-engine';
 
 interface Asset {
@@ -61,6 +62,8 @@ interface Asset {
   createdAt: string;
   /** 作品卡上的感受小标签，取自画像的 high 值。 */
   feelings?: string[];
+  cardTone?: string;
+  feelingProfile?: { label: string; high: string[]; low: string[] }[];
   feeling24D?: Feeling24D | null;
 }
 
@@ -111,6 +114,7 @@ export function MePage() {
   const [hasSurvey, setHasSurvey] = useState(false);
   const [tab, setTab] = useState<OrderTab>('UNPAID');
   /** 「我的」下面的三个大标签，默认落在作品上。 */
+  const [showAllWorks, setShowAllWorks] = useState(false);
   const [meTab, setMeTab] = useState<MeTab>('WORKS');
   const [editing, setEditing] = useState<'email' | 'address' | 'birthday' | null>(null);
   const [reviewing, setReviewing] = useState<Order | null>(null);
@@ -126,7 +130,10 @@ export function MePage() {
   const loadAssets = () => {
     fetch('/api/me/assets', { cache: 'no-store' })
       .then((r) => r.json())
-      .then((d) => setAssets(d.assets ?? []))
+      .then((d) => {
+        const saved = localPreview ? listDemoWorks().map(w => ({ ...w, listingId: null })) : [];
+        setAssets([...saved, ...(d.assets ?? [])]);
+      })
       .catch(() => setAssets([]));
   };
 
@@ -279,7 +286,16 @@ export function MePage() {
   // 计入解锁的共享配方：已共同确认、至少 2 人留下线索、且我也留下了线索。
   const countedShared = (shared ?? []).filter((x) =>
     x.status === 'confirmed' && x.contributorsCount >= DEMO_RULE.minParticipants && x.iContributed).length;
-  const trajectory = averageFeeling((assets ?? []).map((a) => a.feeling24D));
+  const track = (assets ?? []).map(a => ({
+    work: a, feeling: knownCount(a.feeling24D) ? a.feeling24D : legacyFeeling(a.feelingProfile),
+  }));
+  // 逐轴平均，避免先把均值舍入为三档，抹掉作品之间的差异。
+  const profiles = track.filter(item => item.feeling).map(item => groupLevels(item.feeling));
+  const trajectory = profiles.length ? profiles[0].map(({ label }, axis) => {
+    const values = profiles.map(profile => profile[axis]).filter(level => level.known);
+    const sum = values.reduce((total, level) => total + level.value, 0);
+    return { label, known: values.length, value: values.length ? sum / values.length : 0 };
+  }) : null;
   const passportCode = user.uid ? `NO. ${user.uid}` : 'NO. SP-0001';
 
   return (
@@ -390,27 +406,36 @@ export function MePage() {
         <section className="ss-card" aria-label="个人气味 IP">
           <div className="ss-row ss-row--between">
             <h3>我的气味轨迹</h3>
-            <span className="ss-meta">{(assets ?? []).filter((a) => a.feeling24D).length} 件作品</span>
+            <span className="ss-meta">{assets === null ? '读取中…' : `${worksCount} 件作品`}</span>
           </div>
-          {trajectory ? (
-            <>
-              <FeelingRadar feeling={trajectory} size={200} label="所有作品的平均气味方向" />
-              {highDims(trajectory).length > 0 && (
-                <p className="ss-stat">你的作品反复出现：{highDims(trajectory).slice(0, 5).map((d) => DIM_CN[d]).join('、')}</p>
-              )}
-              <div className="ss-traj" aria-label="每件作品的气味方向">
-                {(assets ?? []).filter((a) => a.feeling24D).map((a) => (
-                  <button key={a.id} type="button" className="ss-traj__item" onClick={() => navigate(`/app/asset/${a.id}`)}>
-                    <FeelingRadar feeling={a.feeling24D} size={120} label={a.name} />
-                    <strong>{a.name}</strong>
-                    <small>{fmtDay(a.createdAt)}</small>
-                  </button>
-                ))}
-              </div>
-            </>
-          ) : (
-            <p>留下第一件作品后，这里会画出你偏好的气味方向，并随作品增多慢慢成形。</p>
+          {trajectory && (
+            <div className="ss-traj-summary">
+              <FeelingRadar summary={trajectory} size={232} label="有画像作品的平均气味方向" />
+              <p className="ss-stat">综合 {profiles.length} 件作品 · 未记录的方向不计入平均</p>
+            </div>
           )}
+          {track.length ? (
+            <>
+            <div className="ss-traj" id="scent-trajectory" aria-label="每件作品的气味方向">
+              {(showAllWorks ? track : track.slice(0, 2)).map(({work, feeling}) => (
+                <button key={work.id} type="button" className="ss-traj__item" onClick={() => navigate(`/app/asset/${work.id}`)}>
+                  <div className="ss-traj__art" style={cardBackground(work)}>
+                    {feeling ? <FeelingRadar feeling={feeling} size={120} label={work.name} /> : '暂无画像'}
+                  </div>
+                  <strong>{work.name}</strong>
+                  <small>{fmtDay(work.createdAt)}</small>
+                </button>
+              ))}
+            </div>
+            {worksCount > 2 && (
+              <button type="button" className="ss-traj-toggle" aria-controls="scent-trajectory"
+                aria-expanded={showAllWorks} onClick={() => setShowAllWorks(!showAllWorks)}>
+                {showAllWorks ? '收起作品' : `展开全部 ${worksCount} 件作品`}
+                <ChevronRight size={15} aria-hidden="true" />
+              </button>
+            )}
+            </>
+          ) : assets !== null && <p>留下第一件作品后，这里会画出你的气味方向。</p>}
           <GrowthLadder growth={growth} />
           <button type="button" className="app-btn app-btn--ghost app-btn--block" style={{ marginTop: 12 }} onClick={() => navigate('/app/shared')}>
             <Users size={15} /> 共同创作{shared && shared.length ? ` · ${shared.length} 个进行中/已完成` : ''}

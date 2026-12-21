@@ -830,6 +830,8 @@ export function registerAppRoutes(app) {
                     .slice(0, 4),
                 /* V2「气味轨迹」：只给持有者自己的 24 维档位，用于在「我的」页画轨迹。 */
                 feeling24D: publicRecord(a.certificateId)?.feeling24D ?? null,
+                // Older works retain named high/low observations even without a 24D certificate.
+                feelingProfile: (a.feelingProfile ?? []).map(({ label, high, low }) => ({ label, high, low })),
             })),
         });
     });

@@ -59,8 +59,21 @@ export function groupLevels(f: Feeling24D | null | undefined): Array<{ label: st
   return GROUPS.map((g) => {
     const known = g.dims.filter((d) => bandOf(f, d) !== 'UNKNOWN');
     const sum = g.dims.reduce((s, d) => s + BAND_LEVEL[bandOf(f, d)], 0);
-    return { label: g.label, value: known.length ? sum / g.dims.length : 0, known: known.length };
+    return { label: g.label, value: known.length ? sum / known.length : 0, known: known.length };
   });
+}
+
+// 旧作品只保存了强、轻标签，不推断未记录的档位。
+export function legacyFeeling(groups?: { label: string; high: string[]; low: string[] }[]): Feeling24D | null {
+  const out: Feeling24D = {};
+  for (const g of groups ?? []) {
+    const group = GROUPS.find(item => item.label === g.label);
+    for (const d of group?.dims ?? []) {
+      if (g.high?.includes(DIM_CN[d])) out[d] = 'HIGH';
+      else if (g.low?.includes(DIM_CN[d])) out[d] = 'LOW';
+    }
+  }
+  return Object.keys(out).length ? out : null;
 }
 
 export function knownCount(f: Feeling24D | null | undefined): number {

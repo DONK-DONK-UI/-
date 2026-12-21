@@ -178,7 +178,7 @@
 .v3-dna-hero__divider::before, .v3-dna-hero__divider::after { content: ''; width: 64px; height: 1px; background: linear-gradient(90deg, transparent, rgba(200, 164, 93, .7)); }
 .v3-dna-hero__divider::after { transform: scaleX(-1); }
 
-/* ── 顶栏：嗅觉问卷入口（右上角） ─────────────────────────── */
+/* ── 顶栏：用户调查问卷入口（右上角） ─────────────────────────── */
 .v3-bar-actions { display: flex; align-items: center; gap: 8px; }
 .v3-quiz-pill {
   display: inline-flex; align-items: center; gap: 6px;
@@ -188,6 +188,13 @@
   font-size: 13px; font-weight: 500; letter-spacing: .04em; color: var(--sf-ink-1);
   cursor: pointer; position: relative; white-space: nowrap;
   transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+@media (max-width: 390px) {
+  .v3-quiz-pill { padding: 0 9px; font-size: 12px; gap: 4px; }
+  .v3-bar-actions { gap: 5px; }
+}
+@media (max-width: 350px) {
+  .v3-quiz-pill svg { display: none; }
 }
 .v3-quiz-pill:hover { border-color: var(--v3-gold); box-shadow: 0 6px 16px -8px rgba(24, 54, 43, .35); }
 .v3-quiz-pill:active { transform: scale(.97); }
@@ -246,7 +253,7 @@
 .v3-demo-bar b { font-weight: 600; color: var(--sf-ink-1); }
 .v3-demo-bar button { margin-left: auto; flex: none; border: 0; background: none; color: var(--sf-gold-text, #A88240); font-size: 12px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
-/* 嗅觉问卷：自定义 */
+/* 用户调查问卷：自定义 */
 .ss-quiz__opt--custom { border-style: dashed; }
 .v3-custom { display: grid; gap: 8px; margin-top: 2px; padding: 12px; border-radius: 14px; border: 1px solid var(--v3-gold); background: #FFFDF6; animation: v3-rise .35s ease both; }
 .v3-custom textarea, .v3-custom textarea:focus, .v3-custom textarea:focus-visible { box-shadow: none !important; outline: none !important; }

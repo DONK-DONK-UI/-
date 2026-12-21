@@ -1,5 +1,5 @@
 /**
- * 15 题嗅觉问卷 →「嗅觉 DNA」。
+ * 15 题用户调查问卷 →「嗅觉 DNA」。
  *
  * 甲方截图：竞品「AI 调香」问卷式 15 题 → 嗅觉 DNA 报告和配方。
  * 这里的落地方式：每个选项只对真实 24 维投票（+1 = 想要更强，-1 = 想要更轻），
@@ -224,7 +224,7 @@ export function scoreQuiz(answers: QuizAnswers): QuizResult {
     ? `你偏好${likes.slice(0, 3).join('、')}的气味${avoids.length ? `，不太想要${avoids.slice(0, 2).join('、')}` : ''}。`
     : '你的偏好比较均衡，没有特别想放大的方向。';
   const summary = [
-    `嗅觉问卷：${phrases.join('、')}。`,
+    `用户调查问卷：${phrases.join('、')}。`,
     likes.length ? `偏好：${likes.join('、')}。` : '',
     avoids.length ? `避开：${avoids.join('、')}。` : '',
   ].filter(Boolean).join('');

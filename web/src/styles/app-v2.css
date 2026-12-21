@@ -328,15 +328,30 @@
 .ss-ip-step b { font-weight: 500; color: var(--sf-ink-1); }
 .ss-bar { height: 6px; border-radius: 6px; background: var(--sf-line-2); overflow: hidden; margin-top: 8px; }
 .ss-bar i { display: block; height: 100%; background: linear-gradient(90deg, #18362B, #2F6450); }
-.ss-traj { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; }
-.ss-traj::-webkit-scrollbar { display: none; }
+.ss-traj-summary .ss-radar { max-width: 320px; }
+.ss-traj-summary .ss-radar svg { display:block; }
+.ss-traj-summary .ss-stat { text-align:center; margin: 0 0 14px; }
+.ss-traj { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; padding: 6px 0; }
+.ss-traj-toggle {
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  width: 100%; min-height: 40px; font: inherit; font-size: 13px; color: var(--sf-ink-2);
+  background: transparent; border: 0; cursor: pointer;
+}
+.ss-traj-toggle svg { transform: rotate(90deg); }
+.ss-traj-toggle[aria-expanded="true"] svg { transform: rotate(-90deg); }
 .ss-traj__item {
-  flex: none; width: 104px; padding: 8px; border-radius: 12px; background: var(--sf-card-2);
+  min-width: 0; overflow: hidden; padding: 0 0 9px; border-radius: 12px; background: var(--sf-card-2);
   border: 1px solid var(--sf-line); font: inherit; text-align: left; cursor: pointer; color: var(--sf-ink-1);
 }
-.ss-traj__item strong { display: block; font: 500 13px/1.4 var(--sf-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ss-traj__item small { font-size: 11px; color: var(--sf-ink-3); }
-.ss-traj__item .ss-radar { max-width: 88px; }
+.ss-traj__item strong { display: block; margin: 9px 10px 1px; font: 500 13px/1.4 var(--sf-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ss-traj__item small { margin: 0 10px; font-size: 11px; color: var(--sf-ink-3); }
+.ss-traj__art { aspect-ratio: 1; display: grid; place-items: center; color: white; font-size: 12px; }
+.ss-traj__item .ss-radar { width: 92%; }
+.ss-traj__item .ss-radar svg { display: block; }
+.ss-traj__art .ss-radar__ring { stroke: rgba(255,255,255,.34); }
+.ss-traj__art .ss-radar__axis { stroke: rgba(255,255,255,.21); }
+.ss-traj__art .ss-radar__area { stroke: #fff9e9; fill: rgba(255,250,218,.17); stroke-width: 1.75; }
+.ss-traj__art .ss-radar__dot { fill: #f8d995; stroke: #fff9e9; }
 .ss-traj__item .ss-radar__label { display: none; }
 .ss-sub { margin: 18px 0 10px; font: 500 15px/1.4 var(--sf-serif); color: var(--sf-ink-1); }
 

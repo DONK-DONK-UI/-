@@ -1,3 +1,4 @@
+import { legacyFeeling } from '../lib/dimensions';
 /**
  * 作品页 —— 一件气味作品的完整结果。
  *
@@ -328,6 +329,7 @@ export function AssetPage() {
 
   const f24 = work.feeling24D && knownCount(work.feeling24D) > 0 ? work.feeling24D : null;
   const origins = work.feelingOrigins ?? null;
+  const legacy = f24 ? null : legacyFeeling(work.feelingProfile);
   const userSet = f24 ? Object.keys(f24).filter((d) => ['USER_EXPLICIT', 'USER_OVERRIDE'].includes(originOf(origins, d))) : [];
   const roles = Object.entries(work.structureSummary ?? {}).filter(([, n]) => Number(n) > 0);
   const readableRefs = (work.evidence_refs ?? [])
@@ -1050,7 +1052,10 @@ export function AssetPage() {
                 </details>
               </>
             ) : (
-              <Portrait groups={work.feelingProfile} />
+              <>
+                {legacy && <FeelingRadar feeling={legacy} />}
+                <Portrait groups={work.feelingProfile} />
+              </>
             )
           )}
 
