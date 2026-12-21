@@ -1297,12 +1297,13 @@ function FormulaBatchPanel({
 
 function TeamCreators() {
   const [uid,setUid] = useState('');
+  const [accounts,setAccounts] = useState<{uid:string;username:string}[]>([]);
   const [members,setMembers] = useState<{uid:string;username:string}[]>([]);
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState('');
   const url='/api/admin/team-creators';
   async function update(target?:string, enabled=false) {
-    if (target && !window.confirm((enabled ? '开通' : '撤销') + target + ' 的数字创作免付资格？')) return;
+    if (target && !window.confirm((enabled ? '开通' : '撤销') + (accounts.find(a=>a.uid===target)?.username ?? '') + ' ' + target + ' 的数字创作免付资格？')) return;
     setBusy(true);
     setMessage('');
     try {
@@ -1313,7 +1314,9 @@ function TeamCreators() {
       }
       const r=await fetch(url,{cache:'no-store'});
       if (!r.ok) throw Error('读取名单失败，请重新登录');
-      setMembers((await r.json()).members);
+      const data = await r.json();
+      setMembers(data.members);
+      setAccounts(data.accounts ?? []);
     } catch (e) { setMessage(e instanceof Error ? e.message : '网络异常，请刷新名单'); }
     finally { setBusy(false); }
   }
@@ -1322,6 +1325,11 @@ function TeamCreators() {
     <summary style={{cursor:'pointer'}}>团队创作免付 · {members.length} 人</summary>
     <p>仅本人新生成的数字作品免费，持续生效直至撤销。充值、市集和实物照常收费。</p>
     <form style={{display:'flex',gap:8,flexWrap:'wrap'}} onSubmit={e=>{e.preventDefault();void update(uid.trim().toUpperCase(),true)}}>
+      <select aria-label="已有账号与 UID" style={{maxWidth:'100%',padding:8}} disabled={busy}
+        value={accounts.some(a=>a.uid===uid) ? uid : ''} onChange={e=>setUid(e.target.value)}>
+        <option value="">选择已有账号（{accounts.length}）</option>
+        {accounts.map(a=><option key={a.uid} value={a.uid}>{a.username} · {a.uid}{members.some(m=>m.uid===a.uid) ? '（已开通）' : ''}</option>)}
+      </select>
       <input aria-label="团队成员 UID" placeholder="SP-XXXXXX" required pattern="[sS][pP]-[a-zA-Z0-9]{6}" value={uid} onChange={e=>setUid(e.target.value)} />
       <button disabled={busy} className="adm-btn adm-btn--primary">开通免付</button>
       <button type="button" disabled={busy} className="adm-btn" onClick={()=>void update()}>刷新</button>

@@ -47,7 +47,7 @@ import { buildInterpretation } from "./interpretation.js";
 import { attachUser, publicUser, requireUser } from "./auth.js";
 import { chooseTone } from "./card-tone.js";
 import { creators, isCreator } from "./team.js";
-import { getByUid, adjustBalance, adjustBalanceIfSufficient, findById } from "./users.js";
+import { listUsers, getByUid, adjustBalance, adjustBalanceIfSufficient, findById } from "./users.js";
 import { publicRecord, sealedRecord, saveCertificate } from "./certificate-store.js";
 import { PersistentMap } from "./storage.js";
 
@@ -435,7 +435,7 @@ export function registerAppRoutes(app: Express) {
     return res.json({tone});
   });
   app.get("/api/admin/team-creators", requireAdminLocal, (_req: Request, res: Response) => {
-    res.set("Cache-Control", "no-store").json({members: Array.from(creators.entries()).map(([id,m]) =>
+    res.set("Cache-Control", "no-store").json({accounts: listUsers().map(({ username, uid }) => ({ username, uid })), members: Array.from(creators.entries()).map(([id,m]) =>
       ({...m, username:findById(id)?.username ?? "已注销"}))});
   });
   app.post("/api/admin/team-creators", requireAdminLocal, (req: Request, res: Response) => {

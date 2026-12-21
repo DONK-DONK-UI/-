@@ -1,7 +1,7 @@
 /**
  * 纯前端 HTML5 Canvas「作品档案 · 气味典藏卡」PNG 生成器（零外部依赖）。
  *
- * 视觉规范：米白宣纸浅底（#F4F0E6）+ 顶部居中 SUNSHINE 滴管徽标 + 中间圆角横版深色质感卡（随香调动态配色）+ 衬线主引文与手记。
+ * 视觉规范：米白宣纸浅底+ 顶部居中 SUNSHINE 滴管徽标 + 中间圆角横版深色质感卡（随香调动态配色）+ 衬线主引文与手记。
  */
 export interface ShareCardPayload {
   cardTone?: string;
@@ -90,7 +90,7 @@ export interface CardThemePalette {
 const palettes = {
   rose:   ['#af5674','#4e152f','#ffd5cd',/玫瑰|蔷薇|樱|桃花|花瓣|胭脂|红绒/],
   ocean:  ['#308baa','#10345b','#afeefa',/海|潮|浪|盐|水|蓝|雨|湖|溪/],
-  tea:    ['#639074','#103f36','#d3edb4',/茶|林|叶|竹|青苔|草|绿/],
+  tea:    ['#639074','#103f36','#d3edb4',/青木|茶|林|叶|竹|青苔|草|绿/],
   cedar:  ['#976248','#422a28','#f9c893',/雪松|木|岩|檀|松|树/],
   amber:  ['#ba773a','#612e1c','#ffdfa6',/琥珀|蜜|夕|暮|焚香|暖|金/],
   iris:   ['#8866ae','#392553','#e8cbff',/紫|薰衣|鸢尾|梦|丁香|藤/],
@@ -142,7 +142,7 @@ function drawPaperTexture(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.save();
   // 1. 极轻微的宣纸颗粒肌理（确定性伪随机分布，零耗时）
   let seed = 137;
-  for (let i = 0; i < 2400; i += 1) {
+  for (let i = 0; i < 18500; i += 1) {
     seed = (seed * 16807) % 2147483647;
     const x = seed % w;
     seed = (seed * 16807) % 2147483647;
@@ -153,7 +153,7 @@ function drawPaperTexture(ctx: CanvasRenderingContext2D, w: number, h: number) {
 
   // 2. 极细宣纸短纤维纹路（低透明度，自然不脏）
   ctx.lineWidth = 0.7;
-  for (let i = 0; i < 180; i += 1) {
+  for (let i = 0; i < 1450; i += 1) {
     seed = (seed * 16807) % 2147483647;
     const x = seed % w;
     seed = (seed * 16807) % 2147483647;
@@ -179,7 +179,7 @@ function drawPaperTexture(ctx: CanvasRenderingContext2D, w: number, h: number) {
   );
   vignette.addColorStop(0, 'rgba(145, 122, 88, 0)');
   vignette.addColorStop(0.68, 'rgba(145, 122, 88, 0.04)');
-  vignette.addColorStop(1, 'rgba(118, 94, 62, 0.14)');
+  vignette.addColorStop(1, 'rgba(118, 94, 62, 0.055)');
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, w, h);
   ctx.restore();
@@ -187,7 +187,7 @@ function drawPaperTexture(ctx: CanvasRenderingContext2D, w: number, h: number) {
 
 export function renderScentShareCardDataUrl(payload: ShareCardPayload): string {
   const W = 750;
-  const H = 1040;
+  const H = 1000;
   const canvas = document.createElement('canvas');
   canvas.width = W * 2;
   canvas.height = H * 2;
@@ -195,130 +195,100 @@ export function renderScentShareCardDataUrl(payload: ShareCardPayload): string {
   if (!ctx) throw new Error('CANVAS_UNAVAILABLE');
 
   ctx.scale(2, 2);
-  // 1. 宣纸米黄纵向渐变底（#EFE8DA -> #EBE2D0 -> #E3D8C3）+ 纤维颗粒与暖棕暗角
-  const paperGrad = ctx.createLinearGradient(0, 0, 0, H);
-  paperGrad.addColorStop(0, '#EFE8DA');
-  paperGrad.addColorStop(0.5, '#EBE2D0');
-  paperGrad.addColorStop(1, '#E3D8C3');
-  ctx.fillStyle = paperGrad;
+
+  const paper = ctx.createLinearGradient(0, 0, W, H);
+  paper.addColorStop(0, '#fcfaf5');
+  paper.addColorStop(1, '#f5f1ea');
+  ctx.fillStyle = paper;
   ctx.fillRect(0, 0, W, H);
-  drawPaperTexture(ctx, W, H);
 
-  // 2. 顶部居中：SUNSHINE 滴管矢量 Logo + 作品档案 · PERSONAL SCENT ARCHIVE
-  drawDropperLogo(ctx, W / 2, 48, 36, '#1E2A23');
-
-  ctx.save();
+  const serif = '"Songti SC", "Noto Serif SC", SimSun, serif';
+  const roman = 'Georgia, "Times New Roman", serif';
+  const ink = '#23342c';
+  drawDropperLogo(ctx, 375, 51, 49, ink);
+  ctx.fillStyle = ink;
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#2B2A27';
-  ctx.font = '500 22px Georgia, "Times New Roman", serif';
-  ctx.fillText('S U N S H I N E', W / 2, 114);
+  ctx.font = '26px ' + roman;
+  ctx.letterSpacing = '1.3px';
+  ctx.fillText('SUNSHINE', 375, 127);
+  ctx.font = '18px ' + serif;
+  ctx.fillText('作品档案', 375, 152);
+  ctx.font = '11px ' + serif;
+  ctx.letterSpacing = '0.8px';
+  ctx.fillText('作品档案 · PERSONAL SCENT ARCHIVE', 375, 174);
 
-  ctx.fillStyle = '#524E46';
-  ctx.font = '400 15px "Songti SC", "Noto Serif SC", "SimSun", serif';
-  ctx.fillText('作 品 档 案    /    PERSONAL SCENT ARCHIVE', W / 2, 147);
-
-  ctx.fillStyle = '#8B8579';
-  ctx.font = '500 11px "PingFang SC", "Microsoft YaHei", sans-serif';
-
-  ctx.restore();
-
-  // 3. 中间带投影的圆角横版深色质感卡（随香调动态配色）
   const theme = resolveCardTheme(payload);
-  const cardX = 52;
-  const cardY = 200;
-  const cardW = W - 104;
-  const cardH = 266;
-
+  const jade = theme.end === palettes.tea[1];
+  const wash = ctx.createLinearGradient(50, 212, 700, 512);
+  wash.addColorStop(0, jade ? '#354c42' : theme.start);
+  wash.addColorStop(1, jade ? '#1b3028' : theme.end);
   ctx.save();
-  ctx.shadowColor = 'rgba(15, 24, 19, 0.24)';
-  ctx.shadowBlur = 24;
-  ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = 12;
-  const cardGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
-  cardGrad.addColorStop(0, theme.start);
-  cardGrad.addColorStop(1, theme.end);
-  ctx.fillStyle = cardGrad;
-  roundRect(ctx, cardX, cardY, cardW, cardH, 14);
+  roundRect(ctx, 50, 212, 650, 300, 11);
+  ctx.shadowColor = 'rgba(42,28,16,.32)';
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 9;
+  ctx.shadowOffsetX = 6;
+  ctx.fillStyle = wash;
   ctx.fill();
-  ctx.restore();
-
-  // 卡片内部同心星轨细弧线（裁剪在卡片内）
-  ctx.save();
-  roundRect(ctx, cardX, cardY, cardW, cardH, 14);
+  ctx.shadowColor = 'transparent';
   ctx.clip();
-
-  const cx = cardX + cardW * .78, cy = cardY + cardH * .38;
-  const light = ctx.createRadialGradient(cx,cy,0,cx,cy,252);
-  light.addColorStop(0,theme.accent+'88');
-  light.addColorStop(1,theme.accent+'00');
-  ctx.fillStyle = light;
-  ctx.fillRect(cardX,cardY,cardW,cardH);
-  ctx.strokeStyle = theme.accent+'58';
-  ctx.lineWidth = .9;
-  for (let i=0;i<27;i++) {
+  if (!jade) {
+    ctx.fillStyle = 'rgba(22,19,19,.29)';
+    ctx.fillRect(50, 212, 650, 300);
+  }
+  ctx.lineWidth = 0.65;
+  ctx.strokeStyle = '#fff9ed22';
+  for (const angle of [-0.44, 0.64]) {
     ctx.beginPath();
-    ctx.ellipse(cx,cy,56+i*4,94+i*3,.04*i,0,2*Math.PI);
+    ctx.ellipse(375, 350, 119, 140, angle, 0, Math.PI * 2);
     ctx.stroke();
   }
-
-  // 卡片内细框
-  ctx.strokeStyle = theme.accent+'72';
+  ctx.strokeStyle = '#fff9edde';
   ctx.lineWidth = 1;
-  roundRect(ctx, cardX + 10, cardY + 10, cardW - 20, cardH - 20, 9);
-  ctx.stroke();
+  ctx.strokeRect(67, 229, 616, 266);
   ctx.restore();
+  drawPaperTexture(ctx, W, H);
 
-  // 卡片左上角标：DIGITAL SCENT / PERSONAL EDITION
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
-  ctx.font = '500 11px "PingFang SC", "Microsoft YaHei", sans-serif';
-  ctx.fillText('DIGITAL SCENT  /  PERSONAL EDITION', cardX + 28, cardY + 38);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#fffcf4';
+  ctx.font = '11px Arial, sans-serif';
+  ctx.letterSpacing = '0.45px';
+  ctx.fillText('DIGITAL SCENT / PERSONAL EDITION', 85, 260);
+  ctx.font = '40px ' + serif;
+  ctx.letterSpacing = '2px';
+  if (ctx.measureText(payload.name).width > 580) ctx.font = '30px ' + serif;
+  ctx.fillText(wrapLines(ctx, payload.name, 580, 1)[0] || '', 85, 441, 580);
+  ctx.font = '16px ' + serif;
+  ctx.letterSpacing = '1px';
+  ctx.fillText('属于你的气味作品', 85, 473);
 
-  // 卡片右上角微弱香调名（若存在）
-  if (payload.scentFamily) {
-    ctx.save();
-    ctx.textAlign = 'right';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.50)';
-    ctx.font = '400 12px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText(payload.scentFamily, cardX + cardW - 28, cardY + 38, 235);
-    ctx.restore();
-  }
-
-  // 卡片左下：大号衬线作品名 + 属于你的气味作品
-  ctx.fillStyle = '#FAF7F0';
-  ctx.font = '600 42px "Songti SC", "Noto Serif SC", "SimSun", Georgia, serif';
-  const titleLines = wrapLines(ctx, payload.name, cardW - 60, 1);
-  ctx.fillText(titleLines[0] || payload.name, cardX + 28, cardY + cardH - 58);
-
-  ctx.fillStyle = 'rgba(250, 247, 240, 0.72)';
-  ctx.font = '400 14px "PingFang SC", "Microsoft YaHei", sans-serif';
-  ctx.fillText('属于你的气味作品', cardX + 28, cardY + cardH - 28);
-
-  // 4. 下方主引文（两行大号衬线）
-  const bodyX = 56;
-  const bodyW = W - 112;
-  let y = cardY + cardH + 74;
-
+  const bodyX = 50, bodyW = 650;
+  let y = 590;
   const mainQuote = (payload.tagline || payload.quote || payload.empathyText).trim();
-  ctx.fillStyle = '#2A2824';
-  ctx.font = '600 28px "Songti SC", "Noto Serif SC", "SimSun", Georgia, serif';
-  const leadLines = wrapLines(ctx, mainQuote, bodyW, 2);
-  leadLines.forEach((ln) => {
-    ctx.fillText(ln, bodyX, y);
-    y += 44;
-  });
-
-  // 5. 正文手记
-  y += 14;
-  ctx.fillStyle = '#4B473F';
-  ctx.font = '400 22px "Songti SC", "PingFang SC", "Microsoft YaHei", serif';
-  const noteText = payload.empathyText.trim() === mainQuote ? "" : payload.empathyText.trim();
-  const noteLines = wrapLines(ctx, noteText, bodyW, 4);
-  noteLines.forEach((ln) => {
-    ctx.fillText(ln, bodyX, y);
-    y += 35;
-  });
-
-  // 6. 带引号收尾句
+  ctx.fillStyle = ink;
+  ctx.font = '28px ' + serif;
+  let leadLines = wrapLines(ctx, mainQuote, bodyW, 2);
+  // 优先在接近中点的停顿处分行，避免第二行只剩几个字。
+  if (leadLines.length === 2) {
+    const breaks = Array.from(mainQuote.matchAll(/[，。；！？]/g), m => m.index! + 1)
+      .map(i => [mainQuote.slice(0,i), mainQuote.slice(i).trim()])
+      .filter(pair => pair.every(line => line && ctx.measureText(line).width <= bodyW));
+    const gap = (pair:string[]) => Math.abs(pair[0].length - pair[1].length);
+    if (breaks.length) leadLines = breaks.sort((a,b)=>gap(a)-gap(b))[0];
+  }
+  for (const line of leadLines) {
+    ctx.fillText(line, bodyX, y, bodyW);
+    y += 40;
+  }
+  y += 16;
+  ctx.letterSpacing = '0.55px';
+  ctx.fillStyle = '#394239';
+  ctx.font = '18px ' + serif;
+  const noteText = payload.empathyText.trim() === mainQuote ? '' : payload.empathyText.trim();
+  for (const line of wrapLines(ctx, noteText, bodyW, 4)) {
+    ctx.fillText(line, bodyX, y, bodyW);
+    y += 32;
+  }
   const closingRaw = (
     payload.interpretation
     || (payload.quote && payload.quote !== mainQuote ? payload.quote : '')
@@ -327,8 +297,8 @@ export function renderScentShareCardDataUrl(payload: ShareCardPayload): string {
   ).trim();
   const closingText = !closingRaw || [noteText,mainQuote].includes(closingRaw) ? "" : closingRaw.startsWith('“') ? closingRaw : `“${closingRaw}”`;
   y += 14;
-  ctx.fillStyle = '#6D675C';
-  ctx.font = '400 19px "Songti SC", "PingFang SC", "Microsoft YaHei", serif';
+  ctx.fillStyle = '#42483f';
+  ctx.font = '16px "Songti SC", "Noto Serif SC", SimSun, serif';
   const closingLines = wrapLines(ctx, closingText, bodyW, 2);
   closingLines.forEach((ln) => {
     ctx.fillText(ln, bodyX, y);
@@ -336,22 +306,22 @@ export function renderScentShareCardDataUrl(payload: ShareCardPayload): string {
   });
 
   // 7. 底部细分割线 + PERSONAL SCENT ARCHIVE + 日期 + 落款
-  const footLineY = H - 110;
-  ctx.strokeStyle = 'rgba(43, 41, 37, 0.14)';
+  const footLineY = H - 105;
+  ctx.strokeStyle = 'rgba(133, 95, 54, 0.36)';
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(bodyX, footLineY);
   ctx.lineTo(W - bodyX, footLineY);
   ctx.stroke();
 
-  ctx.fillStyle = '#6D675C';
-  ctx.font = '500 12px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = '#42483f';
+  ctx.font = '15px Georgia, serif';
   ctx.fillText('PERSONAL SCENT ARCHIVE', bodyX, footLineY + 34);
 
   ctx.save();
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#6D675C';
-  ctx.font = '400 13px Georgia, "Times New Roman", serif';
+  ctx.fillStyle = '#42483f';
+  ctx.font = '400 16px Georgia, "Times New Roman", serif';
   ctx.fillText(payload.dateText, W - bodyX, footLineY + 34);
   ctx.restore();
 
@@ -360,8 +330,8 @@ export function renderScentShareCardDataUrl(payload: ShareCardPayload): string {
     : '以此气味，记下此刻的风景与温度';
   ctx.save();
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#8B8579';
-  ctx.font = '400 13px "Songti SC", "PingFang SC", sans-serif';
+  ctx.fillStyle = '#394239';
+  ctx.font = '16px "Songti SC", "Noto Serif SC", SimSun, serif';
   ctx.fillText(footerSign, W / 2, footLineY + 68, bodyW);
   ctx.restore();
 
