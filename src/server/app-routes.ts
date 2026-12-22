@@ -50,7 +50,8 @@ import { chooseTone } from "./card-tone.js";
 import { creators, isCreator } from "./team.js";
 import { listUsers, getByUid, adjustBalance, adjustBalanceIfSufficient, findById } from "./users.js";
 import { publicRecord, sealedRecord, saveCertificate } from "./certificate-store.js";
-import { PersistentMap } from "./storage.js";
+import { issueCodes, listCodes, redeemCode, revokeCode } from "./creation-codes.js";
+import { consumeRate, PersistentMap } from "./storage.js";
 
 interface ScentWish {
   id: string;
@@ -435,6 +436,31 @@ export function registerAppRoutes(app: Express) {
     if (!tone) return res.status(502).json({error:"千问暂不可用"});
     return res.json({tone});
   });
+  app.get("/api/admin/creation-codes", requireAdminLocal, (_req, res) => {
+    res.set('Cache-Control','no-store').json({codes:listCodes()});
+  });
+  app.post("/api/admin/creation-codes", requireAdminLocal, (req, res) => {
+    res.set('Cache-Control','no-store');
+    const {count, revoke} = req.body ?? {};
+    if (typeof revoke === 'string') return revokeCode(revoke) ? res.json({ok:true})
+      : res.status(409).json({error:'此码已使用或已作废'});
+    if (!Number.isInteger(count) || count < 1 || count > 100)
+      return res.status(400).json({error:'每次可生成 1 至 100 个码'});
+    return res.status(201).json({issued:issueCodes(count)});
+  });
+  app.post("/api/app/orders/:id/redeem", requireUser, (req, res) => {
+    const uid = res.locals.userId;
+    if (!consumeRate('redeem:'+uid, 10, 60000) || !consumeRate('redeem-ip:'+clientIp(req), 80, 60000))
+      return res.status(429).json({error:'尝试过于频繁，请一分钟后再试'});
+    try {
+      const result = redeemCode(uid, req.params.id, req.body?.code);
+      if ('error' in result) return res.status(409).json(result);
+      return res.json({order:orderView(result.order)});
+    } catch {
+      return res.status(503).json({error:'暂时无法兑换，请刷新订单后重试'});
+    }
+  });
+
   app.get("/api/admin/team-creators", requireAdminLocal, (_req: Request, res: Response) => {
     res.set("Cache-Control", "no-store").json({accounts: listUsers().map(({ username, uid }) => ({ username, uid })), members: Array.from(creators.entries()).map(([id,m]) =>
       ({...m, username:findById(id)?.username ?? "已注销"}))});

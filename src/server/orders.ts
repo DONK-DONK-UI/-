@@ -169,6 +169,7 @@ export interface AppOrder {
   nameCandidates?: string[];
   cardTone?: string;
   teamCreation?: boolean;
+  voucherOpen?: boolean;
   tagline?: string;
   description?: string;
   cover?: string;
@@ -234,7 +235,7 @@ function normalize(value: unknown): AppOrder | null {
   if (!id || !userId) return null;
   if (!['TOPUP','FORMULA','PERFUME'].includes(String(raw.kind))
     || !['PENDING','CONFIRMED','CANCELLED','EXPIRED'].includes(String(raw.status))
-    || !clean(raw.orderNumber,40) || !Number.isSafeInteger(raw.amountCents) || (Number(raw.amountCents) <= 0 && !(raw.amountCents === 0 && raw.teamCreation === true && raw.kind === "FORMULA" && raw.creationJobId)))
+    || !clean(raw.orderNumber,40) || !Number.isSafeInteger(raw.amountCents) || (Number(raw.amountCents) <= 0 && !(raw.amountCents === 0 && (raw.teamCreation === true || (raw.confirmedBy === "voucher" && raw.status === "CONFIRMED" && raw.assetId)) && raw.kind === "FORMULA" && raw.creationJobId)))
     throw new Error('INVALID_LEGACY_ORDER');
   const kindRaw = String(raw.kind ?? "");
   const kind: OrderKind = kindRaw === "TOPUP" ? "TOPUP"
@@ -291,6 +292,7 @@ function normalize(value: unknown): AppOrder | null {
       ? (raw.nameCandidates as unknown[]).map((x) => String(x)).slice(0, 10) : undefined,
     cardTone: clean(raw.cardTone, 16) || undefined,
     teamCreation: raw.teamCreation === true,
+    voucherOpen: raw.voucherOpen === true,
     tagline: clean(raw.tagline, 200) || undefined,
     description: clean(raw.description, 800) || undefined,
     cover: clean(raw.cover, 200) || undefined,
@@ -381,6 +383,12 @@ export function orderStats() {
  *   REVIEW   已付款，待评价
  *   DONE     已付款，已评价
  */
+export function canRedeem(order: AppOrder) {
+  return order.voucherOpen === true && order.kind === 'FORMULA' && !!order.creationJobId
+    && order.status === 'PENDING' && !order.teamCreation && !order.assetId && !order.paymentResolution
+    && !order.paymentTradeId && !order.paymentReceivedAt && order.amountCents > 0;
+}
+
 export function orderView(order: AppOrder) {
   const reviewed = Boolean(order.reviewedAt);
   const paymentStage = order.paymentResolution === "MANUAL_REVIEW" ? "MANUAL_REVIEW"
@@ -391,6 +399,7 @@ export function orderView(order: AppOrder) {
   // 实物单付完款后还要走制作与发货，文案按阶段给
   const stage = order.kind === "PERFUME" ? (order.shippingStage ?? "AWAITING") : null;
   const statusLabel = order.paymentResolution === "MANUAL_REVIEW" ? "支付待人工处理"
+    : order.confirmedBy === "voucher" ? "兑换码免付"
     : order.teamCreation && order.status === "CONFIRMED" ? "团队免付"
     : order.status === "PENDING" ? "待付款"
       : order.status === "CANCELLED" ? "已取消"
@@ -409,6 +418,7 @@ export function orderView(order: AppOrder) {
     /** 前端据此分「待付款 / 已付款 / 待评价」。 */
     paymentStage,
     teamCreation: Boolean(order.teamCreation),
+    canRedeem: canRedeem(order),
     amountCents: order.amountCents,
     amount: (order.amountCents / 100).toFixed(2),
     createdAt: order.createdAt,

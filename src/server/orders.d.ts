@@ -79,6 +79,7 @@ export interface AppOrder {
     nameCandidates?: string[];
     cardTone?: string;
     teamCreation?: boolean;
+    voucherOpen?: boolean;
     tagline?: string;
     description?: string;
     cover?: string;
@@ -138,6 +139,7 @@ export declare function orderStats(): {
  *   REVIEW   已付款，待评价
  *   DONE     已付款，已评价
  */
+export declare function canRedeem(order: AppOrder): boolean;
 export declare function orderView(order: AppOrder): {
     id: string;
     orderNumber: string;
@@ -148,6 +150,7 @@ export declare function orderView(order: AppOrder): {
     /** 前端据此分「待付款 / 已付款 / 待评价」。 */
     paymentStage: string;
     teamCreation: boolean;
+    canRedeem: boolean;
     amountCents: number;
     amount: string;
     createdAt: string;

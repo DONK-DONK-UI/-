@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import { AlipaySdk } from "alipay-sdk";
+import { transaction } from "./storage.js";
 import { getOrder, updateOrder } from "./orders.js";
 import { fulfilOrder } from "./fulfil.js";
 import { requireUser } from "./auth.js";
@@ -312,7 +313,17 @@ export function registerAppPaymentRoutes(app) {
                 return res.status(409).json({ code: issue, error: '作品凭证不完整，请联系客服核对' });
         }
         try {
-            const paymentUrl = buildPaymentForm(order);
+            const paymentUrl = transaction(() => {
+                const current = getOrder(order.id);
+                if (!current || current.status !== 'PENDING' || current.paymentResolution)
+                    return null;
+                const url = buildPaymentForm(current);
+                if (current.voucherOpen)
+                    updateOrder(current.id, { voucherOpen: false });
+                return url;
+            });
+            if (!paymentUrl)
+                return res.status(409).json({ error: '订单状态已变化，请刷新' });
             return res.json({ paymentUrl, url: paymentUrl });
         }
         catch (err) {

@@ -31,6 +31,7 @@ async function orderRequest(url:string, init:RequestInit = {}) {
 }
 
 interface OrderView {
+  canRedeem?: boolean;
   id: string;
   orderNumber: string;
   kind: 'TOPUP' | 'FORMULA' | 'PERFUME';
@@ -124,6 +125,9 @@ export function OrderPage() {
   const [copied, setCopied] = useState(false);
   /** 支付通道是否可用（不可用时退回客服二维码收款）。 */
   const [payStatus, setPayStatus] = useState<PayStatus | null>(null);
+  const [voucher,setVoucher] = useState('');
+  const [redeeming,setRedeeming] = useState(false);
+  const [voucherError,setVoucherError] = useState('');
   const [paying, setPaying] = useState(false);
   /** 是否正在等支付结果（决定轮询节奏和页面提示）。 */
   const [waitingForPay, setWaitingForPay] = useState(false);
@@ -490,7 +494,7 @@ export function OrderPage() {
   const cancelled = order.status === 'CANCELLED';
   const isPerfume = order.kind === 'PERFUME';
 
-  const title = order.kind === 'TOPUP' ? '充值' : isPerfume ? '做成香水' : '付款';
+  const title = pending && order.canRedeem ? '领取作品' : order.kind === 'TOPUP' ? '充值' : isPerfume ? '做成香水' : '付款';
 
   // 实物单确认后的一句话
   const stageHint = (() => {
@@ -522,7 +526,7 @@ export function OrderPage() {
             {cancelled ? '订单取消了'
               : waitingForPay && pending
                 ? '通常几秒钟，别关掉这一页'
-                : pending ? (order.ready ? '调好了，去付款' : '正在调…')
+                : pending ? (order.canRedeem ? '调香完成，选择领取方式' : order.ready ? '调好了，去付款' : '正在调…')
                   : (stageHint ?? '好了，去「我的」看看')}
           </small>
         </div>
@@ -584,6 +588,39 @@ export function OrderPage() {
       */}
       {pending && !waitingForPay && (
         <section className="order-pay">
+          {order.canRedeem && (
+            <div style={{marginBottom:20}}>
+              <form style={{background:'#f4f6ef',color:'#183d30',padding:16,borderRadius:16}}
+                onSubmit={async e=>{
+                  e.preventDefault();
+                  if (paying || redeeming || !voucher.trim()) return;
+                  setRedeeming(true);
+                  setVoucherError('');
+                  try {
+                    const response = await fetch('/api/app/orders/'+order.id+'/redeem',{
+                      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:voucher})
+                    });
+                    const data = await response.json();
+                    if (!response.ok || !data.order?.assetId) throw Error(data.error || '请刷新订单核对兑换结果');
+                    setOrder(data.order);
+                    setVoucher('');
+                  } catch(err) {
+                    setVoucherError(err instanceof SyntaxError ? '请刷新订单核对兑换结果' : err instanceof Error ? err.message : '请稍后重试');
+                  } finally {setRedeeming(false)}
+                }}>
+                <label htmlFor="creation-code"><strong>使用免费调香码</strong></label>
+                <input id="creation-code" value={voucher} onChange={e=>{setVoucher(e.target.value);setVoucherError('')}}
+                  disabled={paying || redeeming} placeholder="输入或粘贴一次性调香码" maxLength={64} autoComplete="off" spellCheck={false}
+                  style={{width:'100%',boxSizing:'border-box',border:'1px solid #bfcfc4',background:'white',color:'#183d30',fontSize:16,borderRadius:10,padding:12,margin:'12px 0'}} />
+                {voucherError && <div role="alert" style={{color:'#993929',marginBottom:10}}>{voucherError}</div>}
+                <button className="app-btn app-btn--primary app-btn--block" disabled={paying || redeeming || !voucher.trim()}>
+                  {redeeming ? '正在兑换…' : '免费领取作品'}
+                </button>
+                <small style={{display:'block',marginTop:10}}>每码限用一次。发起支付后，本单不可用码。</small>
+              </form>
+              <div style={{textAlign:'center',marginTop:18}}>或</div>
+            </div>
+          )}
           {isWeChat && (
             <div
               role="alert"
@@ -606,11 +643,11 @@ export function OrderPage() {
           )}
           {payStatus?.available && !isWeChat ? (
             <>
-              <h2>用支付宝付款</h2>
+              {!order.canRedeem && <h2>用支付宝付款</h2>}
               <button
                 type="button"
                 className="app-btn app-btn--primary app-btn--block order-pay__alipay"
-                disabled={paying}
+                disabled={paying || redeeming}
                 onClick={() => void payWithAlipay()}
               >
                 {paying ? <Loader2 size={17} className="spin" /> : null}

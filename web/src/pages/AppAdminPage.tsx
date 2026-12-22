@@ -505,6 +505,7 @@ export function AppAdminPage() {
 
       <div className="adm-body">
         <TeamCreators />
+        <CreationCodes />
         {/* 快捷入口：问卷 + 作品下料单速查 */}
         <div className="adm-quick" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <Link to="/admin/survey" className="adm-survey-link">
@@ -1337,4 +1338,48 @@ function TeamCreators() {
     {message && <p role="alert">{message}</p>}
     {members.map(m=><p key={m.uid}>{m.username} · {m.uid} <button disabled={busy} className="adm-btn" onClick={()=>void update(m.uid)}>撤销</button></p>)}
   </details>;
+}
+
+type CodeRow = {id:string;suffix:string;issuedAt:string;usedAt?:string;revokedAt?:string;orderNumber?:string};
+function CreationCodes(){
+  const [rows,setRows]=useState<CodeRow[]>([]);
+  const [issued,setIssued]=useState('');
+  const [count,setCount]=useState(5);
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState('');
+  async function run(body?:{count:number}|{revoke:string}){
+    if(busy)return;
+    setBusy(true);setMessage('');
+    const url='/api/admin/creation-codes';
+    try{
+      if(body){
+        const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+        const d=await r.json();
+        if(!r.ok)throw Error(d.error || '操作失败');
+        if(d.issued)setIssued(d.issued.join('\n'));
+      }
+      const r=await fetch(url,{cache:'no-store'});
+      if(!r.ok)throw Error('无法读取调香码记录');
+      setRows((await r.json()).codes);
+    }catch(e){setMessage(e instanceof Error?e.message:'请刷新后重试')}
+    finally{setBusy(false)}
+  }
+  return <details style={{padding:'16px 0'}} onToggle={e=>{if(e.currentTarget.open)void run()}}>
+    <summary style={{cursor:'pointer'}}>一次性免费调香码</summary>
+    <p>仅适用于新创作的数字作品，每个码可兑换一份。完整码只显示本次，请及时复制保存。</p>
+    <label>生成数量 <input type="number" min="1" max="100" value={count || ''} onChange={e=>setCount(Number(e.target.value))} style={{width:76,padding:8}} /></label>
+    <button type="button" className="app-btn app-btn--primary" disabled={busy || !!issued || count<1 || count>100 || !Number.isInteger(count)} onClick={()=>void run({count})}>生成调香码</button>
+    {issued && <div>
+      <textarea aria-label="本批调香码" readOnly rows={5} style={{width:'100%',fontFamily:'monospace'}} value={issued} onFocus={e=>e.target.select()}/>
+      <button type="button" className="app-btn" onClick={async()=>{try{await navigator.clipboard.writeText(issued);setMessage('已复制整批，请每人分发一行')}catch{setMessage('请手动复制上方调香码')}}}>复制全部</button>
+      <button type="button" className="app-btn" onClick={()=>{if(confirm('确认已保存？清除后无法再次查看完整码。'))setIssued('')}}>清除本批显示</button>
+    </div>}
+    <p role="status">{message}</p>
+    <div style={{maxHeight:320,overflow:'auto'}}>
+      {rows.map(c=><div key={c.id} style={{padding:'10px 0',borderBottom:'1px solid #8884'}}>
+        尾号 {c.suffix} · {new Date(c.issuedAt).toLocaleString()} · {c.usedAt?'已使用 · '+c.orderNumber:c.revokedAt?'已作废':'未使用'}
+        {!c.usedAt && !c.revokedAt && <button type="button" disabled={busy} className="app-btn" onClick={()=>{if(confirm('作废尾号 '+c.suffix+' 的调香码？'))void run({revoke:c.id})}}>作废</button>}
+      </div>)}
+    </div>
+  </details>
 }

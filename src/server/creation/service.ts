@@ -112,7 +112,7 @@ export async function processCreation(job: CreationJob): Promise<void> {
     const stored = saveCertificate({ ...cert, inputSources: input.inputSources ?? [], sourceManifest: input.sourceManifest ?? [],
       dimensionEvidence: evidence }, split.sealed, generationTrace as Record<string, unknown>, split.executionAudit);
     const teamCreation = isCreator(job.userId);
-    const order = createOrder({ kind: 'FORMULA', userId: job.userId, teamCreation,
+    const order = createOrder({ kind: 'FORMULA', userId: job.userId, teamCreation, voucherOpen: !teamCreation,
       cardTone, amountCents: teamCreation ? 0 : CREATION_PRICE_CENTS,
       idempotencyKey: job.idempotencyKey, inputDigest: job.inputDigest, creationJobId: job.id,
       feelingProfile: profile, sourceText: text.slice(0,1200), sourceType: input.images?.length ? 'IMAGE' : 'TEXT',
