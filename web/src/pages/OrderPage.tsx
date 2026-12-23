@@ -127,6 +127,7 @@ export function OrderPage() {
   const [payStatus, setPayStatus] = useState<PayStatus | null>(null);
   const [voucher,setVoucher] = useState('');
   const [redeeming,setRedeeming] = useState(false);
+  const redeemOrderId = useRef<string | null>(null);
   const [voucherError,setVoucherError] = useState('');
   const [paying, setPaying] = useState(false);
   /** 是否正在等支付结果（决定轮询节奏和页面提示）。 */
@@ -469,7 +470,12 @@ export function OrderPage() {
     if (!order.assetId) return;
     if (order.kind === 'PERFUME') return;   // 实物单没有配方页，留这看发货进度
     jumped.current = true;
-    navigate(`/app/asset/${order.assetId}`, { replace: true });
+    // 兑换响应和订单轮询都可能先确认交付。仅本次兑换的零元作品触发首次揭晓。
+    const freshReveal = redeemOrderId.current === order.id && order.kind === 'FORMULA' && order.amount === '0.00';
+    if (freshReveal) {
+      try { sessionStorage.setItem(`sunshine_fresh_reveal_${order.assetId}`, '1'); } catch { /* 路由仍会传递标记 */ }
+    }
+    navigate(`/app/asset/${order.assetId}`, { replace: true, state: freshReveal ? { freshReveal: true } : null });
   }, [order, navigate]);
 
   if (loadError && !order) {
@@ -594,6 +600,7 @@ export function OrderPage() {
                 onSubmit={async e=>{
                   e.preventDefault();
                   if (paying || redeeming || !voucher.trim()) return;
+                  redeemOrderId.current = order.id;
                   setRedeeming(true);
                   setVoucherError('');
                   try {
