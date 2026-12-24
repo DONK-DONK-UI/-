@@ -37,6 +37,7 @@ import { useAuth } from '../lib/auth';
 import { displayCover } from '../lib/cover-style';
 import { glossOf, GROUP_GLOSS } from '../lib/feeling-glossary';
 import { findPresetByCertificateOrName } from '../lib/preset-scents';
+import { ShowcaseControl } from '../components/ShowcaseControl';
 import { cardBackground, resolveCardTheme, downloadScentShareCard } from '../lib/share-card';
 import { EvidenceList, FeelingRadar, GroupBands } from '../components/v2/ScentReport';
 import {
@@ -74,6 +75,7 @@ export interface Work {
   listingId?: string | null;
   createdAt: string;
   isOwner?: boolean;
+  showcasePath?: string | null;
   /** 以下为持有者可见的真实链路数据（旧作品可能缺失） */
   feeling24D?: Feeling24D | null;
   feelingOrigins?: Record<string, string> | null;
@@ -958,6 +960,7 @@ export function AssetPage() {
             </button>
           )}
         </div>
+        {work.isOwner && !isDemoWork && <ShowcaseControl key={work.id} id={work.id} initialPath={work.showcasePath ?? null} />}
         {/* 星盘与五行：独立的一张入口卡，点开去「星盘」分页 */}
         <AstroTeaser reading={astroReading} onOpen={() => openTab('astro')} />
         {/* 「已保存」只在真的拿到了作品数据时显示：能渲染到这里说明作品确实存在 */}

@@ -161,6 +161,7 @@ export function transferAsset(id, toOwnerId) {
         const asset = assets.get(id);
         if (!asset)
             return undefined;
+        revokeShowcase(id);
         asset.ownerId = toOwnerId;
         asset.listingId = null;
         asset.updatedAt = now();
@@ -176,4 +177,43 @@ export function assetCount() {
 }
 export function usedNameCount() {
     return nameIndex.size;
+}
+// Keep bearer links outside the asset so other views cannot expose them.
+const links = new PersistentMap('asset-showcase-links');
+const targets = new PersistentMap('asset-showcase-targets');
+function revokeShowcase(id) {
+    const token = links.get(id);
+    if (token)
+        targets.delete(token);
+    links.delete(id);
+}
+export function showcasePath(id) {
+    const token = links.get(id);
+    return token ? '/app/show/' + token : null;
+}
+export function setShowcase(id, userId, enabled) {
+    return transaction(() => {
+        const asset = getAsset(id);
+        if (!userId || !asset || asset.ownerId !== userId)
+            return undefined;
+        if (!enabled)
+            revokeShowcase(id);
+        else if (!links.has(id)) {
+            const token = crypto.randomBytes(24).toString('hex');
+            links.set(id, token);
+            targets.set(token, id);
+        }
+        return { path: showcasePath(id) };
+    });
+}
+export function readShowcase(token) {
+    if (!/^[a-f0-9]{48}$/.test(token))
+        return;
+    const id = targets.get(token);
+    if (!id)
+        return;
+    const a = getAsset(id);
+    if (!a || links.get(id) !== token)
+        return;
+    return { name: a.name, tagline: a.tagline, description: a.description, cardTone: a.cardTone };
 }

@@ -4,6 +4,7 @@
  * 挂在 /app/* 下。AuthProvider 只包住这一层，
  * 不影响原有页面的行为。
  */
+import { ShowcasePage } from '../pages/ShowcasePage';
 import { Navigate, Route, Routes } from 'react-router-dom';
 
 import { AuthProvider } from '../lib/auth';
@@ -54,6 +55,7 @@ export function AppRoutesV2() {
         <Route path="login" element={<AuthPage />} />
         <Route path="topup" element={<TopupPage />} />
         <Route path="order/:orderId" element={<OrderPage />} />
+        <Route path="show/:token" element={<ShowcasePage />} />
         <Route path="asset/:assetId" element={<AssetPage />} />
 
         {/* 调查问卷 */}

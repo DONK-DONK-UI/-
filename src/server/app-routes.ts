@@ -41,6 +41,7 @@ import {
   getAsset,
   listAssets,
   transferAsset,
+  readShowcase, setShowcase, showcasePath,
   updateAsset,
 } from "./assets.js";
 import { generateIdentity } from "./naming.js";
@@ -940,6 +941,19 @@ const submit = async (req: Request, res: Response) => {
     });
   });
 
+  app.get('/api/app/show/:token', (req, res) => {
+    res.set({'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'});
+    const work = readShowcase(req.params.token);
+    return work ? res.json({work}) : res.status(404).json({error:'作品未公开或链接已失效'});
+  });
+  app.put('/api/app/assets/:id/showcase', requireUser, (req, res) => {
+    res.set('Cache-Control','private, no-store');
+    const enabled = req.body?.enabled;
+    if (typeof enabled !== 'boolean') return res.status(400).json({error:'请指定展示状态'});
+    const result = setShowcase(req.params.id, res.locals.userId, enabled);
+    return result ? res.json(result) : res.status(404).json({error:'找不到作品'});
+  });
+
   /** 资产详情。带上 isOwner，前端据此决定是否显示「更换封面 / 上架」。 */
   app.get("/api/app/assets/:id", requireUser, (req: Request, res: Response) => {
     const user = (res.locals as Record<string, unknown>).user as { id: string };
@@ -1049,6 +1063,7 @@ const submit = async (req: Request, res: Response) => {
       isOwner,
     };
     if (isOwner && opts.includeOwnerPrivate) {
+      view.showcasePath = showcasePath(a.id);
       const certificate = publicRecord(a.certificateId);
       Object.assign(view, {
         certificateId: a.certificateId,

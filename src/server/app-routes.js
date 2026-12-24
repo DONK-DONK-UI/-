@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { FORMULA_PRICE_CENTS, CREATION_PRICE_CENTS, PERFUME_SPECS, TOPUP_TIERS, createOrder, getOrder, orderStats, orderView, ordersByUser, updateOrder, listOrders, reviewOrder, } from "./orders.js";
-import { PRESET_COVERS, assetByCertificate, assetsByOwner, getAsset, listAssets, updateAsset, } from "./assets.js";
+import { PRESET_COVERS, assetByCertificate, assetsByOwner, getAsset, listAssets, readShowcase, setShowcase, showcasePath, updateAsset, } from "./assets.js";
 import { attachUser, publicUser, requireUser } from "./auth.js";
 import { chooseTone } from "./card-tone.js";
 import { creators, isCreator } from "./team.js";
@@ -850,6 +850,19 @@ export function registerAppRoutes(app) {
             })),
         });
     });
+    app.get('/api/app/show/:token', (req, res) => {
+        res.set({ 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' });
+        const work = readShowcase(req.params.token);
+        return work ? res.json({ work }) : res.status(404).json({ error: '作品未公开或链接已失效' });
+    });
+    app.put('/api/app/assets/:id/showcase', requireUser, (req, res) => {
+        res.set('Cache-Control', 'private, no-store');
+        const enabled = req.body?.enabled;
+        if (typeof enabled !== 'boolean')
+            return res.status(400).json({ error: '请指定展示状态' });
+        const result = setShowcase(req.params.id, res.locals.userId, enabled);
+        return result ? res.json(result) : res.status(404).json({ error: '找不到作品' });
+    });
     /** 资产详情。带上 isOwner，前端据此决定是否显示「更换封面 / 上架」。 */
     app.get("/api/app/assets/:id", requireUser, (req, res) => {
         const user = res.locals.user;
@@ -955,6 +968,7 @@ export function registerAppRoutes(app) {
             isOwner,
         };
         if (isOwner && opts.includeOwnerPrivate) {
+            view.showcasePath = showcasePath(a.id);
             const certificate = publicRecord(a.certificateId);
             Object.assign(view, {
                 certificateId: a.certificateId,

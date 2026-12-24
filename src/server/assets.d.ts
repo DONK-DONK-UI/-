@@ -77,3 +77,13 @@ export declare function transferAsset(id: string, toOwnerId: string): FormulaAss
 export declare function listAssets(): FormulaAsset[];
 export declare function assetCount(): number;
 export declare function usedNameCount(): number;
+export declare function showcasePath(id: string): string | null;
+export declare function setShowcase(id: string, userId: string, enabled: boolean): {
+    path: string | null;
+} | undefined;
+export declare function readShowcase(token: string): {
+    name: string;
+    tagline: string;
+    description: string;
+    cardTone: string | undefined;
+} | undefined;

@@ -62,12 +62,14 @@ import {
 
 const MAX_CHARS = 500;
 
-/** 「试试一段示例」填进去的示范文字，用户可以整段删掉重写。 */
-const SAMPLE_TEXT = '雨后的杭州，和朋友走过一条安静的小路。'
-  + '树荫下的空气湿湿凉凉的，谁也没有急着说话。想把那一点安静留下来。';
+
 
 /** 灵感标签胶囊：点击直接填入对应画面描述，复用原有 text 状态与字数统计。 */
 const INSPIRATION_TAGS: Array<{ label: string; text: string; aura: AuraKey }> = [
+  {
+    label: '雨中小屋', aura: 'forest',
+    text: '雨点落在山间小屋的铁皮屋顶上。推开窗，松针和湿泥土的凉意涌进来，手心里还有一杯热红茶。想把这个不用赶路的下午留住。',
+  },
   {
     label: '雨后的旧书店',
     aura: 'forest',
@@ -88,7 +90,23 @@ const INSPIRATION_TAGS: Array<{ label: string; text: string; aura: AuraKey }> = 
     aura: 'amber',
     text: '下雪的冬夜窝在木屋里，壁炉里的松木噼啪作响，带着微醺的烟熏木质暖意，窗外是清冽干净的雪松与冷空气。',
   },
+  {label:'杭州的小路',aura:'forest',text:'雨后的杭州，和朋友走过一条安静的小路。树荫下的空气湿湿凉凉的，谁也没有急着说话。想把那一点安静留下来。'},
+  {label:'橘子汽水',aura:'sunset',text:'放学后坐在球场边，刚开瓶的橘子汽水冒着细泡。晚风吹来青草味，白衬衫上还留着晒过的棉布香。'},
+  {label:'雪后的车站',aura:'mist',text:'天刚亮，站台积了一层薄雪。围巾里藏着洗衣皂的香气，远处飘来一点烤栗子的甜味，我在等一个久别的人。'},
+  {label:'凌晨的面包房',aura:'amber',text:'拐过街角，面包房刚拉起卷帘门。黄油、烤榛子和第一杯黑咖啡的苦香，让清冷的街道慢慢醒过来。'},
+  {label:'白茶与竹影',aura:'forest',text:'午后坐在竹帘下，杯里的白茶渐渐回甘。微风翻动书页，青竹的清气和旧木桌的气息轻轻交叠。'},
+  {label:'落日天台',aura:'sunset',text:'夏末的天台，晒了一天的砖墙还暖着。剥开一颗青橘，远处厨房的炊烟缓缓升起来，晚霞正好落在你肩上。'},
+  {label:'栀子花开的巷子',aura:'mist',text:'夜里骑车穿过老街，路边的栀子花刚刚开放，白花的香气被晚风吹淡，混着洗过的石板路和一点凉薄荷。'},
 ];
+
+function nextInspiration(){
+  try {
+    const key='sunshine-inspiration';
+    const i=(Number(sessionStorage.getItem(key))||0)%INSPIRATION_TAGS.length;
+    sessionStorage.setItem(key,String(i+1));
+    return i;
+  } catch { return 0; }
+}
 
 /** 精选气味灵感橱窗标本卡（横向滑动，点击一键填入当前模式并联动 Hero 氛围） */
 const SHOWCASE_SPECIMENS: Array<{
@@ -203,6 +221,20 @@ export function MakePage() {
   const [infoOpen, setInfoOpen] = useState<InfoKey | null>(null);
   /** 氛围感应：按模式严格隔离，避免被动式与主动式切换时串色残留 */
   const [photoColors, setPhotoColors] = useState<PhotoAuraColors | null>(null);
+  const [inspiration,setInspiration]=useState(0);
+  const initialInspiration=useRef(false);
+  useEffect(()=>{
+    if(initialInspiration.current)return;
+    initialInspiration.current=true;
+    setInspiration(nextInspiration());
+  },[]);
+  useEffect(()=>{
+    if(text || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const timer=window.setInterval(()=>{
+      if(!document.hidden && document.activeElement!==textRef.current)setInspiration(nextInspiration());
+    },8000);
+    return ()=>window.clearInterval(timer);
+  },[text]);
   const [lastPickedTag, setLastPickedTag] = useState<string>('');
   const [lockedAuraByMode, setLockedAuraByMode] = useState<Record<ScentMode, AuraKey | null>>({
     passive: null,
@@ -1108,12 +1140,16 @@ export function MakePage() {
                   }}
                   maxLength={MAX_CHARS}
                   aria-label="输入你想变成香的内容"
-                  placeholder="一段经历、一个人、一座城市、一首歌，或此刻的心情……"
+                  placeholder={'比如「'+INSPIRATION_TAGS[inspiration].label+'」 · '+INSPIRATION_TAGS[inspiration].text}
                 />
               </div>
               <div className="make-v12-composer__meta">
                 <button type="button" className="make-link make-link--fill" onClick={() => {
-                  setText(SAMPLE_TEXT);
+                  const example=INSPIRATION_TAGS[inspiration];
+                  setText(example.text);
+                  setLastPickedTag(example.label);
+                  setLockedAuraByMode(prev=>({...prev,passive:example.aura}));
+                  setInspiration(nextInspiration());
                   setNotice('已填入一段示例，可以自由改写。');
                 }}>试试示例 ↗</button>
                 <span className="make-input__count">{text.length} / {MAX_CHARS}</span>
